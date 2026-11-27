@@ -1,0 +1,24 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: make setup
+      - name: Lint
+        run: make lint
+      - name: Import boundary (core must not know any application)
+        run: cd backend && .venv/bin/python -m pytest -q tests/architecture
+      - name: Tests
+        run: make test
+      - name: Tests catch injected bugs
+        run: backend/.venv/bin/python scripts/mutation_check.py

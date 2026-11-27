@@ -1,0 +1,191 @@
+# Architecture
+
+A modular monolith: one FastAPI backend with clear internal modules, one
+PostgreSQL database, one React frontend, one CLI. No queues, workers or
+microservices (see `decisions/0001-modular-monolith.md`).
+
+The constraint that shapes everything else: **the evaluation core does not know
+what a RAG bot, a chatbot or a classifier is.** It knows test cases,
+observations, checks, check results, metrics, policies and decisions.
+Application knowledge lives in plugins.
+
+## Layers
+
+```
+            ┌──────────────── frontend (React) ──── CLI (Typer) ───────────────┐
+            │                                                                  │
+            ▼                                                                  ▼
+  api/        FastAPI routes, request/response schemas            (generic: /runs, /datasets, ...)
+  services/   use cases: datasets lifecycle, runs, certification, reports
+  persistence/ SQLAlchemy models + repositories (observations, results, decisions stored separately)
+  ───────────────────────────── depends on ─────────────────────────────────────
+  core/       contracts · registry · orchestrator · aggregation · certification · hashing
+  ═══════════════════════ core ends here; plugins begin ═══════════════════════
+  plugins/    rag/ (Option A)   <second minimal plugin>   ...   each: connector + checks
+                 │
+                 ▼  HTTP
+  applications/  demo targets we evaluate (e.g. the RAG bot). Evaluated exactly like
+                 a third party's service would be.
+```
+
+Dependency direction is one-way: `plugins → core`, `services → core`,
+`api → services`. The core imports only the standard library and Pydantic.
+`backend/tests/architecture/test_import_boundaries.py` fails the build otherwise.
+
+## Flow of one evaluation run
+
+```
+RunSpec (plugin, connector, checks, cases, dataset checksum, seed)
+   │ 1. validate: cases non-empty, unique ids, checksum matches, plugin/connector/checks registered
+   ▼
+Connector.execute(case)  ── per case, bounded concurrency, timeout; core measures latency
+   │ 2. exception / timeout / malformed output → Observation(error=...)
+   ▼
+Observation (raw payload, latency_ms, error)          ← stored as-is, never mixed with results
+   │ 3. case-level checks per observation; failed observation → ERROR without calling the check
+   │ 4. run-level checks over all observations
+   ▼
+CheckResult (verdict, score?, interval?, reason, evidence, observation_ref)
+   │ 5. aggregation (generic): per-check metric + latency p50/p95, seeded bootstrap intervals
+   ▼
+MetricResult (value?, interval?, counts, pass_rate, error_rate, low_confidence, notes)
+   │ 6. certification (separate engine; consumes metrics + policy only)
+   ▼
+CertificationDecision (CERTIFIED / NOT_CERTIFIED, per-gate results, reasons)  → exit code 0 / 1
+```
+
+The orchestrator owns execution and error isolation. It does not define any
+metric. The certification engine does not know what any metric means.
+
+## Core contracts (`backend/app/core/contracts.py`)
+
+| Type | Purpose |
+|------|---------|
+| `TestCase` | `id`, `input: dict`, `expected: dict \| None`, `metadata: dict`. Plugin-defined shapes live inside the dicts. |
+| `ConnectorOutput` | What a connector returns: `payload: dict`, `metadata: dict`. |
+| `Observation` | Built by the core around the connector call: `case_id`, `payload \| None`, `latency_ms`, `error \| None`, `metadata`. |
+| `CheckResult` | `check_id`, `case_id \| None`, `verdict`, `score \| None`, `interval \| None`, `reason`, `evidence`, `observation_ref`. N/A and ERROR cannot carry a score; reason must be non-empty. |
+| `Connector` | `id`, `version`, `async execute(case, config) -> ConnectorOutput`. |
+| `CaseCheck` | `id`, `version`, `aggregation` (`MEAN_SCORE` or `PASS_RATE`), `async evaluate(CaseContext) -> CheckResult`. |
+| `RunCheck` | `id`, `version`, `async evaluate(RunContext) -> CheckResult`. For metrics that need the whole set (AUC, F1, fairness, PSI). |
+| `ApplicationPlugin` | `id`, `version`, `connectors()`, `checks()`. Registered explicitly in a `PluginRegistry`. |
+
+Differences from the first design draft, and why:
+
+- **Connectors return `ConnectorOutput`, not `Observation`.** The core times the
+  call and builds the observation, so latency means the same thing for every
+  plugin and a plugin cannot under-report it.
+- **`Observation.error`.** A crashed or timed-out target needs a first-class
+  representation; otherwise "target crashes → ERROR" has nowhere to live.
+- **Separate `CaseCheck` / `RunCheck` classes** instead of one `Check` with a
+  `scope` string, so the type checker knows which context each receives.
+- **Intervals and low-confidence flags in V1**, because R-16 is a requirement,
+  not an extension.
+
+## Verdict semantics and aggregation (`aggregation.py`)
+
+| Verdict | Meaning | In score aggregates | In pass rate | In certification |
+|---------|---------|--------------------|--------------|------------------|
+| `PASS` | Check ran and its condition held | included | pass | — |
+| `FAIL` | Check ran and its condition did not hold | included | fail | — |
+| `NOT_APPLICABLE` | Check cannot meaningfully apply; reason says why | **excluded** | excluded | a gated metric with nothing applicable is `INSUFFICIENT_EVIDENCE` → not certified |
+| `ERROR` | Connector or check failed | **excluded (never scored as 0)** | **fail** | error rate above `max_error_rate` (default 0) fails the gate |
+
+Per case-level check the core produces one metric (id = check id):
+
+- `MEAN_SCORE` checks: value = mean of scores over PASS/FAIL results
+  (e.g. context recall, MRR).
+- `PASS_RATE` checks: value = passes / (passes + fails + errors)
+  (e.g. refusal accuracy).
+- Always: verdict counts, `pass_rate`, `error_rate` = errors / (pass + fail + error),
+  `n` = number of values aggregated.
+- Interval: 95% percentile bootstrap (2,000 resamples) over the per-case values.
+  The seed is derived from the run seed and the metric id with SHA-256 (never
+  Python's randomised `hash()`).
+- `low_confidence` when `n` < 10, with a note.
+
+Run-level checks map one result to one metric; the check may supply its own
+interval (e.g. bootstrap AUC).
+
+The core also emits `latency_p50_ms` and `latency_p95_ms` (linear-interpolation
+percentiles over successful observations). There is no mean latency anywhere.
+p95 from fewer than 20 samples is flagged low-confidence, because at that size it
+is close to the maximum.
+
+## Certification (`certification.py`)
+
+A policy is configuration (YAML in `configs/policies/`), checksummed like a
+dataset:
+
+```yaml
+name: rag-release
+version: "1"
+max_error_rate: 0.0
+gates:
+  - metric: context_recall
+    min: 0.85
+  - metric: latency_p95_ms
+    max: 3000
+```
+
+Rules, applied per gate in this order:
+
+1. Metric not produced by the run → fail ("not produced").
+2. `error_rate` > `max_error_rate` → fail, naming the error count.
+3. No value (nothing applicable) → `INSUFFICIENT_EVIDENCE`, which fails.
+4. Compare the value with `min` / `max` → pass or fail.
+
+A policy must have at least one gate. `validate_policy` rejects gates on metrics
+the selected checks cannot produce, before the run starts. A gate whose interval
+straddles its threshold is marked `borderline` (the verdict stays binary, but
+the report says it could flip with more cases). `CERTIFIED` only if every gate
+passes. The CLI maps `CERTIFIED` → exit 0 and everything else → exit 1.
+
+## Reproducibility
+
+Every run records a manifest: plugin, connector and check versions, dataset
+checksum, case count, connector-config checksum, seed and core version.
+Certification decisions record the policy checksum. Guarantees:
+
+- Same observations + deterministic checks + same seed → identical check results,
+  metrics and decision (tested).
+- Results are ordered by dataset order and check registration order regardless
+  of concurrency (tested).
+- Latency is measured wall-clock time and varies between runs; reproducibility
+  claims apply to verdicts and scores.
+- Fresh calls to an external LLM are not guaranteed identical even with pinned
+  model, prompt, temperature and seed. We record those settings and say so.
+
+## Dataset lifecycle (`services/datasets.py`, `persistence/`)
+
+```
+Dataset ──< DatasetVersion (number, DRAFT | PUBLISHED, checksum) ──< TestCaseRecord
+                                                                     (case_key, input, expected,
+                                                                      metadata, origin, generator,
+                                                                      review status/by/at/note)
+```
+
+- A new dataset opens draft v1. At most one draft per dataset (partial unique
+  index in the database, plus a service check).
+- **Every case starts UNREVIEWED**, whether typed by a person, imported or
+  generated by an LLM. Generated cases must record the exact generator model.
+  See `decisions/0005-review-rules.md`.
+- A review is APPROVED or REJECTED by a named reviewer, with time and note.
+  Any change to a case's content (input, expected, metadata) clears its review;
+  an edit that changes nothing does not.
+- Publish requires at least one case, none UNREVIEWED and none REJECTED. It stores
+  `dataset_checksum()` over the content only (review metadata and position are not
+  content) and freezes the version.
+- A published version refuses every change, enforced twice:
+  1. the service raises `ConflictError` before touching anything;
+  2. a `before_flush` guard (`persistence/guards.py`) raises
+     `ImmutableRecordError` for any ORM change to a published version or its cases,
+     reading the stored status from the database (not in-memory history).
+- Raw SQL bypasses both, so `cases_for_run()` returns the cases with the checksum
+  stored at publication, and the orchestrator recomputes and compares it before
+  calling the target. Tampered rows fail the run with "checksum mismatch".
+- `create_draft()` copies the latest published version. Copied cases keep their
+  approval because their content is identical; editing one clears it.
+- Schema changes go through Alembic (`backend/migrations/`).
+  `tests/integration/test_migrations.py` fails if the migrated schema differs from
+  the models. Tests run on SQLite; deployment targets PostgreSQL (JSON → JSONB).
