@@ -1,4 +1,4 @@
-"""Inject one deliberate bug at a time, run the suite, restore the file.
+"""Inject one deliberate bug at a time, run both test suites, restore the file.
 
 A mutation that leaves every test green means the tests have a blind spot.
 Usage: backend/.venv/bin/python scripts/mutation_check.py  (from the repo root)
@@ -53,7 +53,8 @@ MUTATIONS = [
     # the original (buggy) guard: committed status read from in-memory attribute history,
     # which is empty once the object has been expired, e.g. after a rollback
     ("guard trusts attribute history", "persistence/guards.py",
-     "if isinstance(obj, DatasetVersion) and _stored_version_status(session, obj.id) is published:\n"
+     "if isinstance(obj, DatasetVersion) and "
+     "_stored_version_status(session, obj.id) is published:\n"
      "            raise ImmutableRecordError(\n"
      '                f"dataset version {obj.number} is published and cannot change")',
      "if isinstance(obj, DatasetVersion) and (lambda h: (h.deleted or h.unchanged or [None])[0])(\n"
@@ -64,18 +65,69 @@ MUTATIONS = [
      "    review_note: Mapped[str | None] = mapped_column(Text, default=None)\n",
      "    review_note: Mapped[str | None] = mapped_column(Text, default=None)\n"
      "    drift: Mapped[str | None] = mapped_column(String(10), default=None)\n"),
+    # -- RAG plugin and demo bot -------------------------------------------------
+    ("unanswerable scored as 0 retrieval", "plugins/rag/checks.py",
+     "verdict=Verdict.NOT_APPLICABLE,", "verdict=Verdict.FAIL, score=0.0,"),
+    ("recall ignores missing documents", "plugins/rag/checks.py",
+     "score = (len(relevant) - len(missing)) / len(relevant)", "score = 1.0"),
+    ("precision ignores k", "plugins/rag/checks.py",
+     "return k, response.contexts[:k]", "return k, response.contexts"),
+    ("refusal check inverted", "plugins/rag/checks.py",
+     "            ok = refused\n", "            ok = not refused\n"),
+    ("connector skips response validation", "plugins/rag/connector.py",
+     "        RagResponse.model_validate(raw)\n", ""),
+    ("evaluator imports the demo app", "plugins/rag/plugin.py",
+     "from __future__ import annotations\n",
+     "from __future__ import annotations\n\nimport rag_demo  # noqa: F401\n"),
+    ("bot never refuses", "applications/rag_demo/rag_demo/app.py",
+     '"refused": result.refused,', '"refused": False,'),
+    ("coverage gate removed", "applications/rag_demo/rag_demo/app.py",
+     "elif coverage < min_coverage:", "elif False:"),
+    ("coverage gate kept in LLM mode", "applications/rag_demo/rag_demo/app.py",
+     'default_gate = "0.5" if generator.mode == "extractive" else "0"', 'default_gate = "0.5"'),
+    ("LLM failure reported as a refusal", "applications/rag_demo/rag_demo/app.py",
+     "                raise HTTPException(status_code=502,\n"
+     '                                    detail=f"answer generation failed: {exc}") from exc',
+     '                result = Generation(REFUSAL, True, [], {"error": str(exc)})'),
+    ("LLM may fall back to another provider", "applications/rag_demo/rag_demo/llm.py",
+     '"allow_fallbacks": False,\n                         "require_parameters": True}',
+     '"allow_fallbacks": True,\n                         "require_parameters": True}'),
+    ("LLM temperature not pinned", "applications/rag_demo/rag_demo/llm.py",
+     '            "temperature": s.temperature,\n', ""),
+    ("LLM 'unanswerable' returned as an answer", "applications/rag_demo/rag_demo/llm.py",
+     "if not parsed.answerable:", "if False:"),
+    ("truncated LLM output accepted", "applications/rag_demo/rag_demo/llm.py",
+     'if choice.get("finish_reason") == "length":', "if False:"),
+    ("corpus checksum not verified", "applications/rag_demo/rag_demo/corpus.py",
+     'if hashlib.sha256(raw).hexdigest() != entry["sha256"]:', "if False:"),
+    # -- deployment auth: the public bot's LLM key, the evaluator's secrets --------
+    ("bot accepts any token", "applications/rag_demo/rag_demo/app.py",
+     '        if scheme.lower() != "bearer" or not hmac.compare_digest(\n'
+     "                supplied.strip().encode(), api_token.encode()):",
+     "        if False:"),
+    ("blank token leaves /query open", "applications/rag_demo/rag_demo/app.py",
+     "    if not token.strip():\n", "    if False:\n"),
+    ("connector sends any server variable", "plugins/rag/connector.py",
+     "if not isinstance(name, str) or not _AUTH_ENV_NAME.fullmatch(name):",
+     "if not isinstance(name, str):"),
+    ("connector drops the auth header", "plugins/rag/connector.py",
+     "response = await client.post(url, json=body, headers=headers)",
+     "response = await client.post(url, json=body)"),
 ]
 
 survivors = []
 for name, filename, old, new in MUTATIONS:
-    path = APP / filename
+    path = ROOT / filename if filename.startswith("applications/") else APP / filename
     original = path.read_text()
     assert original.count(old) == 1, f"mutation anchor not unique/found: {name}"
     path.write_text(original.replace(old, new))
     try:
-        proc = subprocess.run([str(ROOT / "backend/.venv/bin/python"), "-m", "pytest", "-q", "-x",
-                               "-p", "no:cacheprovider"],
-                              cwd=ROOT / "backend", capture_output=True, text=True)
+        python = str(ROOT / "backend/.venv/bin/python")
+        for suite in ("backend", "applications/rag_demo"):
+            proc = subprocess.run([python, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider"],
+                                  cwd=ROOT / suite, capture_output=True, text=True, check=False)
+            if proc.returncode != 0:
+                break
     finally:
         path.write_text(original)
     caught = proc.returncode != 0

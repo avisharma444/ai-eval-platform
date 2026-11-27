@@ -82,6 +82,83 @@ Alembic's autogenerate rendered the JSONB variant as
 `tests/integration/test_migrations.py` (written before the migration was
 trusted), then fixed by hand. Generated code, from AI or from tools, gets a test
 that runs it.
+### W-4 — A lint auto-fix silently changed retrieval behaviour (caught by reading the diff, not by tests)
+
+- **What the AI did:** to silence a ruff warning on the BM25 stopword list (a
+  multi-line string passed to `.split()`), Claude appended `# noqa: SIM905` with
+  `sed`, but on the line that *opens* the triple-quoted string, so the comment
+  became part of the string. `ruff --fix` then rewrote the string as a list
+  literal, adding `"word"`, `"list"`, `"text"`, `"reads"`, `"better"`, `"noqa:"`
+  and `"#"` as stopwords.
+- **Why it mattered:** questions containing those words would silently lose them
+  during retrieval. Every test still passed.
+- **How it was caught:** the editor reported that the auto-fix had modified
+  `retriever.py`, and the shown diff had `"noqa:"` and `"SIM905"` inside the
+  stopword set. Reading what an automated fix changed, rather than trusting a
+  green run, is what caught it.
+- **Fix:** rebuilt the list as a clean literal (112 function words) and added
+  `test_stopwords_are_function_words_only`, so the suite now fails if
+  content words become stopwords.
+
+### W-5 (minor) — Over-strict tests written by the AI
+
+Two first-draft assertions in the demo-bot tests were wrong, not the code: one
+treated the plain-text mention "github.com/clef/handbook" as an unstripped link,
+the other treated a Trello URL written in a policy's prose as one. Each failure
+was investigated against the corpus (`grep`) before the test was narrowed to
+what the cleaner actually promises (no Markdown link syntax, no table markup).
+Recorded because "make the test pass" is the moment a test is most often
+weakened; here the code was checked first.
+
+### W-6 (minor) — A refusal rule with no test of its own (caught by the mutation check)
+
+The first "bot never refuses" mutation replaced the whole refusal expression, so
+it proved that *some* refusal was tested but not that the coverage gate was.
+Splitting it while adding the LLM generator exposed the gap: removing the gate
+left every test green. Added
+`test_rag_demo.py::test_weakly_supported_question_is_refused_by_the_coverage_gate`
+(retrieval finds text, coverage is below 0.5, the bot refuses), and the
+mutation is now caught. Lesson: a coarse mutation can hide an untested branch.
+
+### W-7 — Claude's uncertainty reporting claims certainty at 100% (caught by reading a live run; not yet fixed)
+
+- **What the AI wrote:** the core's aggregation gives every score a 95%
+  percentile-bootstrap interval (the fix for W-1).
+- **Why it is wrong:** when every per-case value is identical, every resample has
+  the same mean, so the interval collapses to a point. The LLM bot's refusal
+  correctness (45/45) was reported as `[1.000, 1.000]`, and MRR likewise.
+  45 cases cannot rule out a true rate of about 0.92 (the Wilson interval), so the
+  report states certainty it does not have. That undermines R-16, the requirement
+  W-1 was meant to fix.
+- **How it was caught:** reading the first live run's output. No test covers the
+  all-pass case.
+- **Status:** recorded in `docs/TASKS.md` as a core fix (a Wilson interval for
+  pass-rate metrics, a flag for degenerate mean-score intervals), pending the
+  owner's go-ahead, because it changes the core.
+
+### W-8 (minor) — Claude overwrote a test file it had not re-read (caught by the tool's reply)
+
+While adding connector auth tests, Claude wrote `backend/tests/plugins/test_rag_connector.py`
+as if it were new. It already held five connector tests from Phase 4, written
+earlier in the same session but no longer in view after the context was summarised.
+The write tool's reply said "updated", not "created". Claude checked, recovered the
+five tests from the session transcript, and merged them back with the new ones.
+The directory is untracked in git, so nothing else would have caught it. Had the
+reply been missed, five tests would have been silently deleted, against the rule
+never to delete a test. Lesson: list the directory before writing a test file.
+
+### W-9 (minor) — The hosting recommendation understated what Render's free plan does to a running evaluation
+
+When asked where to host, Claude said a Render service stays "an ordinary
+always-running process while awake, so a run can keep going". That rested on
+third-party write-ups. Render's own free-plan page, read before writing
+`render.yaml`, adds two things:
+- spin-down counts only *inbound* traffic;
+- Render "might restart a Free web service at any time".
+
+So a background run can be killed mid-way. The recommendation still stands, but
+Phase 3 now has to mark interrupted runs on startup and warm the target before
+timing (ADR 0008, `docs/TASKS.md`).
 
 ## Consequential prompts
 
@@ -125,6 +202,91 @@ that runs it.
 - **References:** `backend/app/services/datasets.py`,
   `backend/app/persistence/guards.py`, `backend/tests/integration/`,
   `docs/decisions/0004-*.md`, `docs/decisions/0005-review-rules.md`.
+
+### P-3 — "They won't give the data: find ~40 docs online and set up the next part"
+
+- **Tool:** Claude Code (web search, GitHub API, `/implement-feature` project skill)
+- **Prompt:** "For data they wont give so find some data online with 40 or so docs
+  and setup the next part"
+- **AI proposal:** compared Hugging Face policy datasets (Q&A pairs without source
+  documents, or metadata only) with open-source handbooks; chose the Clef
+  handbook (CC0, 38 policy documents, one coherent company); pinned the commit and
+  checksummed every file. Built the Option A slice: demo bot, RAG plugin, 45-question
+  draft set. Left LLM generation as a placeholder because no provider or key exists.
+- **Human review:** *(to fill in)*
+- **Verification:** tests first (all four new test files failed on missing
+  modules); then 128 backend + 10 demo-bot tests pass, lint clean, 23/23 injected
+  bugs caught. `git diff backend/app/core` is empty: the plugin needed no core
+  change. The bot was also started with uvicorn and queried over real HTTP.
+- **Issues found:** W-4, W-5; the test-set wording bias (ADR 0006).
+- **References:** `backend/app/plugins/rag/`, `applications/rag_demo/`,
+  `data/corpus/clef-handbook/`, `data/testsets/`, `docs/decisions/0006-*.md`.
+
+### P-4 — "Use this OpenRouter key, it has $3, use that max"
+
+- **Tool:** Claude Code
+- **Prompt:** the user pasted an OpenRouter API key with a $3 limit, answering
+  Claude's question about which LLM the RAG bot should use.
+- **AI proposal:**
+  - **Key handling.** The project hook blocks writing any `*.env` file, so Claude
+    kept the key in the macOS keychain rather than work around the hook. The key
+    is read only when starting the bot and is not in the repository.
+  - **Model choice.** Claude checked the key's limit and the live model catalogue,
+    then chose `openai/gpt-4o-mini-2024-07-18` for pinnability (ADR 0007):
+    - newer cheap models (Claude Haiku 5.5, GPT-5.4-nano) do not accept a
+      temperature through OpenRouter;
+    - DeepSeek is served at several quantisations.
+  - **The build:** an LLM generator behind the bot's existing `/query` contract,
+    with no evaluator change. The model decides refusal. Failures become HTTP 502,
+    so the evaluator records ERROR, never a refusal.
+- **Human review:** *(to fill in)*
+- **Verification:**
+  - Tests were written first against a fake OpenRouter server; the new file failed
+    on the missing module.
+  - Then 128 + 30 tests passed, lint was clean, and the mutation check caught 30/30
+    after W-6 was fixed.
+  - Live: three smoke queries, then two full 45-question runs. They gave identical
+    verdicts, refusal 1.00, p95 2.4–2.7 s, and $0.013 spent in total.
+- **Issues found:** W-6, W-7; 7/45 answers reworded between runs despite
+  temperature 0 and a seed; the coverage-gate default was chosen after seeing the
+  baseline's errors on the same questions (disclosed in ADR 0007).
+- **References:** `applications/rag_demo/rag_demo/llm.py`, `app.py`,
+  `applications/rag_demo/tests/test_llm_generator.py`, `scripts/run_rag_eval.py`,
+  `docs/decisions/0007-llm-generator.md`.
+
+### P-5 — "U tell me where to host", then "Yes, Render + Neon"
+
+- **Tool:** Claude Code
+- **Prompt:** the user asked Claude to choose the hosting target (Q-3), then accepted
+  the recommendation.
+- **AI proposal:**
+  - **Hosting:** Render's free plan for the services; Neon's free Postgres, because
+    Render's free Postgres is deleted after 30 days. Railway (about $5 a month) was
+    offered as the alternative.
+  - **Unasked addition: a bearer token on the bot.** Claude added it before writing
+    the deploy config, because a public bot holding the OpenRouter key could be
+    drained by anyone who found the URL.
+  - **How the evaluator sends the token:** by reference, as the name of an
+    `EVAL_TARGET_*` variable, so a run config can never point a server secret at an
+    attacker's URL.
+- **Human review:** *(to fill in)*
+- **Verification:**
+  - Tests were written first (auth, connector, Blueprint) and failed on the
+    missing code.
+  - Then 137 + 48 tests passed, lint was clean, and the mutation check caught 34/34,
+    including four new auth mutations.
+  - Rehearsal of Render's build and start commands in a fresh Python 3.11
+    environment:
+    - `/query` returned 401 without the token;
+    - a full 45-question run through the token matched the earlier scores;
+    - neither the token nor the key appeared in any output;
+    - cost $0.0077.
+- **Issues found:** W-8, W-9. Render has not yet parsed `render.yaml`: it is
+  checked only against Render's documented fields.
+- **References:** `render.yaml`, `.python-version`, `docs/DEPLOYMENT.md`,
+  `docs/decisions/0008-hosting.md`, `applications/rag_demo/tests/test_api_token.py`,
+  `applications/rag_demo/tests/test_render_blueprint.py`,
+  `backend/tests/plugins/test_rag_connector.py`.
 
 <!-- Template for new entries
 

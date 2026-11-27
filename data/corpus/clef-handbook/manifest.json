@@ -1,0 +1,356 @@
+{
+  "name": "clef-handbook",
+  "description": "Clef employee handbook: benefits, employment policies, hiring, onboarding and operations documents of a real (defunct) company.",
+  "source": "https://github.com/clef/handbook",
+  "commit": "a9a576eb7362d76a5435de69b83bdb650bd86e90",
+  "license": "CC0-1.0 (public domain dedication)",
+  "excluded": [
+    "README.md"
+  ],
+  "document_count": 38,
+  "corpus_sha256": "fd8bb1996fb9b33f1ef6604bff84f9d15132764d8bb6346ad1a56be84089b5c7",
+  "documents": [
+    {
+      "doc_id": "continuing-education",
+      "title": "Continuing Education",
+      "category": "Benefits and Perks",
+      "source_path": "Benefits and Perks/Continuing Education.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Benefits%20and%20Perks/Continuing%20Education.md",
+      "bytes": 2711,
+      "sha256": "e5efc16dde638d1ab8dff3eb8089d5f355db6dafcea9a75c5bd0c4f16fe22299"
+    },
+    {
+      "doc_id": "healthcare-and-disability-insurance",
+      "title": "Healthcare and Disability Insurance",
+      "category": "Benefits and Perks",
+      "source_path": "Benefits and Perks/Healthcare and Disability Insurance.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Benefits%20and%20Perks/Healthcare%20and%20Disability%20Insurance.md",
+      "bytes": 1249,
+      "sha256": "4c64cd5cd1201ca98fd0206695eaefcea23a8f3ce56603c38ac54787df7213e5"
+    },
+    {
+      "doc_id": "holiday-list",
+      "title": "Holiday List",
+      "category": "Benefits and Perks",
+      "source_path": "Benefits and Perks/Holiday List.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Benefits%20and%20Perks/Holiday%20List.md",
+      "bytes": 1212,
+      "sha256": "b0bc7e3198c7f7dd9e9f4125113f2c7854503a0aba33ab33cb516c948b19a9c0"
+    },
+    {
+      "doc_id": "new-parent-leave",
+      "title": "New Parent Leave",
+      "category": "Benefits and Perks",
+      "source_path": "Benefits and Perks/New Parent Leave.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Benefits%20and%20Perks/New%20Parent%20Leave.md",
+      "bytes": 1503,
+      "sha256": "9b3b99614ae038e8207eb5ef27f178426015b65df313f9f422f76146ca591009"
+    },
+    {
+      "doc_id": "other-protected-absences",
+      "title": "Other Protected Absences",
+      "category": "Benefits and Perks",
+      "source_path": "Benefits and Perks/Other Protected Absences.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Benefits%20and%20Perks/Other%20Protected%20Absences.md",
+      "bytes": 1733,
+      "sha256": "06c9dacc5774b4725031af4828fa1bea5c1056b4ad24fe2c2922193723fc7f3b"
+    },
+    {
+      "doc_id": "referral-bonuses",
+      "title": "Referral Bonuses",
+      "category": "Benefits and Perks",
+      "source_path": "Benefits and Perks/Referral Bonuses.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Benefits%20and%20Perks/Referral%20Bonuses.md",
+      "bytes": 2042,
+      "sha256": "82634eea6b034c0c1ad119dc4b262b2f9a3fa4d057c2b5190ddb805d63fdcbd3"
+    },
+    {
+      "doc_id": "sabbatical",
+      "title": "Sabbatical",
+      "category": "Benefits and Perks",
+      "source_path": "Benefits and Perks/Sabbatical.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Benefits%20and%20Perks/Sabbatical.md",
+      "bytes": 1688,
+      "sha256": "80679745216746c625a6283f0c083ad9a4567885e882cd735921f1b15deb4387"
+    },
+    {
+      "doc_id": "vacation-and-sick-leave",
+      "title": "Vacation and Sick Leave",
+      "category": "Benefits and Perks",
+      "source_path": "Benefits and Perks/Vacation and Sick Leave.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Benefits%20and%20Perks/Vacation%20and%20Sick%20Leave.md",
+      "bytes": 984,
+      "sha256": "137d4eedf56d2637bee1f9730d47b0b13d08dee3a2a3018099dc60b26bcdbd0c"
+    },
+    {
+      "doc_id": "clef-values",
+      "title": "Clef Values",
+      "category": "General",
+      "source_path": "Clef Values.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Clef%20Values.md",
+      "bytes": 1491,
+      "sha256": "1fa6513b9fe64a24cac25a2e5022f6033d92eb554f0d6dadb6dd3014b988fcd5"
+    },
+    {
+      "doc_id": "at-will-employment",
+      "title": "At-Will Employment",
+      "category": "Employment Policies",
+      "source_path": "Employment Policies/At-Will Employment.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Employment%20Policies/At-Will%20Employment.md",
+      "bytes": 571,
+      "sha256": "788a6cfdd16f90ec8847705c6da00b1c610674ddd6314b5f0f858e11259ca289"
+    },
+    {
+      "doc_id": "code-of-conduct-in-the-community",
+      "title": "Code of Conduct in the Community",
+      "category": "Employment Policies",
+      "source_path": "Employment Policies/Code of Conduct in the Community.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Employment%20Policies/Code%20of%20Conduct%20in%20the%20Community.md",
+      "bytes": 2153,
+      "sha256": "e33e13f726c7c274a6ca2e06694117ef151f05a51742aacae35f4266e9f7839b"
+    },
+    {
+      "doc_id": "complaint-policy",
+      "title": "Complaint Policy",
+      "category": "Employment Policies",
+      "source_path": "Employment Policies/Complaint Policy.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Employment%20Policies/Complaint%20Policy.md",
+      "bytes": 2292,
+      "sha256": "01d5ac6dbea8a6dd17b93584c960bca61f063d93c08445bef71f13c793a52002"
+    },
+    {
+      "doc_id": "drug-and-alcohol-policy",
+      "title": "Drug and Alcohol Policy",
+      "category": "Employment Policies",
+      "source_path": "Employment Policies/Drug and Alcohol Policy.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Employment%20Policies/Drug%20and%20Alcohol%20Policy.md",
+      "bytes": 1161,
+      "sha256": "8eb206b04650a0a53cbc37649b7cb19d1f82263648f18f236aa0b78af649376d"
+    },
+    {
+      "doc_id": "employee-privacy",
+      "title": "Employee Privacy",
+      "category": "Employment Policies",
+      "source_path": "Employment Policies/Employee Privacy.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Employment%20Policies/Employee%20Privacy.md",
+      "bytes": 4425,
+      "sha256": "46ff06b1049f01a8c2775bf05d4476838644abd2958d781d0b6bfe4c95d098f7"
+    },
+    {
+      "doc_id": "equal-opportunity-employment",
+      "title": "Equal Opportunity Employment",
+      "category": "Employment Policies",
+      "source_path": "Employment Policies/Equal Opportunity Employment.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Employment%20Policies/Equal%20Opportunity%20Employment.md",
+      "bytes": 727,
+      "sha256": "267cc33b2bb005a0af720717e5eab6fe13a47b29eca7b83b7c6527dacaea8b2a"
+    },
+    {
+      "doc_id": "salary-and-equity-compensation",
+      "title": "Salary and Equity Compensation",
+      "category": "Employment Policies",
+      "source_path": "Employment Policies/Salary and Equity Compensation.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Employment%20Policies/Salary%20and%20Equity%20Compensation.md",
+      "bytes": 3086,
+      "sha256": "4dbf13d80e84c5d215ef96d145ad19f4eb0df2cd117a415c91aa7f06066a7902"
+    },
+    {
+      "doc_id": "working-remotely",
+      "title": "Working Remotely",
+      "category": "Employment Policies",
+      "source_path": "Employment Policies/Working Remotely.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Employment%20Policies/Working%20Remotely.md",
+      "bytes": 6864,
+      "sha256": "7b87f9bedb8332e420c26e80c0ad90218bff14bf1f8eccaa685bd438015d1a2b"
+    },
+    {
+      "doc_id": "acknowledgement-of-receipt-of-changes",
+      "title": "Acknowledgement of Receipt of Changes",
+      "category": "Hiring Documents",
+      "source_path": "Hiring Documents/Acknowledgement of Receipt of Changes.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Hiring%20Documents/Acknowledgement%20of%20Receipt%20of%20Changes.md",
+      "bytes": 1086,
+      "sha256": "6707507f2eee3dde1b92d43470fb460a60b680c639347e657ac9919cdaddb808"
+    },
+    {
+      "doc_id": "acknowledgment-of-receipt",
+      "title": "Acknowledgment of Receipt",
+      "category": "Hiring Documents",
+      "source_path": "Hiring Documents/Acknowledgment of Receipt.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Hiring%20Documents/Acknowledgment%20of%20Receipt.md",
+      "bytes": 3846,
+      "sha256": "f49e2be293bedb575dd4851785e4891a543db319b0cdd486bbf81d1a4de3b8bb"
+    },
+    {
+      "doc_id": "clef-offer-letter",
+      "title": "Clef Offer Letter",
+      "category": "Hiring Documents",
+      "source_path": "Hiring Documents/Clef Offer Letter.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Hiring%20Documents/Clef%20Offer%20Letter.md",
+      "bytes": 4871,
+      "sha256": "303456b7ff79f8d5554c0a09719ddb88fb7d12da4efc586d979f7a6e9c6ece9b"
+    },
+    {
+      "doc_id": "employee-proprietary-information-and-inventions-assignment-agreement",
+      "title": "Employee Proprietary Information and Inventions Assignment Agreement",
+      "category": "Hiring Documents",
+      "source_path": "Hiring Documents/Employee Proprietary Information and Inventions Assignment Agreement.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Hiring%20Documents/Employee%20Proprietary%20Information%20and%20Inventions%20Assignment%20Agreement.md",
+      "bytes": 20732,
+      "sha256": "357bc312bfc2e0ef5033b43113579d9f35880f6b005243b5333c567997e6d723"
+    },
+    {
+      "doc_id": "guide-to-your-equity",
+      "title": "Guide to Your Equity",
+      "category": "Hiring Documents",
+      "source_path": "Hiring Documents/Guide to Your Equity.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Hiring%20Documents/Guide%20to%20Your%20Equity.md",
+      "bytes": 12057,
+      "sha256": "a63b6a489fd8aca525c22d55fbea72102fb27ae207806b2d30ad76002387cb7b"
+    },
+    {
+      "doc_id": "handbook-introduction",
+      "title": "Handbook Introduction",
+      "category": "Hiring Documents",
+      "source_path": "Hiring Documents/Handbook Introduction.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Hiring%20Documents/Handbook%20Introduction.md",
+      "bytes": 905,
+      "sha256": "015246b08b85ee7c5fe9f1bb5d80a5dd950641834d6b25d4b357db1fa09fcd90"
+    },
+    {
+      "doc_id": "mission-statement",
+      "title": "Mission Statement",
+      "category": "General",
+      "source_path": "Mission Statement.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Mission%20Statement.md",
+      "bytes": 392,
+      "sha256": "4cb40ff49ecd00d8d9e5c9e82e83e5e320a2ccc638e33bfdddf71a0fd20029d5"
+    },
+    {
+      "doc_id": "communication-and-transparency",
+      "title": "Communication and Transparency",
+      "category": "Onboarding Documents",
+      "source_path": "Onboarding Documents/Communication and Transparency.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Onboarding%20Documents/Communication%20and%20Transparency.md",
+      "bytes": 5757,
+      "sha256": "3a41c19fde4b34374cfbef786859319a8bb0c4bc6bb432edd02471aaef93340a"
+    },
+    {
+      "doc_id": "direct-reports",
+      "title": "Direct Reports",
+      "category": "Onboarding Documents",
+      "source_path": "Onboarding Documents/Direct Reports.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Onboarding%20Documents/Direct%20Reports.md",
+      "bytes": 807,
+      "sha256": "eb7dc0b7711b98d8de6f7dd63e0efc2b0c97d26719b21949428a7b2ffef7294c"
+    },
+    {
+      "doc_id": "objectives-and-key-results",
+      "title": "Objectives and Key Results",
+      "category": "Onboarding Documents",
+      "source_path": "Onboarding Documents/Objectives and Key Results.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Onboarding%20Documents/Objectives%20and%20Key%20Results.md",
+      "bytes": 4656,
+      "sha256": "e16768c946666c4cb72d48f2d3e3c67ecaa99c503cdc014c98aa83ff37c377d7"
+    },
+    {
+      "doc_id": "one-on-ones",
+      "title": "One on Ones",
+      "category": "Onboarding Documents",
+      "source_path": "Onboarding Documents/One on Ones.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Onboarding%20Documents/One%20on%20Ones.md",
+      "bytes": 3032,
+      "sha256": "795d44f0270ffc29f097048faeca93075dcd1b237b7ce8d98c15ce30d0c887f3"
+    },
+    {
+      "doc_id": "product-manifesto",
+      "title": "Product Manifesto",
+      "category": "Onboarding Documents",
+      "source_path": "Onboarding Documents/Product Manifesto.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Onboarding%20Documents/Product%20Manifesto.md",
+      "bytes": 3479,
+      "sha256": "6cb3828d616c3c5f4097a94fb921e18aa7e1f1bf42d1770394004ad280d0d22f"
+    },
+    {
+      "doc_id": "welcome-to-clef",
+      "title": "Welcome to Clef",
+      "category": "Onboarding Documents",
+      "source_path": "Onboarding Documents/Welcome to Clef.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Onboarding%20Documents/Welcome%20to%20Clef.md",
+      "bytes": 5955,
+      "sha256": "5d90ca77c895712c1ca82f13293b7dd7a3595f1b7a3ce25ab309be5ff917cf1f"
+    },
+    {
+      "doc_id": "budgeting",
+      "title": "Budgeting",
+      "category": "Operations Documents",
+      "source_path": "Operations Documents/Budgeting.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Operations%20Documents/Budgeting.md",
+      "bytes": 784,
+      "sha256": "f7b732bcd34ad0c325321a6de4468e25d0f90b4e487bf0e4f8422de7e760eb55"
+    },
+    {
+      "doc_id": "effective-meetings",
+      "title": "Effective Meetings",
+      "category": "Operations Documents",
+      "source_path": "Operations Documents/Effective Meetings.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Operations%20Documents/Effective%20Meetings.md",
+      "bytes": 1769,
+      "sha256": "5804686cab6b0d726c73e2fd5faf0d146fa6234625b7364da2286779cc16e81e"
+    },
+    {
+      "doc_id": "hack-weeks",
+      "title": "Hack Weeks",
+      "category": "Operations Documents",
+      "source_path": "Operations Documents/Hack Weeks.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Operations%20Documents/Hack%20Weeks.md",
+      "bytes": 1418,
+      "sha256": "ee27d7ab9cf81b3b2da64aa3b38bf0b767f6465dfc66b2a518bac855caed76bf"
+    },
+    {
+      "doc_id": "interview-process",
+      "title": "Interview Process",
+      "category": "Operations Documents",
+      "source_path": "Operations Documents/Interview Process.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Operations%20Documents/Interview%20Process.md",
+      "bytes": 3146,
+      "sha256": "c4a311b9ee4692b533bf6869bfebf46bf834f98b1b214dffabe7e11ca80a784c"
+    },
+    {
+      "doc_id": "onboarding",
+      "title": "Onboarding",
+      "category": "Operations Documents",
+      "source_path": "Operations Documents/Onboarding.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Operations%20Documents/Onboarding.md",
+      "bytes": 5533,
+      "sha256": "c97772c9434a628bf827ef08c4497580fa7020be290bcfa60191b35986924d2b"
+    },
+    {
+      "doc_id": "sharing-files",
+      "title": "Sharing Files",
+      "category": "Operations Documents",
+      "source_path": "Operations Documents/Sharing Files.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Operations%20Documents/Sharing%20Files.md",
+      "bytes": 1436,
+      "sha256": "3665003c1c86be675a71fa9495e436cee4241cb8f7f10a9b7ffc71417e226041"
+    },
+    {
+      "doc_id": "sourcing-candidates",
+      "title": "Sourcing Candidates",
+      "category": "Operations Documents",
+      "source_path": "Operations Documents/Sourcing Candidates.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Operations%20Documents/Sourcing%20Candidates.md",
+      "bytes": 4788,
+      "sha256": "4de93cc061879f6d231e27206e5f73dfcad1defb6a89d87ef8b1bbc2cacae48b"
+    },
+    {
+      "doc_id": "policy-changes",
+      "title": "Policy Changes",
+      "category": "General",
+      "source_path": "Policy Changes.md",
+      "source_url": "https://github.com/clef/handbook/blob/a9a576eb7362d76a5435de69b83bdb650bd86e90/Policy%20Changes.md",
+      "bytes": 6401,
+      "sha256": "2bf07207d0f50bf6d1b8c53a613e7e28060419b9ec1e36baa9b6572ba84d8ae0"
+    }
+  ]
+}

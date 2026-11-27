@@ -43,18 +43,55 @@ agent has not yet reviewed Phase 1 or Phase 2.
 ## Phase 3 — Persistent evaluation pipeline
 - [ ] Models + migration for applications, runs, observations, check results, metrics, policies, decisions
 - [ ] Run service persisting observations, results, metrics, decisions separately
-- [ ] Background execution (DB-backed status, no queue)
+- [ ] Background execution (DB-backed status, no queue). Render may restart a free
+  service at any time (ADR 0008): on startup, mark runs left `running` as
+  interrupted, with their unfinished cases as `ERROR`
+- [ ] Warm a sleeping target before timing starts (a cold start can exceed the 30 s
+  connector timeout), and disclose the warm-up in the report
+- [ ] Access control on the evaluator API (anyone who can start runs can point an
+  `EVAL_TARGET_*` token at any URL; ADR 0008)
 - [ ] REST API from `ARCHITECTURE.md`
 
-## Phase 4 — Option A (scope decided, ADR 0004; pending Q-2, Q-4)
-- [ ] RAG demo application (returns answer + retrieved chunks)
-- [ ] RAG connector and checks: precision@k, recall, MRR, refusal
-- [ ] ≥30 reviewed questions, ≥8 unanswerable
-- [ ] One certified and one not-certified run
+## Phase 4 — Option A (ADR 0004, ADR 0006, ADR 0007)
+- [x] Corpus: Clef handbook, 38 CC0 docs, pinned commit, per-file checksums (`data/corpus/clef-handbook`)
+- [x] RAG demo application: BM25 retrieval, coverage-based refusal, `/query` returns answer + ranked chunks
+- [x] LLM answer generation: OpenRouter, pinned `openai/gpt-4o-mini-2024-07-18`; extractive generator kept as the no-LLM baseline (ADR 0007)
+- [x] RAG plugin: HTTP connector + precision@k, context recall, MRR, refusal correctness (zero `app/core` changes)
+- [x] Question set drafted: 45 questions, 11 unanswerable (3 near-miss), 3 multi-doc (`data/testsets/rag-policy-v1.jsonl`)
+- [ ] Human review of all 45 questions, then publish (needs the dataset API/UI from Phase 3/5)
+- [ ] One certified and one not-certified run (after the LLM generator and review)
+
+Phase 4 progress (2026-11-27): `make test` → 128 + 10 passed; lint clean;
+`scripts/mutation_check.py` → 23/23 injected bugs caught. Baseline run of the
+extractive bot (k = 5): precision@5 0.52, recall 0.97, MRR 1.00, refusal
+correctness 0.89 (5 over-refusals, 0 under-refusals), p95 15 ms.
+
+LLM generator (2026-11-27): `make test` → 128 + 30 passed; lint clean;
+`scripts/mutation_check.py` → 30/30 caught (after adding a test the check showed
+was missing, see AI_LOG W-6). Two live runs (`scripts/run_rag_eval.py`): retrieval
+unchanged, refusal correctness 1.00 (45/45), p95 2.4 s and 2.7 s, identical verdicts
+across runs while 7/45 answers changed wording; $0.013 spent of the $3 key limit.
+
+Found by the live run, not yet fixed:
+- [ ] **Core:** bootstrap intervals collapse to a point when every value is identical
+  (refusal 45/45 reported as [1.000, 1.000]; MRR likewise). Use a Wilson interval for
+  pass-rate metrics and flag degenerate mean-score intervals instead of reporting
+  certainty (R-16). Needs the independent reviewer (core change).
 
 ## Phase 5 — Product and delivery
 - [ ] Dashboard, dataset review UI, two-click failure drill-down
 - [ ] CLI with exit codes 0 / 1
-- [ ] Deploy backend, frontend, database (pending Q-3)
+- [x] Hosting decided: Render free + Neon (ADR 0008, Q-3)
+- [x] Bot deployable: `render.yaml`, `.python-version`, bearer token on `/query`,
+  connector sends it by reference (`auth_token_env`); build and start rehearsed locally
+- [ ] Bot deployed on Render (needs the owner's Render account; `docs/DEPLOYMENT.md` §1)
+- [ ] Deploy backend + Neon database (after Phase 3), frontend (after the dashboard)
+
+Deployment prep (2026-11-27): `make test` → 137 + 48 passed; lint clean;
+`scripts/mutation_check.py` → 34/34 caught. Render's build (`pip install
+./applications/rag_demo`) and start command were rehearsed in a fresh Python 3.11
+environment: 401 without the token; a full 45-question run through the token gave
+the same scores as before (p95 2.6 s); token and key absent from every output.
+Not verified: Render itself parsing `render.yaml` and building it.
 - [ ] Minimal classifier plugin (ADR 0004): prediction connector, run-level AUC with interval, fairness N/A without sensitive attribute; zero changes under `app/core`
 - [ ] README, technical doc, architecture diagram, reflection

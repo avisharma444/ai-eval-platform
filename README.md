@@ -4,9 +4,14 @@ A pattern-agnostic service that runs frozen test sets against an AI application,
 scores them with honest verdicts (pass / fail / not applicable / error), and
 decides certified or not certified.
 
-**Status:** Phase 1 (evaluation core) and Phase 2 (dataset lifecycle: review, immutable checksummed versions, migrations) are done. Scope: Option A (RAG) in full plus a minimal classifier plugin. Run persistence, the
-first application option, the dashboard, the CLI and deployment come next. See
-`docs/TASKS.md`.
+**Status:** Phases 1–2 (evaluation core, dataset lifecycle) done. Option A in
+progress: demo RAG bot over 38 public policy documents, RAG plugin with four
+checks, and a 45-question draft test set awaiting human review. The bot answers
+with a pinned LLM (`openai/gpt-4o-mini-2024-07-18` via OpenRouter) or a no-LLM
+extractive baseline. Hosting is decided (Render free + Neon, ADR 0008). The bot
+is ready to deploy with `render.yaml` and token-protected `/query`; it is not
+deployed yet. Run persistence, API, dashboard and CLI come next. See
+`docs/TASKS.md` and `docs/DEPLOYMENT.md`.
 
 ## Run the tests
 
@@ -14,6 +19,10 @@ first application option, the dashboard, the CLI and deployment come next. See
 make setup   # Python 3.11+: creates backend/.venv and installs dev dependencies
 make test
 make lint
+make rag-demo       # demo RAG bot, no LLM, on http://127.0.0.1:8001 (POST /query, GET /health)
+make rag-demo-llm   # same bot answering with the pinned LLM on :8002 (needs OPENROUTER_API_KEY, see .env.example)
+make rag-eval       # run the 45 draft questions against :8002 (illustrative policy; not a certification)
+make rag-eval URL=https://<bot>.onrender.com/query   # the deployed bot (needs EVAL_TARGET_RAG_BOT_TOKEN)
 backend/.venv/bin/python scripts/mutation_check.py   # proves the tests catch injected bugs
 ```
 
@@ -27,5 +36,13 @@ backend/.venv/bin/python scripts/mutation_check.py   # proves the tests catch in
 | `docs/REQUIREMENTS.md` | The brief as numbered requirements |
 | `docs/ARCHITECTURE.md` | Design, flow of a run, verdict and certification semantics |
 | `docs/ACCEPTANCE_CRITERIA.md` | Required behaviours mapped to the tests that prove them |
+| `render.yaml`, `docs/DEPLOYMENT.md` | Render Blueprint and the deploy steps |
 | `AGENTS.md`, `CLAUDE.md`, `.claude/` | Instructions, rules, agents, skills and hooks for AI-assisted development |
 | `AI_LOG.md` | How AI was used, including where it was wrong |
+
+## Data
+
+`data/corpus/clef-handbook/` is the [Clef employee handbook](https://github.com/clef/handbook)
+(CC0-1.0, commit `a9a576eb`), copied unmodified with per-file checksums.
+`data/testsets/rag-policy-v1.jsonl` is a draft question set written for this
+project; see its README for provenance and review status.

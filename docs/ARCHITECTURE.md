@@ -189,3 +189,57 @@ Dataset ──< DatasetVersion (number, DRAFT | PUBLISHED, checksum) ──< Tes
 - Schema changes go through Alembic (`backend/migrations/`).
   `tests/integration/test_migrations.py` fails if the migrated schema differs from
   the models. Tests run on SQLite; deployment targets PostgreSQL (JSON → JSONB).
+
+## Option A: RAG plugin and demo bot
+
+```
+data/testsets/rag-policy-v1.jsonl ──► core orchestrator ──► HttpRagConnector ──HTTP──► rag_demo (/query)
+                                              │                                        BM25 over
+                                              ▼                                        data/corpus/clef-handbook
+                       context_precision_at_k · context_recall · mrr · refusal_correctness
+```
+
+**Contract** (`backend/app/plugins/rag/schemas.py`). Any endpoint that accepts
+`POST {"question", "top_k"}` and returns `{"answer", "refused"?, "contexts":
+[{"chunk_id", "doc_id", "text", "title"?, "score"?}]}` can be evaluated; extra
+fields are kept in the raw observation. Test cases carry
+`expected = {"answerable", "relevant_doc_ids", "reference_answer"?}`.
+
+| Check | Aggregation | Per case | Not applicable when |
+|-------|-------------|----------|---------------------|
+| `context_precision_at_k` | mean score | relevant chunks in top k / chunks returned (≤ k); pass ≥ 0.2 | question is unanswerable |
+| `context_recall` | mean score | relevant documents found in top k / relevant documents; pass = 1.0 | question is unanswerable |
+| `mrr` | mean score | 1 / rank of first relevant chunk in top k (0 if none); pass ≥ 0.5 | question is unanswerable |
+| `refusal_correctness` | pass rate | answers answerable, refuses unanswerable; uses `refused` flag, else refusal phrases | never |
+
+Per-case pass thresholds and `k` are set per run in `check_config`; release
+thresholds on the aggregated metrics live in the certification policy.
+
+**Demo bot** (`applications/rag_demo`). A separate package and deployable, never
+imported by the evaluator (enforced by an architecture test). It verifies the
+corpus checksums at start-up, strips Markdown/HTML, chunks by heading into
+≤120-word windows (30-word overlap), retrieves with BM25 (k1 = 1.5, b = 0.75,
+ties broken by chunk id), and refuses when the top chunk covers < 50% of the
+question's IDF-weighted terms (extractive mode only). Two generators sit behind
+the same interface (`RAG_GENERATOR`):
+
+- `llm`: `openai/gpt-4o-mini-2024-07-18` through OpenRouter, with provider,
+  temperature, seed, output schema and prompt hash pinned. The model decides
+  refusal (`answerable` field); the coverage gate is off by default. Each response
+  records the model and provider that served it and the cost. A failed or
+  malformed generation returns HTTP 502, which the evaluator records as `ERROR`.
+- `extractive`: the deterministic no-LLM baseline, refusing by the coverage gate.
+
+See `decisions/0006-option-a-corpus-and-relevance.md` and
+`decisions/0007-llm-generator.md`. Until the CLI exists, `scripts/run_rag_eval.py`
+runs the question set against a live bot (illustrative policy, draft questions).
+
+**Auth to a protected target** (ADR 0008). When `RAG_API_TOKEN` is set, the bot's
+`/query` requires `Authorization: Bearer <token>`; `/health` stays open. The RAG
+connector's `auth_token_env` names the evaluator's environment variable that holds
+the token (only `EVAL_TARGET_*` names are accepted), so run configurations, stored
+observations and error messages never contain it.
+
+**Deployment** (ADR 0008, `docs/DEPLOYMENT.md`). `render.yaml` deploys the bot as a
+Render free web service. The backend and frontend join it later; PostgreSQL is
+Neon.

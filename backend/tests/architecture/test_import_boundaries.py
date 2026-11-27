@@ -120,6 +120,17 @@ def test_plugins_do_not_import_each_other():
     assert not violations, "plugins must not depend on each other:\n" + "\n".join(violations)
 
 
+def test_evaluator_never_imports_the_applications_it_evaluates():
+    """Demo targets are reached over HTTP like any third-party service, never imported."""
+    violations = [
+        f"{path.relative_to(APP_DIR)}:{line} imports {module}"
+        for path in _python_files(APP_DIR)
+        for line, module in _imports(path)
+        if module.split(".")[0] in {"rag_demo", "applications"}
+    ]
+    assert not violations, "evaluator imports an application under test:\n" + "\n".join(violations)
+
+
 def test_boundary_check_catches_a_violation():
     """Guard against the boundary test silently passing on everything."""
     assert not _core_import_allowed("app.plugins.rag")
