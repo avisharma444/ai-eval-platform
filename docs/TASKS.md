@@ -10,7 +10,7 @@ evaluation, adaptive sampling, regression comparison) start only after Phase 5.
 - [x] File-protection and post-edit hooks
 - [x] Requirements transcribed with IDs; acceptance criteria mapped to tests
 - [x] Mutation check (`scripts/mutation_check.py`): 9 injected core bugs, all caught
-- [ ] GitHub Actions (`.github/workflows/ci.yml` written; not yet run on GitHub, no remote)
+- [x] GitHub Actions (`.github/workflows/ci.yml`): lint, import boundary, tests, mutation check; first run green on 2026-11-27
 
 ## Phase 1 — Core (in memory)
 - [x] Pydantic contracts and verdict enums
