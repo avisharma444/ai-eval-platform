@@ -1,9 +1,12 @@
 VENV := backend/.venv
 PY := $(VENV)/bin/python
 
-# Optional local secrets (git-ignored); see .env.example
+# Optional local secrets (git-ignored); see .env.example. Each is exported only when it
+# has a value: a bare `export` passes undefined variables on as empty strings, and the
+# API treats an empty EVAL_API_KEY as a startup error.
 -include .env
-export OPENROUTER_API_KEY EVAL_TARGET_RAG_BOT_TOKEN EVAL_TARGET_RAG_BOT_TOKEN_URL EVAL_API_KEY
+SECRETS := OPENROUTER_API_KEY EVAL_TARGET_RAG_BOT_TOKEN EVAL_TARGET_RAG_BOT_TOKEN_URL EVAL_API_KEY
+$(foreach v,$(SECRETS),$(if $($(v)),$(eval export $(v))))
 
 .PHONY: setup test lint api rag-demo rag-demo-llm rag-eval rag-eval-render
 

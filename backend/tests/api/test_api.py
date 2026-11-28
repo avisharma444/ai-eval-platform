@@ -1,6 +1,8 @@
 """The REST API: the dataset lifecycle and runs over HTTP, with an operator key on every
 write. Reads stay open so a reviewer can follow a report without an account."""
 
+import os
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -452,3 +454,40 @@ def test_the_report_shows_the_warm_up(engine, registry):
 
     assert report["warmup"]["status_code"] == 200
     assert report["warmup"]["url"] == "https://bot.test/health"
+
+
+def test_health_says_which_target_tokens_are_set_and_where_they_may_go(engine, registry,
+                                                                     monkeypatch):
+    """Operators can check a token arrived (e.g. via Render's fromService) without it
+    ever being shown."""
+    monkeypatch.setenv("EVAL_TARGET_DEMO", "target-secret-0000")
+    monkeypatch.setenv("EVAL_TARGET_DEMO_URL", "https://bot.test/")
+    monkeypatch.setenv("EVAL_TARGET_EMPTY", "  ")
+    app = create_app(engine=engine, registry=registry, policies={POLICY.name: POLICY},
+                     api_key=KEY)
+
+    with TestClient(app) as client:
+        response = client.get("/health")
+
+    targets = {t["token_env"]: t for t in response.json()["targets"]}
+    assert targets["EVAL_TARGET_DEMO"] == {"token_env": "EVAL_TARGET_DEMO", "token_set": True,
+                                           "allowed_url": "https://bot.test/"}
+    assert targets["EVAL_TARGET_EMPTY"]["token_set"] is False
+    assert "EVAL_TARGET_DEMO_URL" not in targets
+    assert "target-secret-0000" not in response.text
+
+
+def test_an_empty_target_variable_does_not_block_open_local_use(engine, registry,
+                                                                monkeypatch):
+    """`make` exports undefined variables as empty strings; an empty token is never
+    sent, so it must not stop `make api` without an operator key."""
+    monkeypatch.delenv("EVAL_API_KEY", raising=False)
+    for name in [n for n in os.environ if n.startswith("EVAL_TARGET_")]:
+        monkeypatch.delenv(name)
+    monkeypatch.setenv("EVAL_TARGET_RAG_BOT_TOKEN", "")
+    monkeypatch.setenv("EVAL_TARGET_RAG_BOT_TOKEN_URL", "")
+
+    app = create_app(engine=engine, registry=registry, policies={POLICY.name: POLICY})
+
+    with TestClient(app) as client:
+        assert client.get("/health").json()["writes"] == "open (no EVAL_API_KEY set)"

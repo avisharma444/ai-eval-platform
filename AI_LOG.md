@@ -187,6 +187,41 @@ the mutation survived (42/43). The test now snapshots the run's timestamps and e
 stored record id after the first execution, and requires them unchanged after the
 second. Same lesson as W-6: a count is a weak witness.
 
+### W-12 — Claude sent a write request to a stranger's service (caught by reading the reply)
+
+- **What happened.** Render's Blueprint sync said "Resources already up to date".
+  Claude assumed the new backend would live at `https://ai-eval-api.onrender.com`,
+  after its service name. That address answered 200. To confirm it was the
+  deployment, Claude's next probe included a write: `POST /datasets` with an empty
+  body (`{}`), meant to check that writes are refused without the operator key.
+- **Why it is wrong.** onrender.com subdomains are shared by all Render users, and
+  `ai-eval-api` already belonged to someone else. Its health reply has a different
+  shape and its other pages are a different web app. The empty POST went to a third
+  party's service and returned 200. No project data, key or token was sent.
+- **How it was caught.** Reading the replies: the health body was not this API's, and
+  `/runs` returned another site's HTML.
+- **Rule now.** Identify a deployment by its URL in the Render dashboard, never from
+  its name. Then send only reads until its own `/health` matches this service. The
+  bot's address had been checked this way: its `/health` matched the local corpus
+  checksum.
+
+### W-13 (minor) — Two startup rules of Claude's made `make api` unusable without a `.env` (caught by a test that passed alone and failed in the suite)
+
+- **The setup.** Two review fixes made the API refuse to start in two cases: with a
+  blank `EVAL_API_KEY`, and with an `EVAL_TARGET_*` token but no key. Claude also made
+  the Makefile export those variables.
+- **The flaw.** `make` exports a variable even when it is undefined, as an empty
+  string. On a machine without a `.env`, `make api` therefore always refused to
+  start, with "EVAL_API_KEY is set but blank".
+- **Why it was missed.** The rehearsals started the server directly, not through
+  `make`.
+- **How it was caught.** A new health test passed on its own but failed under
+  `make test`, which carried the empty exported variables.
+- **Fix:**
+  - the Makefile exports each secret only when it has a value;
+  - the startup rule counts only target tokens that are not empty;
+  - a test covers empty target variables, and `make api` was run without a `.env`.
+
 ## Consequential prompts
 
 ### P-1 — Review the V1 design and harness plan against the brief, then build the foundation
@@ -408,8 +443,14 @@ second. Same lesson as W-6: a count is a weak witness.
   pasted its connection string into chat. Claude stored it in the keychain.
   - `tests/postgres` passed 9/9 on PostgreSQL 18.7, with no changes needed.
   - No test schema or table was left behind.
-- **Not verified:** Render actually building `ai-eval-api`, including whether
-  `fromService` resolves a generated value.
+- **Deployed (2026-11-28).**
+  - `ai-eval-api` is live at https://ai-eval-api-y9jf.onrender.com (not the
+    unsuffixed name; see W-12).
+  - The first deploy failed as designed, without `DATABASE_URL`. Then the
+    migrations ran on Neon.
+  - The bot is registered, and the 45 questions are loaded unreviewed.
+- **Not verified:** whether `fromService` delivered the bot token. The `/health`
+  report of target tokens added for this needs one more deploy.
 - **References:** `render.yaml`, `backend/app/persistence/database.py`,
   `backend/app/plugins/rag/connector.py`, `backend/app/services/runs.py`,
   `backend/migrations/versions/0003_warm_up.py`, `backend/tests/postgres/`,

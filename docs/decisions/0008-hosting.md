@@ -19,9 +19,9 @@ has a $3 limit.
 | What | Where | Status |
 |---|---|---|
 | Demo RAG bot | Render free web service `clef-rag-bot`, region `oregon` | **Live** at <https://clef-rag-bot.onrender.com> (2026-11-28) |
-| Evaluation backend | Render free web service `ai-eval-api`, same region | in `render.yaml` (2026-11-28); needs the Neon URL |
+| Evaluation backend | Render free web service `ai-eval-api`, same region | **Live** at <https://ai-eval-api-y9jf.onrender.com> (2026-11-28) |
 | Frontend | Render static site | added in Phase 5 |
-| PostgreSQL | Neon free plan, AWS US West 2 (Oregon) or the nearest region Neon offers | created when the backend needs it |
+| PostgreSQL | Neon free plan, AWS US West 2 (Oregon) or the nearest region Neon offers | **Live** (PostgreSQL 18.7, us-west-2), 2026-11-28 |
 
 The whole Render setup is one Blueprint file in the repository (`render.yaml`).
 Anyone reviewing the project can read exactly what is deployed and how.
@@ -152,3 +152,24 @@ is certified.
   URL with a 120 s timeout before any timed call and stores the outcome on the run.
   A failed warm-up does not stop the run. In the rehearsal the bot was asleep and
   took 24.6 s to answer the warm-up. The run then completed with no errors, p95 3.2 s.
+
+**The backend went live (2026-11-28, commit `3c345c1`).**
+- **First deploy:** it failed as designed, refusing to start without `DATABASE_URL`.
+  After the owner set the Neon URL, the migrations ran on Neon (0001 → 0003) and the
+  service started.
+- **A different address.** Its address is `https://ai-eval-api-y9jf.onrender.com`, not
+  `ai-eval-api.onrender.com`: that name belongs to another Render user, so Render
+  added a suffix. A deployment's address must be read from the dashboard, never from
+  its name (AI_LOG W-12).
+- **Checked with read requests only:**
+  - `/health` and `/plugins` match this service;
+  - the policy checksum matches the pinned `rag-illustrative`;
+  - writes without the key are refused with 401.
+- **Set up with the operator key:**
+  - the bot is registered as `clef-rag-bot`, with its warm-up URL and
+    `auth_token_env`;
+  - the 45 questions are loaded as dataset `rag-policy-v1` (draft v1, GENERATED,
+    all UNREVIEWED).
+- **Not yet verified:** that `EVAL_TARGET_RAG_BOT_TOKEN` arrived through `fromService`.
+  `/health` now reports each target token's presence and allowed URL, never its value,
+  so that can be checked once this change is deployed.

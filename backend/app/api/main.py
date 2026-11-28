@@ -96,7 +96,11 @@ def create_app(
         policies = load_policies(Path(os.environ.get("EVAL_POLICIES_DIR", DEFAULT_POLICY_DIR)))
     key = _api_key(api_key)
     if key is None:
-        tokens = sorted(name for name in os.environ if name.startswith("EVAL_TARGET_"))
+        # only tokens with a value: an empty one is never sent, and `make` exports
+        # undefined variables as empty strings
+        tokens = sorted(name for name, value in os.environ.items()
+                        if name.startswith("EVAL_TARGET_") and not name.endswith("_URL")
+                        and value.strip())
         if tokens:
             raise RuntimeError(
                 f"{', '.join(tokens)} set but EVAL_API_KEY is not: with writes open, anyone "
@@ -132,7 +136,8 @@ def create_app(
         return {"status": "ok", "version": API_VERSION,
                 "writes": "operator key required" if key else "open (no EVAL_API_KEY set)",
                 "plugins": [p["id"] for p in registry.describe()],
-                "policies": sorted(policies)}
+                "policies": sorted(policies),
+                "targets": _target_tokens()}
 
     @app.get("/plugins")
     def plugins() -> list[dict]:
@@ -149,6 +154,15 @@ def create_app(
     app.include_router(dataset_routes.router)
     app.include_router(run_routes.router)
     return app
+
+
+def _target_tokens() -> list[dict]:
+    """Which target tokens this process holds and where each may be sent; never a value.
+    Lets an operator confirm a token arrived (e.g. through Render's fromService)."""
+    names = sorted(n for n in os.environ
+                   if n.startswith("EVAL_TARGET_") and not n.endswith("_URL"))
+    return [{"token_env": n, "token_set": bool(os.environ[n].strip()),
+             "allowed_url": os.environ.get(f"{n}_URL") or None} for n in names]
 
 
 def _handler(status: int):

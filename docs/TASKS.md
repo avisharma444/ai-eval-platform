@@ -110,7 +110,9 @@ Found by the live run, not yet fixed:
 - [x] Backend deployable: `ai-eval-api` in `render.yaml` (migrations at start, generated
   operator key, bot token via `fromService`, no SQLite fallback on Render); the build and
   start were rehearsed locally, including a live run against the deployed bot
-- [ ] Backend deployed with Neon (needs the owner's Neon database; `docs/DEPLOYMENT.md` §2)
+- [x] Backend deployed with Neon: <https://ai-eval-api-y9jf.onrender.com> (2026-11-28). Bot registered; the 45
+  questions are loaded as GENERATED/UNREVIEWED
+- [ ] Confirm the bot token reached the backend (`/health` → `targets`, after the next deploy)
 
 Deployment prep, backend (2026-11-28): `make test` → 245 passed (+ 9 PostgreSQL tests
 skipped) + 52 passed; lint clean; `scripts/mutation_check.py` → 58/58 caught.
