@@ -1,7 +1,7 @@
 # Architecture
 
 A modular monolith: one FastAPI backend with clear internal modules, one
-PostgreSQL database, one React frontend, one CLI. No queues, workers or
+PostgreSQL database, one React frontend, one CLI (`ai-eval`). No queues, workers or
 microservices (see `decisions/0001-modular-monolith.md`).
 
 The constraint that shapes everything else: **the evaluation core does not know
@@ -12,7 +12,7 @@ Application knowledge lives in plugins.
 ## Layers
 
 ```
-            ┌──────────────── frontend (React) ──── CLI (Typer) ───────────────┐
+            ┌──────────────── frontend (React) ──── CLI (ai-eval) ─────────────┐
             │                                                                  │
             ▼                                                                  ▼
   api/        FastAPI routes, request/response schemas            (generic: /runs, /datasets, ...)
@@ -252,6 +252,36 @@ and keeps only in the tab's `sessionStorage`.
 2. **Open the case.** Its page shows the evidence behind that cause.
 
 `frontend/src/test/pages.test.tsx` walks exactly this path.
+
+## CLI (`backend/app/cli.py`, the `ai-eval` command)
+
+A client of the HTTP API, built on the standard library's `argparse` plus `httpx`; no
+extra dependency. It works against the deployed service by default, or another one with
+`--api`.
+
+```
+ai-eval run --app clef-rag-bot --dataset rag-policy-v1 --policy rag-illustrative
+ai-eval result <run-id>          # the verdict of an existing run
+```
+
+**What it does:**
+- **`run`** starts a run on the latest published version (or `--version N`), waits for
+  it, prints the gates and every failing case with its cause, and links the dashboard
+  report. `--json` prints the full report instead.
+- **Starting a run needs `EVAL_API_KEY`.** Reading a result needs nothing.
+- **It wakes the target first.** Before starting, `run` GETs the application's warm-up
+  URL from where the CLI runs, until the target answers. On Render, requests from the
+  backend did not wake a sleeping free service (AI_LOG W-16). This uses a separate HTTP
+  client, so the operator key never reaches the target.
+
+**Exit codes:**
+- **0:** certified.
+- **1:** not certified. A run that failed or was interrupted has no decision, so it
+  counts as not certified.
+- **2:** no verdict: bad arguments, a refused key, an unreachable API, unknown names, or
+  the run did not finish in time.
+
+Anything other than 0 should block a release.
 
 ## Option A: RAG plugin and demo bot
 

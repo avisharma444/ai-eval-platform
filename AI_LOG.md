@@ -261,6 +261,26 @@ second. Same lesson as W-6: a count is a weak witness.
   120 s budget, and records the number of attempts. Any other reply ends it. There
   are three tests and a mutation.
 
+### W-16 — Claude's warm-up fix (W-15) rested on a wrong diagnosis (caught by the first live CLI run)
+
+- **The diagnosis.** After W-15, Claude concluded that Render answers 502 while a
+  sleeping instance boots, so the warm-up only needed to retry until it answered.
+- **What the live evidence showed.** The first `ai-eval run` on the deployed service
+  found the bot asleep:
+  - the backend's warm-up retried 24 times over 118 s, and every answer was 502;
+  - one request from Claude's machine then woke the bot in 17 s.
+
+  The backend's own requests, from inside Render, did not wake the bot at all, so
+  retrying could never help on its own.
+- **Why it was missed.** In the run after W-15 the bot was already awake: Claude's
+  diagnostic request had woken it. That run "proved" nothing about cold starts.
+- **Fix.** The CLI and the dashboard wake the target from the user's side before
+  starting a run. The backend's retry stays: it waits while the bot boots. The CLI's
+  wake-up is tested with fakes. The live run afterwards found the bot already awake,
+  so a cold wake-up through the CLI has not yet been observed live.
+- **Lesson.** A fix is verified only by the condition it targets. Here that condition
+  was a sleeping bot, and the verifying run had a warm one.
+
 ## Consequential prompts
 
 ### P-1 — Review the V1 design and harness plan against the brief, then build the foundation
@@ -554,6 +574,30 @@ second. Same lesson as W-6: a count is a weak witness.
   cross-origin setting.
 - **References:** `frontend/`, `backend/app/api/main.py` (CORS),
   `docs/ARCHITECTURE.md` (Dashboard), `render.yaml`.
+
+### P-10 — "The CLI"
+
+- **Tool:** Claude Code
+- **Prompt:** the owner chose the CLI (R-11) as the next piece.
+- **AI proposal:**
+  - **The command:** `ai-eval run|result`, a client of the HTTP API built on argparse
+    and httpx rather than Typer (no new dependency).
+  - **Exit codes:** 0 certified; 1 not certified, including a failed or interrupted
+    run; 2 when no verdict could be obtained.
+  - **A dashboard link:** it prints a link to the run's report.
+- **Human review:** *(to fill in)*
+- **Verification:**
+  - Tests were written first: 19 CLI tests against the real API in process, which
+    failed on the missing module.
+  - Live on the deployed service:
+    - `ai-eval result` on the existing run exited 1, with the gates and q23's cause;
+    - the first `ai-eval run` exposed W-16;
+    - after the client-side wake-up, `ai-eval run` completed and exited 1 (p95
+      3,628 ms).
+  - Each live run cost under $0.01.
+- **Issues found:** W-16.
+- **References:** `backend/app/cli.py`, `backend/tests/cli/test_cli.py`,
+  `frontend/src/pages/RunsPage.tsx` (wake-up).
 
 <!-- Template for new entries
 

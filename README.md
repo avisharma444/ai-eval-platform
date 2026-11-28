@@ -29,6 +29,8 @@ make lint
 make api            # evaluation API on http://127.0.0.1:8000 (OpenAPI docs at /docs)
 make dashboard      # dashboard on http://127.0.0.1:5173 against the local API (Node 20)
 make frontend-test  # dashboard tests and production build
+EVAL_API_KEY=... backend/.venv/bin/ai-eval run --app clef-rag-bot --dataset rag-policy-v1 \
+    --policy rag-illustrative   # certify against the deployed service: exit 0 certified, 1 not, 2 no verdict
 backend/.venv/bin/python scripts/import_testset.py --file data/testsets/rag-policy-v1.jsonl \
     --name rag-policy-v1 --plugin rag --generator-model claude-opus-5-5   # loads cases UNREVIEWED
 make rag-demo       # demo RAG bot, no LLM, on http://127.0.0.1:8001 (POST /query, GET /health)

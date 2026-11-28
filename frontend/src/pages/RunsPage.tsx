@@ -40,6 +40,14 @@ function StartRun({ api }: { api: Api }) {
     setProblem(null);
     setBusy(true);
     try {
+      if (app!.warmup_url) {
+        // Wake a sleeping application from the browser: on Render, requests from the
+        // evaluator (inside Render) did not wake a sleeping free service, while a request
+        // from outside did. Fire and forget: the evaluator's own warm-up then waits for it
+        // to come up. Plain GET, no credentials, opaque response.
+        void fetch(app!.warmup_url, { mode: "no-cors", cache: "no-store", credentials: "omit" })
+          .catch(() => undefined);
+      }
       const run = await api.post<RunSummary>("/runs", {
         application_id: app!.id, dataset_version_id: version!.id, policy: chosenPolicy, seed: Number(seed),
       });
@@ -76,7 +84,8 @@ function StartRun({ api }: { api: Api }) {
       </div>
       <button type="submit" disabled={busy}>Start run</button>
       <p className="muted small">The run executes in the background; its report opens and updates when it finishes.
-        Calls to an LLM-backed bot cost a little each time.</p>
+        A sleeping application is woken first, which can add up to a minute. Calls to an LLM-backed bot cost a
+        little each time.</p>
       <Problem text={problem} />
     </form>
   );

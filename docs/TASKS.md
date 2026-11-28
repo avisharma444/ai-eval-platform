@@ -115,7 +115,8 @@ Found by the live run, not yet fixed:
 - [x] Dashboard, dataset review UI, two-click failure drill-down (`frontend/`, 15 tests,
   checked in a browser against a local API: the two-click path, the review screen with and
   without the key, phone width)
-- [ ] CLI with exit codes 0 / 1
+- [x] CLI with exit codes 0 / 1 (and 2 = no verdict): `ai-eval run|result`, 19 tests, used live on
+  the deployed service
 - [x] Hosting decided: Render free + Neon (ADR 0008, Q-3)
 - [x] Bot deployable: `render.yaml`, `.python-version`, bearer token on `/query`,
   connector sends it by reference (`auth_token_env`); build and start rehearsed locally

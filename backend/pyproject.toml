@@ -14,6 +14,9 @@ dependencies = [
     "psycopg[binary]>=3.2,<4",  # PostgreSQL driver (Neon in deployment)
 ]
 
+[project.scripts]
+ai-eval = "app.cli:main"  # the verdict as an exit code (R-11)
+
 [project.optional-dependencies]
 dev = [
     "pytest>=8",

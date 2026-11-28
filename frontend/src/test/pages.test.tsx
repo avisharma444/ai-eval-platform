@@ -108,6 +108,33 @@ describe("runs list and starting a run", () => {
   });
 });
 
+describe("waking a sleeping application", () => {
+  it("requests the application's warm-up URL from the browser before starting the run", async () => {
+    storeKey("operator-key-0000");
+    const { requests } = fakeApi({
+      "GET /runs": [],
+      "GET /applications": [{ id: "A1", name: "clef-rag-bot", plugin_id: "rag", connector_id: "http",
+        connector_config: {}, warmup_url: "https://bot.test/health", description: "" }],
+      "GET /datasets": [{ id: "D1", name: "rag-policy-v1", plugin_id: "rag", description: "",
+        versions: [{ ...PUBLISHED_VERSION, cases: undefined }] }],
+      "GET /policies": [{ name: "rag-illustrative", version: "0", checksum: "sha256:770e", gates: [] }],
+      "GET /health": { status: "ok" },
+      "POST /runs": { ...RUN, id: "R9", status: "QUEUED", decision: null, exit_code: null },
+      "GET /runs/R9/report": { ...REPORT, run: { ...RUN, id: "R9" } },
+    });
+    const user = userEvent.setup();
+    renderApp("#/runs");
+
+    await user.click(await screen.findByRole("button", { name: "Start run" }));
+    await waitFor(() => expect(window.location.hash).toBe("#/runs/R9"));
+    const wake = requests.findIndex((r) => r.method === "GET" && r.path === "/health");
+    const start = requests.findIndex((r) => r.method === "POST" && r.path === "/runs");
+    expect(wake).toBeGreaterThan(-1);
+    expect(wake).toBeLessThan(start);
+    expect(requests[wake].headers["Authorization"]).toBeUndefined(); // the key never goes there
+  });
+});
+
 describe("dataset review (R-04)", () => {
   const draft = (cases = [caseRecord("q01"), caseRecord("q02", "APPROVED")]): Version => ({
     id: "V2", dataset_id: "D1", number: 2, status: "DRAFT", checksum: null, case_count: cases.length,

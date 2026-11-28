@@ -183,3 +183,16 @@ is certified.
 - **Second run, `667702c8faaf4db086d2b493b79526cd`, with the bot awake:**
   - precision@5 0.524, recall 0.985, MRR 0.971, refusal 45/45, p95 3,143 ms;
   - NOT_CERTIFIED on the illustrative latency gate.
+
+**Waking the bot has to come from outside Render (2026-11-28).**
+- **What the live CLI run showed.** The backend's warm-up retried 24 times over 118 s,
+  and every answer was 502: the bot never woke. One request from outside Render then
+  woke it in 17 s.
+- **Our reading.** Requests from the backend, which is inside Render, do not wake a
+  sleeping free service. Render's docs do not say this; it is what we observed.
+- **What changed.** `ai-eval run` and the dashboard's "Start run" now request the
+  application's warm-up URL from the user's side first. The CLI waits for an answer;
+  the dashboard sends the request and does not wait. The backend's warm-up then waits
+  while the bot boots.
+- **The two runs with no usable result,** where every check was ERROR because of 502s,
+  stay in the history as evidence: `689d8c89` and `7e982dac`.
