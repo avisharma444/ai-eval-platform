@@ -721,6 +721,11 @@ P-7 and P-9 are kept below as the record.
   - Tests were written first for both, and each failed on the missing code.
   - The independent reviewer's findings were fixed (W-18).
   - `make test` and the mutation check passed; the results are in the commit messages.
+  - Each commit was tested on its own in a temporary checkout: 304, then 305, then 361
+    backend tests.
+  - The classifier commit (`aa71020`) changes nothing under `backend/app/core`.
+  - Deployed: `ai-eval run` gave `494a6424`, certified with refusal 1.000 [0.921,
+    1.000] borderline. The manifest records core 0.2.0.
 - **Issues found:** W-18.
 - **References:** `backend/app/core/aggregation.py`, `backend/app/plugins/classifier/`,
   `docs/decisions/0004-scope-option-a-plus-minimal-plugin.md`.

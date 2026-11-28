@@ -94,17 +94,17 @@ Both runs use the same bot and the same published question set (`rag-policy-v1` 
 $ EVAL_API_KEY=... ai-eval run --app clef-rag-bot --dataset rag-policy-v1 --policy rag-release
 waking clef-rag-bot (https://clef-rag-bot.onrender.com/health)
 clef-rag-bot answered HTTP 200
-started run dc34a04b41244332a42cdb8f71e2ccc6 (clef-rag-bot · rag-policy-v1 v1 · rag-release)
-run dc34a04b COMPLETED: CERTIFIED (exit code 0)
+started run 494a64248c5b43db9866cc42e75431c1 (clef-rag-bot · rag-policy-v1 v1 · rag-release)
+run 494a6424 COMPLETED: CERTIFIED (exit code 0)
 gates:
   PASS   context_precision_at_k   0.524 [0.453, 0.600]   >= 0.4
   PASS   context_recall           0.985 [0.956, 1.000]   >= 0.9
   PASS   mrr                      0.971 [0.926, 1.000]   >= 0.85
-  PASS   refusal_correctness      1.000 [1.000, 1.000]   >= 0.95
-  PASS   latency_p95_ms            3336                  <= 5000
+  PASS   refusal_correctness      1.000 [0.921, 1.000]   >= 0.95    borderline
+  PASS   latency_p95_ms            2732                  <= 5000
 failing results (1):
   q23   context_recall   FAIL   retrieved 5 chunks from 'Working Remotely' and none from 'vacation-and-sick-leave', which holds the answer
-report: https://ai-eval-dashboard.onrender.com/#/runs/dc34a04b41244332a42cdb8f71e2ccc6
+report: https://ai-eval-dashboard.onrender.com/#/runs/494a64248c5b43db9866cc42e75431c1
 ```
 
 ```console
@@ -122,13 +122,16 @@ failing results (1):
 
 Abridged: the full output also names the dataset checksum and the policy.
 
-**Both runs were scored by core 0.1.0.** Core 0.2.0 reports refusal's 45/45 with a
-Wilson interval, 0.921–1.000, instead of the point 1.000–1.000 (W-7). The 0.95
-refusal gate is then flagged borderline. It still passes.
+**The two runs were scored by different core versions:**
+- **The certified run, core 0.2.0.** Refusal's 45/45 carries a Wilson interval,
+  0.921–1.000, so its 0.95 gate is flagged **borderline**: 45 cases cannot rule out a
+  rate below 0.95. It still passes; the flag warns, it does not fail.
+- **The not-certified run, core 0.1.0.** It shows the old point interval 1.000–1.000
+  (W-7). Each run's manifest records its core version.
 
 | Run | Policy | Decision |
 |---|---|---|
-| [`dc34a04b`](https://ai-eval-dashboard.onrender.com/#/runs/dc34a04b41244332a42cdb8f71e2ccc6) | `rag-release` v1, the owner's release thresholds | **Certified**, exit 0 |
+| [`494a6424`](https://ai-eval-dashboard.onrender.com/#/runs/494a64248c5b43db9866cc42e75431c1) | `rag-release` v1, the owner's release thresholds | **Certified**, exit 0; refusal borderline |
 | [`667702c8`](https://ai-eval-dashboard.onrender.com/#/runs/667702c8faaf4db086d2b493b79526cd) | `rag-illustrative` v0, the placeholder policy it replaced | **Not certified** on latency, exit 1 |
 
 - **Certified does not mean every case passed.** q23 fails recall in both runs. The

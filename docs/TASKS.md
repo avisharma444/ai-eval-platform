@@ -98,6 +98,9 @@ Phase 3 verification (2026-11-28):
     - Precision@5 0.524, recall 0.985, MRR 0.971, refusal 45/45, p95 3,336 ms
       (p50 2,297 ms).
     - No gate was borderline; exit code 0. q23 still fails recall.
+  - **Certified again under core 0.2.0:** run `494a64248c5b43db9866cc42e75431c1` (2026-11-29).
+    - Same scores; p95 2,732 ms.
+    - Refusal now 1.000 [0.921, 1.000], borderline against 0.95; still exit 0.
   - **Not certified under `rag-release`: none yet.** The not-certified run above was
     judged by the superseded policy.
   - The run before it, `689d8c89128a4730bdc53fa8e8d68371`, recorded 180 ERROR results: Render answered

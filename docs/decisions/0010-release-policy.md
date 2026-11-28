@@ -66,7 +66,8 @@ Claude proposed values from the measured runs, and the owner chose each one.
   - Gating hallucination separately needs a split metric in the RAG plugin. That is
     not built (TASKS).
 - **Latency has no interval.** A p95 from 45 calls carries no interval, so the
-  latency gate is never flagged borderline. The two runs differed by 485 ms.
+  latency gate is flagged borderline only if p95 lands exactly on the limit (core
+  0.2.0). The two runs differed by 485 ms.
 - **Refusal could not be flagged borderline either, until core 0.2.0.** At 45/45 the
   bootstrap gave 1.0–1.0 (W-7). The Wilson interval now gives 0.921–1.0, so the 0.95
   refusal gate is flagged borderline. The run is still certified: the flag warns, it
@@ -85,3 +86,11 @@ Claude proposed values from the measured runs, and the owner chose each one.
   and 3,628 ms. The limit is 5,000 ms.
 - **The CLI's wake-up answered at once:** HTTP 200, so the bot was already awake. A
   cold start through the CLI has still not been observed (W-16).
+
+**Certified again under core 0.2.0 (2026-11-29).**
+- **Run:** `494a64248c5b43db9866cc42e75431c1`.
+- **Result:** certified, exit 0.
+- **What changed:** refusal 45/45 now reports 0.921–1.000, the Wilson interval, so the
+  0.95 gate is flagged borderline (W-7 fixed). The release policy itself did not
+  change.
+- **Latency:** p95 2,732 ms, so four runs have measured 2,732–3,628 ms.

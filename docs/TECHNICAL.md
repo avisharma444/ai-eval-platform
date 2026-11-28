@@ -253,7 +253,8 @@ Test set → connector → checks → verdict → report. The diagram is in
   - the stored-runs and API work (ADR 0009 §6);
   - the W-7 fix and the classifier plugin (AI_LOG W-18).
 - **Live checks on the deployed service:**
-  - the certified run `dc34a04b` and the not-certified run `667702c8`;
+  - the certified runs `dc34a04b` (core 0.1.0) and `494a6424` (core 0.2.0, refusal
+    borderline), and the not-certified run `667702c8`;
   - the two-click path, checked in a browser;
   - CLI exit codes 0, 1 and 2.
 
@@ -263,8 +264,9 @@ Test set → connector → checks → verdict → report. The diagram is in
   1.0–1.0. The manifest's core version says which aggregation applied.
 - **Identical mean scores are flagged, never borderline,** unless the value sits
   exactly on the bound. Without an interval there is no evidence for more.
-- **The latency gate cannot be flagged borderline.** p95 carries no interval. Three
-  runs measured 3,143, 3,336 and 3,628 ms against the 5,000 ms limit.
+- **The latency gate is almost never flagged borderline.** p95 carries no interval, so
+  it is flagged only if it lands exactly on the limit. Four
+  runs measured 2,732, 3,143, 3,336 and 3,628 ms against the 5,000 ms limit.
 - **The answer text is not scored,** so a fluent answer built from the wrong passage
   can pass (q23).
 - **The thresholds are fitted to today's bot.** They come from two runs on free
