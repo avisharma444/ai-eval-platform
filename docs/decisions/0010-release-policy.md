@@ -67,8 +67,10 @@ Claude proposed values from the measured runs, and the owner chose each one.
     not built (TASKS).
 - **Latency has no interval.** A p95 from 45 calls carries no interval, so the
   latency gate is never flagged borderline. The two runs differed by 485 ms.
-- **Refusal can't be flagged borderline either.** At 45/45 its interval collapses to
-  1.0–1.0 (W-7), so the flag cannot fire while the bot scores perfectly.
+- **Refusal could not be flagged borderline either, until core 0.2.0.** At 45/45 the
+  bootstrap gave 1.0–1.0 (W-7). The Wilson interval now gives 0.921–1.0, so the 0.95
+  refusal gate is flagged borderline. The run is still certified: the flag warns, it
+  does not fail.
 - **One error fails a run.** A single 502 from a sleeping bot fails the release. The
   client-side wake-up (W-16) exists for that.
 

@@ -87,8 +87,14 @@ shape is the opposite of RAG's:
 - **No LLM.**
 
 If the core were quietly shaped around question-and-answer cases, it would expose
-that. Its only purpose is to prove R-02 with zero changes under `app/core`. **It is
-not built yet** (see section 7). Only Option A is complete.
+that. Its only purpose is to prove R-02 with zero changes under `app/core`.
+
+**It is built**, in its own commit, which changes nothing under `app/core`. It has:
+- the `accuracy`, `auc` and `selection_rate_ratio` checks;
+- 56 tests, including certification end to end through the API and CLI.
+
+**What it is not.** It has no deployed target or policy, and only Option A is
+complete. See `ARCHITECTURE.md` (the classifier section).
 
 ## 4. Data
 
@@ -166,7 +172,9 @@ Test set → connector → checks → verdict → report. The diagram is in
    - NOT_APPLICABLE is excluded from every numerator and denominator.
    - ERROR is excluded from score means but counts as a failure in pass rates, error
      rates and certification.
-   - Every score carries a seeded 95% bootstrap interval and a low-confidence flag.
+   - Every score carries a 95% interval and a low-confidence flag. Pass rates use a
+     Wilson interval and mean scores a seeded bootstrap.
+   - A zero-width interval is not reported; the metric is flagged instead (W-7).
    - Latency is reported as p50 and p95, never a mean.
 7. **Certify** (core, generic). Each gate in the policy compares one metric with its
    threshold:
@@ -209,7 +217,7 @@ Test set → connector → checks → verdict → report. The diagram is in
 | **Relevance per document; precision divides by chunks returned** | Labels survive chunking changes; the extra chunks are noise in the model's context | A long document's irrelevant section counts as relevant. Perfect retrieval of a one-chunk document scores 0.2 | ADR 0006 |
 | **An LLM pinned as far as the provider allows:** dated snapshot, single provider, temperature 0, seed, strict JSON schema, hashed prompt | Get as close to reproducible as a hosted model allows (R-15) | It is not bit-reproducible. The model was chosen for pinnability, not quality | ADR 0007 |
 | **A failed generation is an ERROR, never a refusal** | Counting a crash as a refusal would inflate refusal correctness | A flaky provider fails releases; that is intended | ADR 0007 |
-| **Seeded bootstrap intervals and borderline flags** | State uncertainty instead of a bare number (R-16) | The interval collapses at 100% (W-7, below). Latency has no interval | ADR 0002, 0010 |
+| **Wilson intervals for pass rates, a seeded bootstrap for mean scores, borderline flags** | State uncertainty instead of a bare number (R-16), including at 0% and 100% (W-7) | Identical mean scores get no interval, only a low-confidence flag. Latency and the fairness ratio have no interval | ADR 0002, 0010 |
 | **Policies as YAML, checksummed, copied into each run** | Thresholds in config (R-10); old decisions never change | A threshold change is a new policy version, and superseded ones are kept aside | ADR 0009, 0010 |
 | **Render free plan plus Neon PostgreSQL** | Free, deployable from a Blueprint in the repo | Services sleep, so the client wakes the target first (W-16). No disk, so the backend refuses to run without a database URL | ADR 0008 |
 | **One operator key for writes; reads public; target tokens referenced by environment variable name, sent only to their URL prefix** | Simple, and secrets never reach configs, observations or errors | No user accounts: a reviewer's name is self-declared | ADR 0005, 0008, 0009 |
@@ -220,10 +228,9 @@ Test set → connector → checks → verdict → report. The diagram is in
 | Cut | Why | What it would take |
 |---|---|---|
 | **Options B and C in depth** | Depth on one option beats three shallow ones; the brief's mandatory deliverable is the core plus one option | Separate plugins and demo targets (ADR 0004) |
-| **The minimal classifier plugin** | Planned as the extensibility proof; Option A and the deployment came first | Connector, run-level AUC with interval, fairness N/A without a sensitive attribute; no core change |
 | **Scoring the answer itself** (correctness, grounding) | Retrieval and refusal scores are computable in code; an answer score needs a judge or careful string rules | A grounding check: does the answer's content come from the chunk it cites? (TASKS) |
 | **Refusal split into over-refusal and answered-unanswerable** | One pooled metric is what the brief names | Two metrics, so hallucination can be gated on its own. Today 0.95 lets 2 of the 11 unanswerable be answered (ADR 0010) |
-| **Honest intervals at 100%** | Found late, and it changes the core, so it waits for the owner's go-ahead (W-7) | A Wilson interval for pass rates. At 45/45 refusal it gives 0.921–1.0, which would flag the 0.95 refusal gate borderline |
+| **The rest of Option C** (F1, calibration, PSI, the equal-opportunity gap) and a deployed classifier | The classifier plugin exists only to prove R-02 | More run-level checks in the same plugin; a target and a policy |
 | **Paraphrase or metamorphic robustness tests** | Research extension, not a requirement | Reworded questions to expose the BM25 wording bias (ADR 0006) |
 | **Resumable runs, and leases between processes** | One instance; an interrupted run is honestly marked | A worker and a heartbeat (TASKS) |
 | **User accounts and per-reviewer authentication** | One operator in this prototype | An identity provider; reviews tied to accounts |
@@ -232,17 +239,19 @@ Test set → connector → checks → verdict → report. The diagram is in
 ## 8. How it is verified
 
 - **Tests:**
-  - `make test`: 284 backend and 55 bot tests pass. Another 9 PostgreSQL tests skip
+  - `make test`: 361 backend and 55 bot tests pass. Another 9 PostgreSQL tests skip
     without a database URL; they passed 9/9 on Neon.
   - `make frontend-test`: 16 dashboard tests, plus the type-check and build.
   - CI runs both on every push.
-- **`scripts/mutation_check.py`** injects 63 deliberate bugs, one at a time: N/A
+- **`scripts/mutation_check.py`** injects 79 deliberate bugs, one at a time: N/A
   scored as 0, errors ignored, a mean latency, an unseeded bootstrap and so on.
   Every one is caught, so the tests do not merely pass.
-- **Acceptance rows 1–40** in `ACCEPTANCE_CRITERIA.md` map each required behaviour to
+- **Acceptance rows 1–42** in `ACCEPTANCE_CRITERIA.md` map each required behaviour to
   the test that proves it.
-- **An independent reviewer agent** (read-only) reviewed the stored-runs and API work.
-  Its blocking findings were fixed with tests (ADR 0009 §6).
+- **An independent reviewer agent** (read-only) reviewed two pieces of work, and its
+  findings were fixed with tests:
+  - the stored-runs and API work (ADR 0009 §6);
+  - the W-7 fix and the classifier plugin (AI_LOG W-18).
 - **Live checks on the deployed service:**
   - the certified run `dc34a04b` and the not-certified run `667702c8`;
   - the two-click path, checked in a browser;
@@ -250,8 +259,10 @@ Test set → connector → checks → verdict → report. The diagram is in
 
 ## 9. Known limitations
 
-- **Intervals collapse at 100%** (W-7). Refusal at 45/45 is reported as 1.0–1.0,
-  certainty 45 cases cannot give.
+- **Runs stored before core 0.2.0 keep their old intervals.** Their refusal shows
+  1.0–1.0. The manifest's core version says which aggregation applied.
+- **Identical mean scores are flagged, never borderline,** unless the value sits
+  exactly on the bound. Without an interval there is no evidence for more.
 - **The latency gate cannot be flagged borderline.** p95 carries no interval. Three
   runs measured 3,143, 3,336 and 3,628 ms against the 5,000 ms limit.
 - **The answer text is not scored,** so a fluent answer built from the wrong passage

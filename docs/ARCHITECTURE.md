@@ -21,7 +21,7 @@ Application knowledge lives in plugins.
   ───────────────────────────── depends on ─────────────────────────────────────
   core/       contracts · registry · orchestrator · aggregation · certification · hashing
   ═══════════════════════ core ends here; plugins begin ═══════════════════════
-  plugins/    rag/ (Option A)   classifier/ (planned, ADR 0004)   ...   each: connector + checks
+  plugins/    rag/ (Option A)   classifier/ (ADR 0004)   ...   each: connector + checks
                  │
                  ▼  HTTP
   applications/  demo targets we evaluate (e.g. the RAG bot). Evaluated exactly like
@@ -46,7 +46,7 @@ Observation (raw payload, latency_ms, error)          ← stored as-is, never mi
    │ 4. run-level checks over all observations
    ▼
 CheckResult (verdict, score?, interval?, reason, evidence, observation_ref)
-   │ 5. aggregation (generic): per-check metric + latency p50/p95, seeded bootstrap intervals
+   │ 5. aggregation (generic): per-check metric + latency p50/p95, intervals (Wilson / bootstrap)
    ▼
 MetricResult (value?, interval?, counts, pass_rate, error_rate, low_confidence, notes)
    │ 6. certification (separate engine; consumes metrics + policy only)
@@ -99,13 +99,21 @@ Per case-level check the core produces one metric (id = check id):
   (e.g. refusal accuracy).
 - Always: verdict counts, `pass_rate`, `error_rate` = errors / (pass + fail + error),
   `n` = number of values aggregated.
-- Interval: 95% percentile bootstrap (2,000 resamples) over the per-case values.
-  The seed is derived from the run seed and the metric id with SHA-256 (never
-  Python's randomised `hash()`).
-- `low_confidence` when `n` < 10, with a note.
+- Interval, 95%:
+  - **`PASS_RATE`:** the Wilson score interval. It stays honest at the extremes:
+    45 of 45 gives 0.921–1.0, not a point (W-7).
+  - **`MEAN_SCORE`:** a percentile bootstrap (2,000 resamples) over the per-case
+    values. The seed is derived from the run seed and the metric id with SHA-256
+    (never Python's randomised `hash()`).
+  - **A zero-width interval is not reported.** Identical values make every
+    bootstrap resample identical, which is not a measure of uncertainty. The metric
+    gets no interval, a note, and `low_confidence`.
+- `low_confidence` when `n` < 10, or when the interval would have zero width, with
+  a note.
 
 Run-level checks map one result to one metric; the check may supply its own
-interval (e.g. bootstrap AUC).
+interval (e.g. bootstrap AUC). A zero-width one, such as AUC at perfect separation,
+is dropped and flagged the same way.
 
 The core also emits `latency_p50_ms` and `latency_p95_ms` (linear-interpolation
 percentiles over successful observations). There is no mean latency anywhere.
@@ -138,13 +146,18 @@ Rules, applied per gate in this order:
 A policy must have at least one gate. `validate_policy` rejects gates on metrics
 the selected checks cannot produce, before the run starts. A gate whose interval
 straddles its threshold is marked `borderline` (the verdict stays binary, but
-the report says it could flip with more cases). `CERTIFIED` only if every gate
+the report says it could flip with more cases). So is a gate whose metric has no
+interval and whose value sits exactly on the bound. Identical mean scores strictly
+inside a bound (all 1.0 against ≥ 0.95, say) are only flagged low-confidence:
+without an interval there is no evidence to call them borderline. `CERTIFIED` only if every gate
 passes. The CLI maps `CERTIFIED` → exit 0 and everything else → exit 1.
 
 ## Reproducibility
 
 Every run records a manifest: plugin, connector and check versions, dataset
-checksum, case count, connector-config checksum, seed and core version.
+checksum, case count, connector-config checksum, seed and core version. Core
+0.2.0 changed the intervals (W-7), so the same observations give different
+intervals and flags under 0.1.0 and 0.2.0, and the manifest says which applied.
 Certification decisions record the policy checksum. Guarantees:
 
 - Same observations + deterministic checks + same seed → identical check results,
@@ -255,6 +268,50 @@ and keeps only in the tab's `sessionStorage`.
 2. **Open the case.** Its page shows the evidence behind that cause.
 
 `frontend/src/test/pages.test.tsx` walks exactly this path.
+
+## The minimal second plugin: classifier (`backend/app/plugins/classifier`, ADR 0004)
+
+**Why it exists.** It proves R-02 with a pattern of the opposite shape to RAG:
+- metrics that need the whole run;
+- numeric payloads;
+- no LLM.
+
+It was added in commit `aa71020`, which changes nothing under `backend/app/core`. It is
+not an Option C implementation.
+
+**Contract.** Any endpoint that answers `POST {"features": {...}}` with
+`{"score": P(label = 1)}` in [0, 1] can be evaluated:
+- **cases:** `expected = {"label": 0 | 1}`;
+- **sensitive attribute:** a case may carry one in `metadata`, which is never sent to
+  the model;
+- **connector `http-prediction`:** it refuses unknown config keys (so `auth_token_env`
+  is refused), credentials in the URL, and non-finite numbers anywhere in the response.
+
+| Check | Scope | Score | Not applicable when |
+|---|---|---|---|
+| `accuracy` | case, pass rate (Wilson interval) | thresholded score = label (threshold 0.5) | never |
+| `auc` | run | ROC AUC with ties as half, seeded stratified bootstrap interval | the run has one class |
+| `selection_rate_ratio` | run | lowest group selection rate / highest | no `sensitive_attribute` declared in `check_config`, one group, or nothing selected |
+
+**Rules:**
+- **Config.** Each check's `check_config` is validated, so a misspelt key is an ERROR
+  rather than a check silently switched off.
+- **Failed calls.** A failed call makes both run checks ERROR, because a metric over
+  the remaining cases would hide it. A run check has one result, so a policy's
+  `max_error_rate` cannot soften this, while accuracy is tolerated case by case.
+- **Bad data.** A declared attribute missing from a case, or group values of
+  different types that print alike (`1` and `"1"`), are ERRORs.
+
+**Not built:**
+- calibration, PSI, F1 and the equal-opportunity gap;
+- an interval on the selection-rate ratio, so its gate is borderline only when the
+  ratio sits exactly on the bound.
+
+**On the deployed service:**
+- `/plugins` lists the classifier;
+- there is no classifier target and no classifier policy, so it cannot be run there;
+- its tests use a seeded synthetic data set and an in-process fixture model
+  (`backend/tests/fixtures/classifier_target.py`).
 
 ## CLI (`backend/app/cli.py`, the `ai-eval` command)
 

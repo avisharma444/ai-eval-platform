@@ -115,11 +115,14 @@ was missing, see AI_LOG W-6). Two live runs (`scripts/run_rag_eval.py`): retriev
 unchanged, refusal correctness 1.00 (45/45), p95 2.4 s and 2.7 s, identical verdicts
 across runs while 7/45 answers changed wording; $0.013 spent of the $3 key limit.
 
-Found by the live run, not yet fixed:
-- [ ] **Core:** bootstrap intervals collapse to a point when every value is identical
-  (refusal 45/45 reported as [1.000, 1.000]; MRR likewise). Use a Wilson interval for
-  pass-rate metrics and flag degenerate mean-score intervals instead of reporting
-  certainty (R-16). Needs the independent reviewer (core change).
+Found by the live run, fixed 2026-11-28 with the owner's go-ahead (core 0.2.0):
+- [x] **Core:** bootstrap intervals collapsed to a point when every value was identical
+  (refusal 45/45 reported as [1.000, 1.000]). Fixed:
+  - pass rates now carry a Wilson interval (45/45 gives 0.921–1.0);
+  - a zero-width interval is not reported, and the metric is flagged low-confidence;
+  - a value on its bound with no interval is borderline;
+  - `CORE_VERSION` is 0.2.0.
+  The independent reviewer's findings were fixed (AI_LOG W-18).
 
 ## Phase 5 — Product and delivery
 - [x] Dashboard, dataset review UI, two-click failure drill-down (`frontend/`, 15 tests,
@@ -157,7 +160,13 @@ owner's Mac):
 - retrieval and refusal scores were identical to the local runs, with no errors;
 - p50 / p95 latency was 2.3 / 3.0 s;
 - the run cost $0.0077, and the key had $0.028 spent in total.
-- [ ] Minimal classifier plugin (ADR 0004): prediction connector, run-level AUC with interval, fairness N/A without sensitive attribute; zero changes under `app/core`
+- [x] Minimal classifier plugin (ADR 0004), in its own commit with zero changes under
+  `app/core`:
+  - the `http-prediction` connector;
+  - `accuracy` (per case), `auc` with a seeded stratified bootstrap, and
+    `selection_rate_ratio`, which is N/A without a declared sensitive attribute;
+  - 56 tests, including certification end to end through the API and CLI.
+  It has no deployed target or policy.
 - [x] Written deliverables (2026-11-28):
   - README (S-1): option chosen, live URLs, local setup, real example inputs and outputs,
     the certified and not-certified runs, dependencies, tests, future work

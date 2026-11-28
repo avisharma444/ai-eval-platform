@@ -131,7 +131,7 @@ left every test green. Added
 (retrieval finds text, coverage is below 0.5, the bot refuses), and the
 mutation is now caught. Lesson: a coarse mutation can hide an untested branch.
 
-### W-7 — Claude's uncertainty reporting claims certainty at 100% (caught by reading a live run; not yet fixed)
+### W-7 — Claude's uncertainty reporting claimed certainty at 100% (caught by reading a live run; fixed in core 0.2.0)
 
 - **What the AI wrote:** the core's aggregation gives every score a 95%
   percentile-bootstrap interval (the fix for W-1).
@@ -143,9 +143,11 @@ mutation is now caught. Lesson: a coarse mutation can hide an untested branch.
   W-1 was meant to fix.
 - **How it was caught:** reading the first live run's output. No test covers the
   all-pass case.
-- **Status:** recorded in `docs/TASKS.md` as a core fix (a Wilson interval for
-  pass-rate metrics, a flag for degenerate mean-score intervals), pending the
-  owner's go-ahead, because it changes the core.
+- **Status:** fixed on 2026-11-28 with the owner's go-ahead (P-12), in core 0.2.0:
+  - pass rates carry a Wilson interval;
+  - a zero-width interval is not reported, and the metric is flagged low-confidence;
+  - a value on its bound with no interval is borderline.
+  The deployed bot's 45/45 refusal is now 0.921–1.0, borderline against the 0.95 gate.
 
 ### W-8 (minor) — Claude overwrote a test file it had not re-read (caught by the tool's reply)
 
@@ -308,6 +310,34 @@ second. Same lesson as W-6: a count is a weak witness.
   comment before it was committed.
 - **Lesson.** A count put to the owner for a decision is checked against the data,
   not recalled.
+
+### W-18 — Claude's first W-7 fix and classifier plugin passed every test with real gaps (caught by the independent reviewer)
+
+All 332 tests passed and lint was clean. The read-only `independent-reviewer` still found
+these, each now fixed with a test:
+- **The manifest.** `CORE_VERSION` was left at 0.1.0. The same observations now give
+  different intervals, so a manifest could not say which aggregation produced a run.
+- **The policy test.** Claude's own policy test still asserted "no borderline gate" for
+  the deployed bot. It passed only because its fixture was stored by the old core, so it
+  contradicted the new test for the same 45/45.
+- **A lost flag.** Dropping zero-width intervals silently lost a borderline flag: a mean
+  score of exactly 0.9 against a 0.9 gate.
+- **A test passing for the wrong reason.** An existing test passed for two reasons, so
+  the small-sample flag could be deleted unnoticed.
+- **An incomplete earlier fix (S8, ADR 0009 §6).** Both connectors rejected `NaN` but
+  accepted `1e999`. That is valid JSON that overflows to infinity, which PostgreSQL
+  then refuses to store, failing the whole run.
+- **A silent typo.** A misspelt `sensitive_attribute` key silently switched fairness off.
+
+Then the mutation check found one more gap. Dropping the pin that sets Wilson's upper
+bound to exactly 1.0 at 100% survived every test. At n = 45 the formula happens to give
+exactly 1.0, but at 600 of the sizes from 1 to 2,000 it gives 0.9999999999999999. At
+33/33, an interval that then excludes 1.0 would lose the borderline flag against a
+`min: 1.0` gate. Tests at those sizes now catch it.
+
+**Lesson.** A green suite says the tests pass, not that they test the right thing. The
+review read the code against the invariants, and the mutation check probed what the
+tests could see; the suite alone caught neither.
 
 ## Consequential prompts
 
@@ -675,6 +705,25 @@ P-7 and P-9 are kept below as the record.
     thresholds were set.
 - **References:** `configs/policies/rag-release.yaml`, `docs/decisions/0010-release-policy.md`,
   `backend/tests/integration/test_policies.py`.
+
+### P-12 — "Plugin and Wilson fix"
+
+- **Tool:** Claude Code
+- **Prompt:** asked what to finish before an audit, the owner chose the classifier plugin
+  and the core fix for W-7, approving the core change.
+- **AI proposal:**
+  - **The W-7 fix:** Wilson intervals for pass rates, and no zero-width interval
+    reported.
+  - **The plugin:** the minimal classifier from ADR 0004, plus a per-case accuracy check.
+  - **Two commits:** the plugin's own commit shows zero core changes.
+- **Human review:** *(to fill in)*
+- **Verification:**
+  - Tests were written first for both, and each failed on the missing code.
+  - The independent reviewer's findings were fixed (W-18).
+  - `make test` and the mutation check passed; the results are in the commit messages.
+- **Issues found:** W-18.
+- **References:** `backend/app/core/aggregation.py`, `backend/app/plugins/classifier/`,
+  `docs/decisions/0004-scope-option-a-plus-minimal-plugin.md`.
 
 <!-- Template for new entries
 

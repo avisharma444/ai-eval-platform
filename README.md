@@ -32,10 +32,14 @@ sleeps, so the first request can take up to a minute. The database is Neon Postg
 **The core does not know it is evaluating a RAG bot.** Option A lives entirely in
 `backend/app/plugins/rag`, and a test fails the build if the core imports it.
 
-**A minimal second plugin is planned but not built yet** (ADR 0004). It is a
-classifier: a prediction connector, AUC with an interval, and fairness that is not
-applicable without a sensitive attribute. Its only purpose is to show a second
-pattern added with no change to the core. Options B and C are not implemented.
+**A minimal second plugin, a binary classifier** (ADR 0004), shows a second pattern
+added with no change to the core:
+- **What it has:** a prediction connector, accuracy per case, and AUC with an interval.
+  Its fairness check is not applicable until a sensitive attribute is declared.
+- **Its own commit** (`aa71020`) changes nothing under `backend/app/core`.
+- **Where it is tested:** end to end, in process. It has no deployed target.
+
+Options B and C are not implemented.
 
 Why this scope, and what was cut: [docs/TECHNICAL.md](docs/TECHNICAL.md) §3 and §7.
 
@@ -118,6 +122,10 @@ failing results (1):
 
 Abridged: the full output also names the dataset checksum and the policy.
 
+**Both runs were scored by core 0.1.0.** Core 0.2.0 reports refusal's 45/45 with a
+Wilson interval, 0.921–1.000, instead of the point 1.000–1.000 (W-7). The 0.95
+refusal gate is then flagged borderline. It still passes.
+
 | Run | Policy | Decision |
 |---|---|---|
 | [`dc34a04b`](https://ai-eval-dashboard.onrender.com/#/runs/dc34a04b41244332a42cdb8f71e2ccc6) | `rag-release` v1, the owner's release thresholds | **Certified**, exit 0 |
@@ -198,10 +206,10 @@ observations.
 ## Run the tests
 
 ```bash
-make test           # backend (284; 9 PostgreSQL tests skip without TEST_DATABASE_URL) + demo bot (55)
+make test           # backend (361; 9 PostgreSQL tests skip without TEST_DATABASE_URL) + demo bot (55)
 make lint           # ruff
 make frontend-test  # dashboard tests (16), type-check and production build
-backend/.venv/bin/python scripts/mutation_check.py   # injects 63 deliberate bugs; every one must be caught
+backend/.venv/bin/python scripts/mutation_check.py   # injects 79 deliberate bugs; every one must be caught
 ```
 
 - **PostgreSQL tests.** They run with `TEST_DATABASE_URL` set to a disposable
@@ -232,6 +240,7 @@ backend/.venv/bin/python scripts/mutation_check.py   # injects 63 deliberate bug
 |------|------|
 | `backend/app/core/` | The generic core: contracts, registry, orchestrator, aggregation, certification, hashing |
 | `backend/app/plugins/rag/` | Option A: the HTTP connector and the four RAG checks |
+| `backend/app/plugins/classifier/` | The minimal second plugin: a prediction connector, accuracy, AUC and the selection-rate ratio |
 | `backend/app/services/`, `persistence/`, `api/` | Dataset lifecycle, runs, storage and the HTTP API |
 | `backend/app/cli.py` | The `ai-eval` command |
 | `applications/rag_demo/` | The application under test, a separate deployable |
@@ -243,14 +252,12 @@ backend/.venv/bin/python scripts/mutation_check.py   # injects 63 deliberate bug
 ## Future features and optimisations
 
 - **Correctness of what is reported:**
-  - **Wilson intervals for pass rates** (W-7). Today 45/45 is reported as 1.0–1.0;
-    a Wilson interval gives 0.921–1.0, which would flag the refusal gate as
-    borderline.
   - **Split refusal into two metrics,** over-refusal and answered-unanswerable, so
     hallucination is gated on its own.
   - **Score the answer itself,** with a grounding check: does the answer's content
     come from the chunk it cites? q23 is right only by coincidence today.
-- **Extensibility:** the minimal classifier plugin, then Options B and C in depth.
+- **Extensibility:** Options B and C in depth. That includes a deployed classifier
+  with F1, calibration, PSI and the equal-opportunity gap.
 - **Robustness of the test set:** paraphrased and metamorphic questions, because the
   current wording favours BM25. A test set that is not written by the same model
   that read the documents.

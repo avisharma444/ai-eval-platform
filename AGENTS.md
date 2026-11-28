@@ -48,9 +48,11 @@ is the source of truth. If anything here conflicts with it, the requirement wins
     certification. It is never converted into a fabricated score of 0.
 11. Latency is reported as p50 / p95 measured by the core around the connector
     call. Never report an arithmetic mean latency.
-12. Uncertainty is stated where it exists: score aggregates carry a seeded
-    bootstrap interval and a low-confidence flag; gates whose interval straddles
-    the threshold are flagged borderline.
+12. Uncertainty is stated where it exists: score aggregates carry an interval
+    (Wilson for pass rates, a seeded bootstrap for mean scores) and a
+    low-confidence flag. An interval of zero width is not reported; the metric is
+    flagged low-confidence instead. Gates whose interval straddles the threshold,
+    or whose value sits on it with no interval, are flagged borderline.
 13. Scores are computed in code wherever possible. Any LLM judge has its exact
     model version pinned and recorded in the run manifest and report.
 14. Do not claim reproducibility beyond what is guaranteed: identical

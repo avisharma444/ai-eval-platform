@@ -23,7 +23,8 @@ standard error beside every score, and plan the eval's size with a power analysi
 **Where it pushes further than we went:**
 - **The paper prefers analytic standard errors to the bootstrap we used.** At the
   extremes, both an analytic standard error and our percentile bootstrap claim
-  certainty: at 45/45, both give a zero-width interval. That is W-7.
+  certainty: at 45/45, both give a zero-width interval. That was W-7. It is now
+  fixed with a Wilson interval, which gives 0.921–1.0.
 - **Power analysis would have told us** before the build that 45 questions cannot
   separate a refusal rate of 0.95 from one of 1.0.
 
@@ -90,15 +91,20 @@ the cited chunk.
 
 ## 3. One improvement given more time
 
-**Honest uncertainty at the extremes** (W-7).
+**Gate hallucination on its own.**
 
-- **The problem.** The certified run reports refusal correctness as 45/45 with
-  interval 1.0–1.0. Forty-five cases cannot support that certainty.
-- **The fix.** A Wilson score interval for pass-rate metrics. For 45/45 it gives
-  0.921–1.0, so the policy's refusal gate (≥ 0.95) would be **flagged borderline**.
-  That is exactly the warning a release reviewer should see.
-- **Why it waited.** It changes the generic core (aggregation), so it was left for
-  the owner's go-ahead rather than slipped in late.
-- **Why it matters more than any new feature.** The service's value is that its
-  verdicts can be trusted. A certification that hides a borderline gate is the
-  failure it was built to prevent.
+- **The problem.** Refusal correctness pools two failure modes in one pass rate:
+  - refusing an answerable question, which is a nuisance;
+  - answering an unanswerable one, which is a likely hallucination.
+- **Why that matters.** At the release gate of 0.95, 2 of the 45 cases may fail, so
+  the bot could answer 2 of the 11 unanswerable questions and still be certified
+  (ADR 0010).
+- **The improvement.** Split it into two metrics in the RAG plugin, over-refusal and
+  answered-unanswerable, and gate the second strictly. No core change is needed: the
+  core already aggregates any pass rate with a Wilson interval.
+- **The catch.** 11 unanswerable cases make a wide interval: 11/11 gives about
+  0.74–1.0. So the honest version of this improvement also needs more unanswerable
+  questions, which means another round of human review.
+
+*(The improvement first drafted here, honest intervals at 100% (W-7), has since been
+built: core 0.2.0.)*

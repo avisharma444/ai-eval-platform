@@ -27,3 +27,15 @@ too much like RAG to prove much.
 **Consequences.** The README and technical document must say plainly that only
 Option A is complete and the classifier plugin is an extensibility proof, not an
 Option C implementation.
+
+**Implemented (2026-11-28).** `backend/app/plugins/classifier`, in a commit that
+changes nothing under `backend/app/core`. Beyond the scope above:
+- **`accuracy`, a per-case check.** It shows the plugin uses both check scopes.
+- **`selection_rate_ratio`** is the fairness check. Its config names the sensitive
+  attribute.
+- **Every check's config is validated,** so a misspelt key is an ERROR.
+- **A failed call makes the run-level checks ERROR,** whatever the policy's
+  `max_error_rate`: one result per run check means one failure is 100% of it.
+
+Not deployed with a target or a policy; tested end to end in process. See
+`ARCHITECTURE.md`.

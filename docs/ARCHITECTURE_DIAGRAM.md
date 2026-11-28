@@ -63,8 +63,9 @@ flowchart LR
   `backend/tests/architecture/test_import_boundaries.py` enforces.
 - **Option A** is the `plugins/rag` package. It supplies a connector (how to call the
   target) and four case checks (how to score one answer), behind the contracts in
-  `core/contracts.py`. A new application pattern is another package beside it. The
-  classifier plugin planned in ADR 0004 would sit there; it is not built yet.
+  `core/contracts.py`. A new application pattern is another package beside it: the
+  classifier plugin (ADR 0004) sits there, added with no change to the core. It has
+  no deployed target, so the diagram shows the RAG path.
 - **The application under test** is a separate deployable, `applications/rag_demo`.
   It is evaluated over HTTP exactly as a third party's service would be. The
   evaluator never imports it, which an architecture test enforces.
@@ -107,7 +108,7 @@ sequenceDiagram
     RAG-->>Core: PASS / FAIL / NOT_APPLICABLE, reason, evidence
   end
   Note over Core: a failed call becomes ERROR results without calling the checks
-  Core->>Core: aggregate: N/A excluded, ERROR counts as failure, bootstrap intervals, p50/p95
+  Core->>Core: aggregate: N/A excluded, ERROR counts as failure, Wilson or bootstrap intervals, p50/p95
   Core-->>API: RunResult
   API->>API: certify the metrics against the stored policy copy
   API->>DB: store observations, results, metrics and decision in one transaction, only if still RUNNING
