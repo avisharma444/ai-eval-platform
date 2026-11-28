@@ -83,13 +83,17 @@ Phase 3 verification (2026-11-28):
 - [x] Human review of all 45 questions, then publish: reviewed by Avi Sharma in chat and
   recorded through the deployed API (39 approved, 6 corrected then approved; AI_LOG W-14).
   Published v1, checksum `sha256:21cd360ef3b076d4…`, identical to the repo file (2026-11-28)
+- [x] Release thresholds (Q-6): `rag-release` v1, the owner's values; the illustrative
+  policy moved to `configs/policies/superseded/` (ADR 0010)
+- [ ] Split refusal into over-refusal and answered-unanswerable metrics, so hallucination
+  can be gated on its own (ADR 0010: at 0.95, 2 of the 11 unanswerable may be answered)
 - [ ] One certified and one not-certified run. **Not certified: done.**
   - Run `667702c8faaf4db086d2b493b79526cd` on the deployed service, reviewed set, live bot,
     `rag-illustrative`. Precision@5 0.524, recall 0.985 (q23 misses the vacation
     policy), MRR 0.971, refusal 45/45, p95 3,143 ms. Not certified on latency;
     exit code 1.
-  - **Certified: still to come.** It needs the release thresholds the owner sets
-    (Q-6).
+  - **Certified: still to come.** The owner set the release thresholds
+    (`rag-release` v1, ADR 0010); a run on the deployed service under it is next.
   - The run before it, `689d8c89128a4730bdc53fa8e8d68371`, recorded 180 ERROR results: Render answered
     502 while the bot was booting and the warm-up made only one request. The
     warm-up now retries (AI_LOG W-15)

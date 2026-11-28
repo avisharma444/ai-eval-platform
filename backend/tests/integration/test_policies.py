@@ -1,17 +1,27 @@
 """Certification policies are configuration files (R-10), validated when the service starts."""
 
+import json
+from pathlib import Path
+
 import pytest
 
-from app.core.certification import validate_policy
+from app.core.aggregation import MetricResult
+from app.core.certification import certify, validate_policy
+from app.core.enums import CertificationStatus, GateStatus
 from app.core.orchestrator import available_metric_ids
 from app.plugins import build_registry
 from app.services.policies import DEFAULT_POLICY_DIR, PolicyConfigError, load_policies
+
+SUPERSEDED = DEFAULT_POLICY_DIR / "superseded"
+DEPLOYED_RUN = Path(__file__).resolve().parents[1] / "fixtures" / "deployed_run_metrics.json"
+RELEASE_CHECKSUM = (  # pinned: a change to any threshold must be deliberate
+    "sha256:ebd7156cffa1dccc05f6fb62e5d4e1339de3f4c7c2cc48c7ae35d9fd73785d1f")
 
 
 def test_the_shipped_rag_policy_loads_and_gates_only_metrics_the_rag_checks_produce():
     policies = load_policies(DEFAULT_POLICY_DIR)
 
-    policy = policies["rag-illustrative"]
+    policy = policies["rag-release"]
     validate_policy(policy, available_metric_ids(build_registry().checks("rag", None)))
     assert {g.metric for g in policy.gates} == {"context_precision_at_k", "context_recall",
                                                 "mrr", "refusal_correctness", "latency_p95_ms"}
@@ -38,9 +48,96 @@ def test_a_missing_policy_directory_is_an_error_not_an_empty_catalogue(tmp_path)
         load_policies(tmp_path / "missing")
 
 
-def test_the_shipped_rag_policy_has_the_checksum_every_earlier_run_used():
+def test_the_superseded_rag_policy_keeps_the_checksum_every_earlier_run_used():
     """ADRs 0006-0009 compare runs under this policy; any edit must be deliberate."""
-    policy = load_policies(DEFAULT_POLICY_DIR)["rag-illustrative"]
+    policy = load_policies(SUPERSEDED)["rag-illustrative"]
 
     assert policy.checksum == (
         "sha256:770e4868662682c29658dc5e7d1296f87dafa3b2c71cf5d4a7c70b3633c5d6bf")
+
+
+# -- the release policy: the owner's thresholds (Q-6, decided 2026-11-28) ------------------
+
+
+def test_the_service_offers_only_the_release_policy_not_the_superseded_one():
+    """The illustrative policy stays for comparing earlier runs, but a run started from the
+    dashboard or the CLI must not be judged by thresholds the owner has replaced."""
+    assert set(load_policies(DEFAULT_POLICY_DIR)) == {"rag-release"}
+
+
+def test_the_release_policy_has_exactly_the_owner_s_thresholds():
+    policy = load_policies(DEFAULT_POLICY_DIR)["rag-release"]
+
+    assert policy.version == "1"
+    assert policy.max_error_rate == 0.0
+    assert {g.metric: (g.min, g.max) for g in policy.gates} == {
+        "context_precision_at_k": (0.4, None),
+        "context_recall": (0.9, None),
+        "mrr": (0.85, None),
+        "refusal_correctness": (0.95, None),
+        "latency_p95_ms": (None, 5000),
+    }
+    assert policy.checksum == RELEASE_CHECKSUM
+
+
+
+def deployed_run() -> dict[str, MetricResult]:
+    """The metrics of run 60a10216 on the deployed service (LLM bot, rag-policy-v1)."""
+    rows = json.loads(DEPLOYED_RUN.read_text())["metrics"]
+    return {row["metric_id"]: MetricResult.model_validate(row) for row in rows}
+
+
+def with_value(metrics, metric_id, value, **changes):
+    return {**metrics, metric_id: metrics[metric_id].model_copy(update={"value": value, **changes})}
+
+
+def test_the_release_policy_certifies_the_deployed_bot_s_measured_run_with_no_borderline_gate():
+    decision = certify(deployed_run(), load_policies(DEFAULT_POLICY_DIR)["rag-release"])
+
+    assert decision.status is CertificationStatus.CERTIFIED
+    assert decision.reasons == []
+    assert [g.metric for g in decision.gates if g.borderline] == []
+
+
+def test_the_superseded_policy_does_not_certify_the_same_run_on_latency():
+    decision = certify(deployed_run(), load_policies(SUPERSEDED)["rag-illustrative"])
+
+    assert decision.status is CertificationStatus.NOT_CERTIFIED
+    assert decision.reasons == ["latency_p95_ms = 3628 breaks the maximum 2000"]
+
+
+@pytest.mark.parametrize(("metric_id", "value", "reason"), [
+    ("latency_p95_ms", 5001, "latency_p95_ms = 5001 breaks the maximum 5000"),
+    ("context_precision_at_k", 0.39, "context_precision_at_k = 0.39 breaks the minimum 0.4"),
+    ("context_recall", 0.89, "context_recall = 0.89 breaks the minimum 0.9"),
+    ("mrr", 0.84, "mrr = 0.84 breaks the minimum 0.85"),
+    ("refusal_correctness", 42 / 45, "refusal_correctness = 0.9333 breaks the minimum 0.95"),
+])
+def test_the_release_policy_fails_a_run_just_past_any_threshold(metric_id, value, reason):
+    metrics = with_value(deployed_run(), metric_id, value, interval=None)
+
+    decision = certify(metrics, load_policies(DEFAULT_POLICY_DIR)["rag-release"])
+
+    assert decision.status is CertificationStatus.NOT_CERTIFIED
+    assert decision.reasons == [reason]
+
+
+@pytest.mark.parametrize(("misses", "status"), [(2, GateStatus.PASS), (3, GateStatus.FAIL)])
+def test_the_refusal_gate_allows_two_misses_out_of_45_but_not_three(misses, status):
+    metrics = with_value(deployed_run(), "refusal_correctness", (45 - misses) / 45, interval=None)
+
+    decision = certify(metrics, load_policies(DEFAULT_POLICY_DIR)["rag-release"])
+
+    gate = next(g for g in decision.gates if g.metric == "refusal_correctness")
+    assert gate.status is status
+
+
+def test_a_single_errored_call_still_fails_the_release_policy():
+    metrics = deployed_run()
+    recall = metrics["context_recall"]
+    metrics["context_recall"] = recall.model_copy(update={"error_rate": 1 / 45})
+
+    decision = certify(metrics, load_policies(DEFAULT_POLICY_DIR)["rag-release"])
+
+    assert decision.status is CertificationStatus.NOT_CERTIFIED
+    assert "error rate 2.2% exceeds the allowed 0.0%" in decision.reasons[0]

@@ -6,9 +6,9 @@ exactly as the service will.
 Two things make its output illustrative rather than a certification:
 - the questions are read straight from the JSONL draft, which has not been reviewed
   or published (R-04 forbids certifying on it);
-- the policy (configs/policies/rag-illustrative.yaml) is illustrative. It is the one
-  every earlier run was judged against, so the runs are comparable. Release thresholds
-  are the owner's decision.
+- the policy (configs/policies/superseded/rag-illustrative.yaml) is illustrative. It is
+  the one every earlier run was judged against, so the runs are comparable. The release
+  thresholds are `rag-release`, which the service and the `ai-eval` CLI use.
 
 Usage (from the repo root):
     backend/.venv/bin/python scripts/run_rag_eval.py --url http://127.0.0.1:8002/query \
@@ -39,7 +39,7 @@ from app.core.orchestrator import RunSpec, available_metric_ids, run_evaluation 
 from app.plugins import build_registry  # noqa: E402
 from app.services.policies import DEFAULT_POLICY_DIR, load_policies  # noqa: E402
 
-ILLUSTRATIVE_POLICY = load_policies(DEFAULT_POLICY_DIR)["rag-illustrative"]
+ILLUSTRATIVE_POLICY = load_policies(DEFAULT_POLICY_DIR / "superseded")["rag-illustrative"]
 
 
 def load_cases(path: Path) -> list[TestCase]:

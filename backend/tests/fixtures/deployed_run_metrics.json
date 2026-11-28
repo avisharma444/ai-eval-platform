@@ -1,0 +1,142 @@
+{
+  "metrics": [
+    {
+      "aggregation": "MEAN_SCORE",
+      "counts": {
+        "ERROR": 0,
+        "FAIL": 0,
+        "NOT_APPLICABLE": 11,
+        "PASS": 34
+      },
+      "error_rate": 0.0,
+      "interval": {
+        "confidence": 0.95,
+        "high": 0.6000000000000001,
+        "low": 0.4529411764705882,
+        "method": "percentile bootstrap, 2000 resamples"
+      },
+      "low_confidence": false,
+      "metric_id": "context_precision_at_k",
+      "n": 34,
+      "notes": [
+        "11 not-applicable result(s) excluded"
+      ],
+      "pass_rate": 1.0,
+      "scope": "CASE",
+      "source": "check",
+      "status": "OK",
+      "value": 0.5235294117647059
+    },
+    {
+      "aggregation": "MEAN_SCORE",
+      "counts": {
+        "ERROR": 0,
+        "FAIL": 1,
+        "NOT_APPLICABLE": 11,
+        "PASS": 33
+      },
+      "error_rate": 0.0,
+      "interval": {
+        "confidence": 0.95,
+        "high": 1.0,
+        "low": 0.9558823529411765,
+        "method": "percentile bootstrap, 2000 resamples"
+      },
+      "low_confidence": false,
+      "metric_id": "context_recall",
+      "n": 34,
+      "notes": [
+        "11 not-applicable result(s) excluded"
+      ],
+      "pass_rate": 0.9705882352941176,
+      "scope": "CASE",
+      "source": "check",
+      "status": "OK",
+      "value": 0.9852941176470589
+    },
+    {
+      "aggregation": "MEAN_SCORE",
+      "counts": {
+        "ERROR": 0,
+        "FAIL": 0,
+        "NOT_APPLICABLE": 11,
+        "PASS": 34
+      },
+      "error_rate": 0.0,
+      "interval": {
+        "confidence": 0.95,
+        "high": 1.0,
+        "low": 0.9264705882352942,
+        "method": "percentile bootstrap, 2000 resamples"
+      },
+      "low_confidence": false,
+      "metric_id": "mrr",
+      "n": 34,
+      "notes": [
+        "11 not-applicable result(s) excluded"
+      ],
+      "pass_rate": 1.0,
+      "scope": "CASE",
+      "source": "check",
+      "status": "OK",
+      "value": 0.9705882352941176
+    },
+    {
+      "aggregation": "PASS_RATE",
+      "counts": {
+        "ERROR": 0,
+        "FAIL": 0,
+        "NOT_APPLICABLE": 0,
+        "PASS": 45
+      },
+      "error_rate": 0.0,
+      "interval": {
+        "confidence": 0.95,
+        "high": 1.0,
+        "low": 1.0,
+        "method": "percentile bootstrap, 2000 resamples"
+      },
+      "low_confidence": false,
+      "metric_id": "refusal_correctness",
+      "n": 45,
+      "notes": [],
+      "pass_rate": 1.0,
+      "scope": "CASE",
+      "source": "check",
+      "status": "OK",
+      "value": 1.0
+    },
+    {
+      "aggregation": null,
+      "counts": {},
+      "error_rate": null,
+      "interval": null,
+      "low_confidence": false,
+      "metric_id": "latency_p50_ms",
+      "n": 45,
+      "notes": [],
+      "pass_rate": null,
+      "scope": "RUN",
+      "source": "core",
+      "status": "OK",
+      "value": 2395.0056140311062
+    },
+    {
+      "aggregation": null,
+      "counts": {},
+      "error_rate": null,
+      "interval": null,
+      "low_confidence": false,
+      "metric_id": "latency_p95_ms",
+      "n": 45,
+      "notes": [],
+      "pass_rate": null,
+      "scope": "RUN",
+      "source": "core",
+      "status": "OK",
+      "value": 3627.5441022589803
+    }
+  ],
+  "run_id": "60a10216385b4decafd04385e509437d",
+  "source": "GET /runs/60a10216385b4decafd04385e509437d on the deployed service, 2026-11-28"
+}

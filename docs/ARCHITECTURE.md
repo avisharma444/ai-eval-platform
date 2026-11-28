@@ -210,7 +210,10 @@ Run FAILED       refused (e.g. checksum mismatch) or crashed: reason, no decisio
 Run INTERRUPTED  still QUEUED/RUNNING when the service started: no results, no decision
 ```
 
-Policies are YAML files in `configs/policies/`, loaded and validated at startup.
+Policies are YAML files in `configs/policies/`, loaded and validated at startup. The
+RAG bot's release policy is `rag-release` v1, with the owner's thresholds (ADR 0010).
+Superseded policies stay in `configs/policies/superseded/`, which the service does not
+load.
 
 | Endpoint | Purpose |
 |---|---|
@@ -260,7 +263,7 @@ extra dependency. It works against the deployed service by default, or another o
 `--api`.
 
 ```
-ai-eval run --app clef-rag-bot --dataset rag-policy-v1 --policy rag-illustrative
+ai-eval run --app clef-rag-bot --dataset rag-policy-v1 --policy rag-release
 ai-eval result <run-id>          # the verdict of an existing run
 ```
 

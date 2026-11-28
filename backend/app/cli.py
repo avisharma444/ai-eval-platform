@@ -1,6 +1,6 @@
 """`ai-eval`: the certification verdict as a command-line exit code (R-11).
 
-    ai-eval run --app clef-rag-bot --dataset rag-policy-v1 --policy rag-illustrative
+    ai-eval run --app clef-rag-bot --dataset rag-policy-v1 --policy rag-release
     ai-eval result <run-id>
 
 Exit codes:

@@ -281,6 +281,23 @@ second. Same lesson as W-6: a count is a weak witness.
 - **Lesson.** A fix is verified only by the condition it targets. Here that condition
   was a sleeping bot, and the verifying run had a warm one.
 
+### W-17 — Claude miscounted the test set in a question put to the owner (caught by Claude before commit)
+
+- **What Claude said.** When asking the owner to choose the refusal threshold, Claude
+  described the 45 cases as 37 answerable and 8 unanswerable. It said the old 0.85
+  would let the bot answer 6 of the 8 unanswerable questions.
+- **The actual set.** 34 answerable and 11 unanswerable: 8 off-topic plus 3 near-miss,
+  which are unanswerable too (`data/testsets/README.md`; the runs show 11
+  retrieval results as not applicable).
+- **How it was caught.** Claude was writing the same count into the policy file's
+  comment and checked it against the test set.
+- **Effect.** The miss counts the owner chose between were right: 0.95 allows 2
+  misses in 45. What was understated is the exposure: up to 2 of the 11 unanswerable
+  questions may be answered, not 2 of 8. Claude told the owner, and corrected the
+  comment before it was committed.
+- **Lesson.** A count put to the owner for a decision is checked against the data,
+  not recalled.
+
 ## Consequential prompts
 
 ### P-1 — Review the V1 design and harness plan against the brief, then build the foundation
@@ -598,6 +615,36 @@ second. Same lesson as W-6: a count is a weak witness.
 - **Issues found:** W-16.
 - **References:** `backend/app/cli.py`, `backend/tests/cli/test_cli.py`,
   `frontend/src/pages/RunsPage.tsx` (wake-up).
+
+### P-11 — "Set thresholds first"
+
+- **Tool:** Claude Code
+- **Prompt:** the owner chose to set the release thresholds (Q-6) before the classifier
+  plugin.
+- **AI proposal:** Claude put three choices to the owner, each with the measured
+  numbers and a recommendation:
+  - **p95 latency:** ≤ 5,000 ms, against ≤ 4,000 ms or keeping 2,000 ms;
+  - **refusal:** raise to ≥ 0.95, against 1.0 or keeping 0.85;
+  - **retrieval:** tighten to just below each measured interval, against keeping the
+    old minimums.
+
+  Claude also proposed keeping the old policy, but outside the directory the
+  service loads.
+- **Human review:** the owner chose each recommendation.
+- **Verification:**
+  - Tests were written first: 14 failed on the missing policy.
+  - The tests use the metrics of deployed run `60a10216`, saved as a fixture. The
+    policy certifies that run, and a run just past any one threshold fails.
+  - `make test` passed: 284 + 55, with 9 Postgres tests skipped (no database URL
+    here).
+  - The certified run on the deployed service comes after the push (TASKS).
+- **Issues found:**
+  - W-17: Claude's miscount in the refusal question.
+  - The old refusal gate of 0.85 would have let 6 of the 11 unanswerable questions be
+    answered. It was illustrative, but no one had looked at what it allowed until the
+    thresholds were set.
+- **References:** `configs/policies/rag-release.yaml`, `docs/decisions/0010-release-policy.md`,
+  `backend/tests/integration/test_policies.py`.
 
 <!-- Template for new entries
 

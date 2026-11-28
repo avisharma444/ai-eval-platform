@@ -108,7 +108,8 @@ Its settings:
 7. **Check it.** Deployed at <https://ai-eval-api-y9jf.onrender.com>; the name `ai-eval-api.onrender.com` belongs to
    another Render user, so always take the address from the dashboard.
    `/health` should report
-   `"writes": "operator key required"` and the `rag-illustrative` policy.
+   `"writes": "operator key required"` and the `rag-release` policy (`rag-illustrative`
+   until 2026-11-28; ADR 0010).
 8. **you: Copy the operator key.** It is `EVAL_API_KEY` on the **Environment** page.
    Store it the same way, under `ai-eval-platform-api-key`, so Claude can register
    the bot and load the 45 questions (as UNREVIEWED) without seeing it.

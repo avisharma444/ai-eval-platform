@@ -1,0 +1,26 @@
+# Release policy for the RAG bot: the owner's thresholds (docs/OPEN_QUESTIONS.md Q-6,
+# decided 2026-11-28; ADR 0010). Changing any value changes the policy checksum recorded
+# in every decision, so a change is a new version.
+#
+# - Retrieval minimums sit below the lower end of the 95% interval the deployed bot
+#   measured (precision@5 0.45, recall 0.96, MRR 0.93), so the bot passes without a
+#   borderline gate and a real regression fails.
+# - Refusal pools 34 answerable and 11 unanswerable cases (8 off-topic, 3 near-miss);
+#   0.95 allows 2 misses in 45, so up to 2 unanswerable questions could be answered.
+# - p95 latency: the deployed bot measured 3,143 ms and 3,628 ms on Render's free plan.
+#   5,000 ms is the owner's limit for what users tolerate there, not a measured one.
+# - Any errored call fails the release.
+name: rag-release
+version: "1"
+max_error_rate: 0.0
+gates:
+  - metric: context_precision_at_k
+    min: 0.4
+  - metric: context_recall
+    min: 0.9
+  - metric: mrr
+    min: 0.85
+  - metric: refusal_correctness
+    min: 0.95
+  - metric: latency_p95_ms
+    max: 5000

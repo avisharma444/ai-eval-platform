@@ -37,6 +37,9 @@ the choices below as defaults; each one is open to the owner's veto.
    - The only shipped policy is `rag-illustrative` (version 0). It has the same
      checksum as the policy every earlier run used. Release thresholds stay the
      owner's call (Q-6).
+   - **Superseded (2026-11-28).** The owner set the release thresholds: the service
+     now ships `rag-release` v1 only, and `rag-illustrative` moved to
+     `configs/policies/superseded/` (ADR 0010).
 3. **Lifecycle:**
 
    ```

@@ -1,0 +1,73 @@
+# 0010 — The RAG bot's release policy
+
+**Status:** accepted (2026-11-28). The thresholds are the owner's decision (Q-6).
+Claude proposed values from the measured runs, and the owner chose each one.
+
+**Context.**
+- **The old policy was a placeholder.** Every run so far was judged by
+  `rag-illustrative` v0, which was never meant as the release thresholds.
+- **Its latency limit could not be met.** It required p95 ≤ 2,000 ms. The LLM bot
+  measured about 3.1–3.6 s on Render's free plan, so no run could be certified.
+- **What the deployed bot measured.** Two real runs on the reviewed set
+  (`rag-policy-v1` v1, 45 cases), `667702c8` and `60a10216`, with 95% bootstrap
+  intervals:
+
+  | Metric | Measured (95% interval) | Old gate |
+  |---|---|---|
+  | precision@5 | 0.524 (0.453–0.600) | ≥ 0.3 |
+  | context recall | 0.985 (0.956–1.0) | ≥ 0.8 |
+  | MRR | 0.971 (0.926–1.0) | ≥ 0.7 |
+  | refusal correctness | 45/45 (1.0–1.0) | ≥ 0.85 |
+  | p95 latency | 3,143 ms and 3,628 ms (no interval) | ≤ 2,000 ms |
+
+**Decision.** `configs/policies/rag-release.yaml`, `rag-release` version 1, checksum
+`sha256:ebd7156cffa1dccc05f6fb62e5d4e1339de3f4c7c2cc48c7ae35d9fd73785d1f`.
+
+| Gate | New | Why |
+|---|---|---|
+| precision@5 | ≥ 0.4 | Below the interval's lower end (0.453) |
+| context recall | ≥ 0.9 | Below the lower end (0.956) |
+| MRR | ≥ 0.85 | Below the lower end (0.926) |
+| refusal correctness | ≥ 0.95 | Allows 2 misses in 45; the old 0.85 allowed 6 |
+| p95 latency | ≤ 5,000 ms | About 1.4 s above the slower run |
+| error rate | 0 | Unchanged: any errored call fails the release |
+
+- **Gate placement.** Each retrieval gate sits below the lower end of the bot's
+  measured interval. The bot passes without a borderline flag, and a real regression
+  fails. The old minimums caught only a collapse.
+- **The old policy moves aside.** `rag-illustrative` goes to
+  `configs/policies/superseded/`, which the service does not load. The dashboard and
+  the CLI can then only offer the release policy.
+  - **Earlier runs keep their decisions.** Each run stores a copy of its policy, so
+    their decisions do not change.
+  - **The local script still uses it.** `scripts/run_rag_eval.py` keeps judging by
+    it, so local runs stay comparable with the earlier ones.
+  - **Its checksum stays pinned** (`770e4868…`).
+- **Tests** (`tests/integration/test_policies.py`):
+  - the service offers only `rag-release`;
+  - its values and checksum are pinned;
+  - it certifies the metrics of deployed run `60a10216`, saved as a fixture, with no
+    gate borderline;
+  - the same metrics fail under `rag-illustrative`;
+  - a run just past any one threshold fails, naming that gate;
+  - refusal allows 2 misses but not 3;
+  - one errored call fails the release.
+
+**Consequences and limits.**
+- **These thresholds are fitted to today's bot.** They come from two runs of this
+  bot on this set and on free hosting, not from a product requirement. The latency
+  limit is the owner's judgement of what users tolerate there.
+- **Refusal still pools two failure modes.**
+  - The metric mixes 34 answerable cases, where refusing is wrong, with 11
+    unanswerable ones (8 off-topic, 3 near-miss), where answering is likely a
+    hallucination.
+  - So at 0.95 the bot could answer 2 of the 11 unanswerable questions and still be
+    certified.
+  - Gating hallucination separately needs a split metric in the RAG plugin. That is
+    not built (TASKS).
+- **Latency has no interval.** A p95 from 45 calls carries no interval, so the
+  latency gate is never flagged borderline. The two runs differed by 485 ms.
+- **Refusal can't be flagged borderline either.** At 45/45 its interval collapses to
+  1.0–1.0 (W-7), so the flag cannot fire while the bot scores perfectly.
+- **One error fails a run.** A single 502 from a sleeping bot fails the release. The
+  client-side wake-up (W-16) exists for that.

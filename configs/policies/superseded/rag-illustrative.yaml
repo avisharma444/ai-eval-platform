@@ -1,0 +1,19 @@
+# SUPERSEDED by configs/policies/rag-release.yaml (Q-6, decided 2026-11-28; ADR 0010).
+# The service does not load this directory. Kept so the runs judged against it
+# (ADR 0006-0009) can be compared and re-checked: scripts/run_rag_eval.py still uses it.
+# Illustrative release policy for the RAG bot, never the release thresholds. Changing
+# any value changes the policy checksum recorded in decisions.
+name: rag-illustrative
+version: "0"
+max_error_rate: 0.0
+gates:
+  - metric: context_precision_at_k
+    min: 0.3
+  - metric: context_recall
+    min: 0.8
+  - metric: mrr
+    min: 0.7
+  - metric: refusal_correctness
+    min: 0.85
+  - metric: latency_p95_ms
+    max: 2000
