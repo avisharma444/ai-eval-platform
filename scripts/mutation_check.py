@@ -196,6 +196,21 @@ MUTATIONS = [
      "                status, error = None, type(exc).__name__",
      "            except ZeroDivisionError as exc:\n"
      "                status, error = None, type(exc).__name__"),
+    # -- honest intervals at the extremes (W-7) ---------------------------------------
+    ("pass rate back to the collapsing bootstrap", "core/aggregation.py",
+     "interval = wilson_interval(int(sum(values)), len(values))",
+     "interval = bootstrap_mean_interval(values, seed=derive_seed(seed, \"metric\", check.id))"),
+    ("Wilson upper bound not pinned at 100%", "core/aggregation.py",
+     "high=1.0 if successes == n else min(1.0, centre + half)",
+     "high=min(1.0, centre + half)"),
+    ("identical mean scores reported as certain", "core/aggregation.py",
+     "        if _zero_width(interval):\n            interval, low_confidence = None, True",
+     "        if False:\n            interval, low_confidence = None, True"),
+    ("value on its bound loses borderline", "core/certification.py",
+     "metric.interval is None and metric.value in (gate.min, gate.max))", "False)"),
+    ("run check's point interval passed through", "core/aggregation.py",
+     "    if _zero_width(interval):\n        notes.append(",
+     "    if False:\n        notes.append("),
 ]
 
 survivors = []

@@ -1,10 +1,17 @@
 import pytest
 from pydantic import ValidationError
 
-from app.core.aggregation import MetricResult
+from app.core.aggregation import MetricResult, aggregate
 from app.core.certification import CertificationPolicy, Gate, certify, validate_policy
-from app.core.contracts import Interval
-from app.core.enums import CertificationStatus, CheckScope, GateStatus, MetricStatus, Verdict
+from app.core.contracts import CaseCheck, CheckResult, Interval
+from app.core.enums import (
+    Aggregation,
+    CertificationStatus,
+    CheckScope,
+    GateStatus,
+    MetricStatus,
+    Verdict,
+)
 from app.core.exceptions import PolicyError
 
 
@@ -133,3 +140,61 @@ def test_policy_checksum_is_stable_and_content_sensitive():
     assert POLICY.checksum == same.checksum
     assert POLICY.checksum != changed.checksum
     assert certify({}, POLICY).policy_checksum == POLICY.checksum
+
+
+def test_a_perfect_pass_rate_on_45_cases_is_borderline_against_a_0_95_gate():
+    """W-7: the deployed bot's 45/45 refusal score was reported as [1.0, 1.0], so the
+    0.95 release gate could not be flagged. 45 cases cannot rule out about 0.92."""
+
+    class Rate(CaseCheck):
+        id = "rate"
+        version = "1"
+        aggregation = Aggregation.PASS_RATE
+
+        async def evaluate(self, context):  # pragma: no cover - not called
+            raise NotImplementedError
+
+    results = [CheckResult(check_id="rate", case_id=f"c{i}", verdict=Verdict.PASS,
+                           reason="ok") for i in range(45)]
+    metrics = aggregate([Rate()], results, [], seed=7)
+    policy = CertificationPolicy(name="p", gates=[Gate(metric="rate", min=0.95)])
+
+    decision = certify(metrics, policy)
+
+    assert decision.status is CertificationStatus.CERTIFIED  # the value meets the gate
+    assert decision.gates[0].borderline is True  # but the evidence cannot rule out < 0.95
+
+
+def test_a_value_exactly_on_its_bound_with_no_interval_is_borderline():
+    """Identical mean scores report no interval (W-7). Without this rule, 34 scores of 0.9
+    against a 0.9 minimum would lose the borderline flag the old point interval gave."""
+    metrics = {"context_recall": metric("context_recall", 0.9),
+               "latency_p95_ms": metric("latency_p95_ms", 3000)}
+    policy = CertificationPolicy(name="p", gates=[Gate(metric="context_recall", min=0.9),
+                                                  Gate(metric="latency_p95_ms", max=4000)])
+
+    gates = {g.metric: g for g in certify(metrics, policy).gates}
+
+    assert gates["context_recall"].status is GateStatus.PASS
+    assert gates["context_recall"].borderline is True
+    assert gates["latency_p95_ms"].borderline is False  # inside its bound, not on it
+
+
+def test_a_perfect_pass_rate_against_a_gate_of_1_is_borderline():
+    """33/33 meets min 1.0, but 33 cases cannot rule out a lower rate."""
+
+    class Rate(CaseCheck):
+        id = "rate"
+        version = "1"
+        aggregation = Aggregation.PASS_RATE
+
+        async def evaluate(self, context):  # pragma: no cover - not called
+            raise NotImplementedError
+
+    results = [CheckResult(check_id="rate", case_id=f"c{i}", verdict=Verdict.PASS,
+                           reason="ok") for i in range(33)]
+    policy = CertificationPolicy(name="p", gates=[Gate(metric="rate", min=1.0)])
+
+    gate = certify(aggregate([Rate()], results, [], seed=7), policy).gates[0]
+
+    assert gate.status is GateStatus.PASS and gate.borderline is True

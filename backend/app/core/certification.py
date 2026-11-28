@@ -120,7 +120,10 @@ def _evaluate_gate(gate: Gate, metric: MetricResult | None, max_error_rate: floa
 
     below = gate.min is not None and metric.value < gate.min
     above = gate.max is not None and metric.value > gate.max
-    borderline = _straddles(metric.interval, gate)
+    # With no interval (e.g. identical values, W-7), a value sitting exactly on its bound
+    # is still borderline: the evidence cannot say which side of it the truth is on.
+    borderline = _straddles(metric.interval, gate) or (
+        metric.interval is None and metric.value in (gate.min, gate.max))
     if below or above:
         bound = f"minimum {gate.min:g}" if below else f"maximum {gate.max:g}"
         return GateResult(**common, status=GateStatus.FAIL, borderline=borderline,

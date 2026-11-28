@@ -124,7 +124,7 @@ export function RunReportPage({ api, runId }: { api: Api; runId: string }) {
                   <td>{m.counts.NOT_APPLICABLE ?? "—"}</td>
                   <td>{m.counts.ERROR ?? "—"}</td>
                   <td className="small">
-                    {m.low_confidence && <span className="badge warn">few values</span>} {m.notes.join("; ")}
+                    {m.low_confidence && <span className="badge warn">low confidence</span>} {m.notes.join("; ")}
                   </td>
                 </tr>
               ))}

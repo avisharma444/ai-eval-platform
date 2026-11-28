@@ -6,7 +6,12 @@ Nothing here knows what a metric means. The rules are the same for every plugin:
 - ERROR is excluded from score means (never scored as 0) but counts as a failure
   in the pass rate and the error rate.
 - Latency is reported as p50 / p95, never as a mean.
-- Score aggregates carry a seeded bootstrap interval and a low-confidence flag.
+- Score aggregates carry an interval and a low-confidence flag. Pass rates use the
+  Wilson score interval, which stays honest at 0% and 100%. Mean scores use a seeded
+  percentile bootstrap.
+- An interval of zero width (identical values, or a run check's own degenerate
+  interval) states a certainty the sample cannot give. It is not reported, and the
+  metric is flagged low-confidence instead.
 """
 
 from __future__ import annotations
@@ -14,6 +19,7 @@ from __future__ import annotations
 import math
 import random
 from collections.abc import Sequence
+from statistics import NormalDist
 
 from pydantic import BaseModel, Field
 
@@ -82,6 +88,37 @@ def bootstrap_mean_interval(
     )
 
 
+def wilson_interval(
+    successes: int, n: int, *, confidence: float = CONFIDENCE
+) -> Interval | None:
+    """Wilson score interval for a proportion. None when there are no trials.
+
+    Unlike a bootstrap or a normal approximation, it does not collapse to a point when
+    every trial succeeds or every trial fails: 45 of 45 gives about [0.921, 1.0].
+    """
+    if not 0 < confidence < 1:
+        raise ValueError("confidence must be strictly between 0 and 1")
+    if n <= 0:
+        return None
+    if not 0 <= successes <= n:
+        raise ValueError("successes must be between 0 and n")
+    z = NormalDist().inv_cdf(1 - (1 - confidence) / 2)
+    p = successes / n
+    denominator = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / denominator
+    half = z / denominator * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return Interval(
+        low=0.0 if successes == 0 else max(0.0, centre - half),
+        high=1.0 if successes == n else min(1.0, centre + half),
+        confidence=confidence,
+        method="Wilson score interval",
+    )
+
+
+def _zero_width(interval: Interval | None) -> bool:
+    return interval is not None and interval.low == interval.high
+
+
 def _counts(results: Sequence[CheckResult]) -> dict[Verdict, int]:
     counts = dict.fromkeys(Verdict, 0)
     for r in results:
@@ -126,11 +163,19 @@ def _case_metric(check: CaseCheck, results: Sequence[CheckResult], seed: int) ->
     low_confidence = len(values) < MIN_SAMPLES
     if low_confidence:
         notes.append(f"only {len(values)} value(s); below {MIN_SAMPLES} the estimate is unstable")
+    if check.aggregation is Aggregation.PASS_RATE:
+        interval = wilson_interval(int(sum(values)), len(values))
+    else:
+        interval = bootstrap_mean_interval(values, seed=derive_seed(seed, "metric", check.id))
+        if _zero_width(interval):
+            interval, low_confidence = None, True
+            notes.append(f"all {len(values)} values are identical ({values[0]:g}): a bootstrap "
+                         "interval would have zero width, which does not measure uncertainty, "
+                         "so none is reported")
     return MetricResult(
         metric_id=check.id, source="check", scope=CheckScope.CASE,
         aggregation=check.aggregation, status=MetricStatus.OK,
-        value=sum(values) / len(values),
-        interval=bootstrap_mean_interval(values, seed=derive_seed(seed, "metric", check.id)),
+        value=sum(values) / len(values), interval=interval,
         n=len(values), counts=counts, pass_rate=pass_rate, error_rate=error_rate,
         low_confidence=low_confidence, notes=notes,
     )
@@ -141,15 +186,20 @@ def _run_metric(check: Check, result: CheckResult) -> MetricResult:
     judged = result.verdict is not Verdict.NOT_APPLICABLE
     has_value = result.verdict in (Verdict.PASS, Verdict.FAIL) and result.score is not None
     notes = [] if has_value else [f"{result.verdict.value}: {result.reason}"]
+    interval = result.interval if has_value else None
+    low_confidence = not has_value
+    if _zero_width(interval):
+        notes.append(f"the check's interval has zero width ({interval.low:g}); that does not "
+                     "measure uncertainty, so none is reported")
+        interval, low_confidence = None, True
     return MetricResult(
         metric_id=check.id, source="check", scope=CheckScope.RUN,
         status=MetricStatus.OK if has_value else MetricStatus.INSUFFICIENT_EVIDENCE,
-        value=result.score if has_value else None,
-        interval=result.interval if has_value else None,
+        value=result.score if has_value else None, interval=interval,
         n=1 if has_value else 0, counts=counts,
         pass_rate=(1.0 if result.verdict is Verdict.PASS else 0.0) if judged else None,
         error_rate=(1.0 if result.verdict is Verdict.ERROR else 0.0) if judged else None,
-        low_confidence=not has_value, notes=notes,
+        low_confidence=low_confidence, notes=notes,
     )
 
 

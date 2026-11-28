@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from app.core.aggregation import MetricResult
+from app.core.aggregation import MetricResult, wilson_interval
 from app.core.certification import certify, validate_policy
-from app.core.enums import CertificationStatus, GateStatus
+from app.core.enums import Aggregation, CertificationStatus, GateStatus, Verdict
 from app.core.orchestrator import available_metric_ids
 from app.plugins import build_registry
 from app.services.policies import DEFAULT_POLICY_DIR, PolicyConfigError, load_policies
@@ -82,21 +82,39 @@ def test_the_release_policy_has_exactly_the_owner_s_thresholds():
 
 
 def deployed_run() -> dict[str, MetricResult]:
-    """The metrics of run 60a10216 on the deployed service (LLM bot, rag-policy-v1)."""
+    """The metrics of run 60a10216 on the deployed service (LLM bot, rag-policy-v1), as the
+    current core reports them.
+
+    The fixture was stored by core 0.1.0, whose bootstrap gave refusal's 45/45 the point
+    interval [1.0, 1.0] (W-7). Core 0.2.0 gives pass rates a Wilson interval, so that
+    interval is re-derived from the stored counts. The retrieval metrics are mean scores
+    whose values differ, so their stored bootstrap intervals are what 0.2.0 reports too.
+    """
     rows = json.loads(DEPLOYED_RUN.read_text())["metrics"]
-    return {row["metric_id"]: MetricResult.model_validate(row) for row in rows}
+    metrics = {row["metric_id"]: MetricResult.model_validate(row) for row in rows}
+    for metric_id, metric in metrics.items():
+        if metric.aggregation is Aggregation.PASS_RATE:
+            passes = metric.counts[Verdict.PASS]
+            judged = passes + metric.counts[Verdict.FAIL] + metric.counts[Verdict.ERROR]
+            metrics[metric_id] = metric.model_copy(
+                update={"interval": wilson_interval(passes, judged)})
+    return metrics
 
 
 def with_value(metrics, metric_id, value, **changes):
     return {**metrics, metric_id: metrics[metric_id].model_copy(update={"value": value, **changes})}
 
 
-def test_the_release_policy_certifies_the_deployed_bot_s_measured_run_with_no_borderline_gate():
+def test_the_release_policy_certifies_the_deployed_bot_with_only_refusal_borderline():
+    """45/45 refusals cannot rule out a true rate of about 0.92 (Wilson), so the 0.95 gate
+    passes but is borderline. Every retrieval gate sits below its interval (ADR 0010)."""
     decision = certify(deployed_run(), load_policies(DEFAULT_POLICY_DIR)["rag-release"])
 
     assert decision.status is CertificationStatus.CERTIFIED
     assert decision.reasons == []
-    assert [g.metric for g in decision.gates if g.borderline] == []
+    assert [g.metric for g in decision.gates if g.borderline] == ["refusal_correctness"]
+    refusal = next(g for g in decision.gates if g.metric == "refusal_correctness")
+    assert refusal.interval.low == pytest.approx(0.9213, abs=1e-4)
 
 
 def test_the_superseded_policy_does_not_certify_the_same_run_on_latency():
