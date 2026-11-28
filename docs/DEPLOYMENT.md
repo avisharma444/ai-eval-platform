@@ -113,7 +113,7 @@ Its settings:
    Store it the same way, under `ai-eval-platform-api-key`, so Claude can register
    the bot and load the 45 questions (as UNREVIEWED) without seeing it.
 
-## 3. Dashboard
+## 3. Dashboard (deployed 2026-11-28: <https://ai-eval-dashboard.onrender.com>)
 
 `ai-eval-dashboard` in `render.yaml` is a Render static site: free, served from
 Render's CDN, with no plan or region.

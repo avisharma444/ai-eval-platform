@@ -131,8 +131,8 @@ Found by the live run, not yet fixed:
 
 Deployment prep, backend (2026-11-28): `make test` → 245 passed (+ 9 PostgreSQL tests
 skipped) + 52 passed; lint clean; `scripts/mutation_check.py` → 58/58 caught.
-- [ ] Dashboard deployed: `ai-eval-dashboard` static site in `render.yaml`; not yet built by
-  Render
+- [x] Dashboard deployed: <https://ai-eval-dashboard.onrender.com> (2026-11-28). It is the same build as local (matching
+  bundle hash), loads the live runs, and the two-click path works on the real run 667702c8
 
 Deployment prep (2026-11-27): `make test` → 137 + 48 passed; lint clean;
 `scripts/mutation_check.py` → 34/34 caught. Render's build (`pip install
@@ -148,3 +148,7 @@ owner's Mac):
 - the run cost $0.0077, and the key had $0.028 spent in total.
 - [ ] Minimal classifier plugin (ADR 0004): prediction connector, run-level AUC with interval, fairness N/A without sensitive attribute; zero changes under `app/core`
 - [ ] README, technical doc, architecture diagram, reflection
+- [ ] (gap, seen on the live dashboard) No check scores the answer itself: on q23 the LLM bot
+  stated the vacation notice from a remote-work passage it retrieved. Candidates: a grounding
+  check computed in code (answer claims must come from retrieved text) or a pinned LLM judge
+  (R-18); not built
