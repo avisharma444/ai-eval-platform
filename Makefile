@@ -3,7 +3,7 @@ PY := $(VENV)/bin/python
 
 # Optional local secrets (git-ignored); see .env.example
 -include .env
-export OPENROUTER_API_KEY EVAL_TARGET_RAG_BOT_TOKEN EVAL_API_KEY
+export OPENROUTER_API_KEY EVAL_TARGET_RAG_BOT_TOKEN EVAL_TARGET_RAG_BOT_TOKEN_URL EVAL_API_KEY
 
 .PHONY: setup test lint api rag-demo rag-demo-llm rag-eval rag-eval-render
 
@@ -47,4 +47,5 @@ RENDER_BOT := https://clef-rag-bot.onrender.com
 rag-eval-render:
 	@curl -s -o /dev/null --max-time 120 $(RENDER_BOT)/health
 	EVAL_TARGET_RAG_BOT_TOKEN="$$(security find-generic-password -s ai-eval-platform-bot-token -w)" \
+	EVAL_TARGET_RAG_BOT_TOKEN_URL=$(RENDER_BOT)/ \
 		$(PY) scripts/run_rag_eval.py --url $(RENDER_BOT)/query --auth-token-env EVAL_TARGET_RAG_BOT_TOKEN

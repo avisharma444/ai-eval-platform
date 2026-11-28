@@ -1,17 +1,16 @@
 """Alembic environment.
 
 The database URL comes from, in order: an explicit `sqlalchemy.url` set on the
-config (used by tests), the DATABASE_URL environment variable, or a local SQLite
-file for development.
+config (used by tests), else `database_url()`: DATABASE_URL, or a local SQLite
+file for development (never on Render).
 """
 
-import os
 from logging.config import fileConfig
 
 from alembic import context
 
 from app.persistence import models  # noqa: F401  (registers tables on Base.metadata)
-from app.persistence.database import Base, make_engine
+from app.persistence.database import Base, database_url, make_engine, normalize_url
 
 config = context.config
 if config.config_file_name is not None and config.attributes.get("configure_logger", True):
@@ -21,9 +20,7 @@ target_metadata = Base.metadata
 
 
 def _url() -> str:
-    return (config.get_main_option("sqlalchemy.url")
-            or os.environ.get("DATABASE_URL")
-            or "sqlite:///./dev.db")
+    return normalize_url(config.get_main_option("sqlalchemy.url") or database_url())
 
 
 def run_migrations_offline() -> None:

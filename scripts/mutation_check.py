@@ -108,8 +108,7 @@ MUTATIONS = [
     ("blank token leaves /query open", "applications/rag_demo/rag_demo/app.py",
      "    if not token.strip():\n", "    if False:\n"),
     ("connector sends any server variable", "plugins/rag/connector.py",
-     "if not isinstance(name, str) or not _AUTH_ENV_NAME.fullmatch(name):",
-     "if not isinstance(name, str):"),
+     "or not _AUTH_ENV_NAME.fullmatch(name)", "or False"),
     ("connector drops the auth header", "plugins/rag/connector.py",
      "response = await client.post(url, json=body, headers=headers)",
      "response = await client.post(url, json=body)"),
@@ -164,6 +163,21 @@ MUTATIONS = [
     ("non-finite JSON accepted from a target", "plugins/rag/connector.py",
      "raw = json.loads(response.content, parse_constant=_reject_non_finite)",
      "raw = response.json()"),
+    # -- deploying the backend (ADR 0008) -------------------------------------------
+    ("target token sent to any URL", "plugins/rag/connector.py",
+     "    if not _within(url, allowed):\n", "    if False:\n"),
+    ("allowed host matched as a prefix", "plugins/rag/connector.py",
+     "target.hostname == prefix.hostname",
+     '(target.hostname or "").startswith(prefix.hostname or "")'),
+    ("SQLite fallback on Render", "persistence/database.py",
+     '    if os.environ.get("RENDER"):\n', "    if False:\n"),
+    ("postgres URL left for psycopg2", "persistence/database.py",
+     'return "postgresql+psycopg://" + url[len(prefix):]', "return url"),
+    ("warm-up skipped", "services/runs.py",
+     "        if warmup_url:\n", "        if False:\n"),
+    ("a failed warm-up aborts the run", "services/runs.py",
+     "    except httpx.HTTPError as exc:\n        error = type(exc).__name__",
+     "    except ZeroDivisionError as exc:\n        error = type(exc).__name__"),
 ]
 
 survivors = []

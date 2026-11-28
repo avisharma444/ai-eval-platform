@@ -3,14 +3,16 @@
     uvicorn --factory app.api.main:create_app
 
 Configuration (environment):
-    DATABASE_URL        SQLAlchemy URL (default sqlite:///./dev.db). The schema comes from
-                        Alembic: run `alembic upgrade head` before starting.
+    DATABASE_URL        database URL (postgres:// URLs use psycopg 3). Default: a local
+                        SQLite file, except on Render, where it is required. The schema
+                        comes from Alembic: run `alembic upgrade head` before starting.
     EVAL_API_KEY        operator key. When set, every write needs
                         "Authorization: Bearer <key>" (401 otherwise). Reads stay open so a
                         reviewer can follow a report. Set but blank is a startup error.
     EVAL_POLICIES_DIR   certification policies (default: configs/policies in the repo)
     EVAL_TARGET_*       bearer tokens of protected targets, named by `auth_token_env` in an
-                        application's connector config; never stored or shown.
+                        application's connector config; never stored or shown. Each needs
+                        <name>_URL, the only URL prefix the token is sent to.
 
 Run in one process (ADR 0001): at startup every run still QUEUED or RUNNING is marked
 INTERRUPTED, because no other process can be executing it.
@@ -26,6 +28,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
 
+import httpx
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy import Engine
@@ -34,7 +37,7 @@ from sqlalchemy.orm import Session
 from app.core.certification import CertificationPolicy
 from app.core.registry import PluginRegistry
 from app.persistence import models  # noqa: F401  (registers tables)
-from app.persistence.database import make_engine, make_session_factory
+from app.persistence.database import database_url, make_engine, make_session_factory
 from app.persistence.guards import ImmutableRecordError, install_guards
 from app.plugins import build_registry
 from app.services import runs
@@ -85,8 +88,9 @@ def create_app(
     registry: PluginRegistry | None = None,
     policies: dict[str, CertificationPolicy] | None = None,
     api_key: str | None = None,
+    http_transport: httpx.AsyncBaseTransport | None = None,  # tests: fake warm-up target
 ) -> FastAPI:
-    engine = engine or make_engine(os.environ.get("DATABASE_URL", "sqlite:///./dev.db"))
+    engine = engine or make_engine(database_url())
     registry = registry or build_registry()
     if policies is None:
         policies = load_policies(Path(os.environ.get("EVAL_POLICIES_DIR", DEFAULT_POLICY_DIR)))
@@ -117,6 +121,7 @@ def create_app(
     app.state.registry = registry
     app.state.policies = policies
     app.state.api_key = key
+    app.state.http_transport = http_transport
 
     for error, status in [(NotFoundError, 404), (ConflictError, 409),
                           (ImmutableRecordError, 409), (InvalidInputError, 422)]:

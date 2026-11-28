@@ -373,6 +373,48 @@ second. Same lesson as W-6: a count is a weak witness.
   `backend/app/api/`, `backend/migrations/versions/0002_runs_and_results.py`,
   `docs/decisions/0009-runs-and-api.md`.
 
+### P-7 — "lets go ahead and do that step if we are sure that the rest is properly completed"
+
+- **Tool:** Claude Code
+- **Prompt:** the owner asked Claude to deploy the backend with Neon, on the condition
+  that the earlier work was complete.
+- **AI proposal:**
+  - **The condition was answered first, honestly.** The earlier work was not all
+    complete. Three items were open, none of them blocking this step:
+    - the interval collapse in the core (W-7, waiting for the owner's go-ahead);
+    - human review of the 45 questions (the owner's);
+    - no independent review yet of the Phase 1–2 core.
+  - **This step closed three Phase 3 items that deployment depends on:**
+    - a PostgreSQL driver and URL handling, with a PostgreSQL test suite;
+    - target tokens bound to their URL (review S3);
+    - a warm-up before timing, because a sleeping Render bot takes about a minute
+      to wake.
+
+    Then the backend was added to `render.yaml`.
+- **Human review:** *(to fill in)*
+- **Verification:**
+  - Tests were written first, and each failed on the missing code. Then the full
+    suite passed and lint was clean.
+  - A rehearsal mirrored Render's build and start (fresh Python 3.11 environment,
+    `RENDER=true`). It ran the 45 draft questions against the live, sleeping bot,
+    approved only in a scratch database by a labelled smoke-test reviewer:
+    - the warm-up took 24.6 s, and then there were no errors;
+    - the scores matched the earlier deployed-bot runs;
+    - the same token pointed at another URL was never sent (180 ERROR results);
+    - the token appeared in neither the server log nor the database;
+    - cost about $0.008.
+  - The mutation check caught 58/58, 6 of them new for this step.
+- **PostgreSQL (later the same day).** The owner created the Neon database and
+  pasted its connection string into chat. Claude stored it in the keychain.
+  - `tests/postgres` passed 9/9 on PostgreSQL 18.7, with no changes needed.
+  - No test schema or table was left behind.
+- **Not verified:** Render actually building `ai-eval-api`, including whether
+  `fromService` resolves a generated value.
+- **References:** `render.yaml`, `backend/app/persistence/database.py`,
+  `backend/app/plugins/rag/connector.py`, `backend/app/services/runs.py`,
+  `backend/migrations/versions/0003_warm_up.py`, `backend/tests/postgres/`,
+  `docs/DEPLOYMENT.md` §2.
+
 <!-- Template for new entries
 
 ### P-n — <title>

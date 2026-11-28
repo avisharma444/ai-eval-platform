@@ -2,6 +2,7 @@
 every observation, check result, metric and decision is stored, each in its own table
 (R-05, invariant 4). Unfinished runs never look finished (ADR 0008)."""
 
+import httpx
 import pytest
 from sqlalchemy import func, select, text
 
@@ -57,12 +58,13 @@ def published_version(db, *, plugin_id="lookup", name="lookup-set") -> str:
         return version.id
 
 
-def application(db, registry, *, answers=None, name="lookup-target", **config) -> str:
+def application(db, registry, *, answers=None, name="lookup-target", warmup_url=None,
+                **config) -> str:
     with db() as s:
         app = runs.register_application(
             s, registry, name=name, plugin_id="lookup", connector_id="lookup",
             connector_config={"answers": answers if answers is not None else ANSWERS, **config},
-            check_ids=WELL_BEHAVED)
+            check_ids=WELL_BEHAVED, warmup_url=warmup_url)
         s.commit()
         return app.id
 
@@ -463,3 +465,57 @@ def test_ordinary_settings_are_not_mistaken_for_secrets(db, registry, config):
     with db() as s:
         runs.register_application(s, registry, name="fine", plugin_id="lookup",
                                   connector_id="lookup", connector_config=config)
+
+
+
+# -- waking a sleeping target before the run (ADR 0008) ---------------------------------
+
+
+async def test_the_target_is_woken_before_the_run_and_the_warm_up_is_recorded(db, registry):
+    seen = []
+
+    def health(request):
+        seen.append(str(request.url))
+        return httpx.Response(200, json={"status": "ok"})
+
+    run_id = queued_run(db, registry, warmup_url="https://bot.test/health")
+    await runs.execute_run(db, registry, run_id, http_transport=httpx.MockTransport(health))
+
+    assert seen == ["https://bot.test/health"]
+    with db() as s:
+        run = runs.get_run(s, run_id)
+        assert run.status is RunStatus.COMPLETED
+        assert run.warmup["url"] == "https://bot.test/health"
+        assert run.warmup["status_code"] == 200 and run.warmup["error"] is None
+        assert run.warmup["seconds"] >= 0
+
+
+async def test_a_failed_warm_up_is_recorded_and_the_run_still_measures_the_target(db,
+                                                                                  registry):
+    def down(request):
+        raise httpx.ConnectError("connection refused")
+
+    run_id = queued_run(db, registry, warmup_url="https://bot.test/health")
+    await runs.execute_run(db, registry, run_id, http_transport=httpx.MockTransport(down))
+
+    with db() as s:
+        run = runs.get_run(s, run_id)
+        assert run.status is RunStatus.COMPLETED  # the cases show what the target did
+        assert run.warmup["status_code"] is None and run.warmup["error"] == "ConnectError"
+
+
+async def test_without_a_warm_up_url_there_is_no_warm_up(db, registry):
+    run_id = queued_run(db, registry)
+    await runs.execute_run(db, registry, run_id,
+                           http_transport=httpx.MockTransport(lambda r: 1 / 0))
+
+    with db() as s:
+        assert runs.get_run(s, run_id).warmup is None
+
+
+@pytest.mark.parametrize("url", ["ftp://bot.test/health", "bot.test/health",
+                                 "https://user:pw@bot.test/health"])
+def test_a_warm_up_url_must_be_plain_http_without_credentials(db, registry, url):
+    with db() as s, pytest.raises(InvalidInputError, match="warmup_url"):
+        runs.register_application(s, registry, name="w", plugin_id="lookup",
+                                  connector_id="lookup", connector_config={}, warmup_url=url)

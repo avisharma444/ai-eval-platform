@@ -10,8 +10,9 @@ checks, and a 45-question draft test set awaiting human review. The bot answers
 with a pinned LLM (`openai/gpt-4o-mini-2024-07-18` via OpenRouter) or a no-LLM
 extractive baseline. The bot is deployed on Render's free plan at
 <https://clef-rag-bot.onrender.com> (`/health` is public; `/query` needs a bearer
-token). Database hosting will be Neon (ADR 0008). The evaluation API stores every run
-(Phase 3, ADR 0009) and runs locally; it is not deployed yet. Dashboard and CLI
+token). The evaluation API stores every run (Phase 3, ADR 0009). It is ready to deploy
+as `ai-eval-api` with Neon PostgreSQL (`docs/DEPLOYMENT.md` §2), but is not
+deployed yet. Dashboard and CLI
 come next. See
 `docs/TASKS.md` and `docs/DEPLOYMENT.md`.
 

@@ -47,18 +47,20 @@ agent has not yet reviewed Phase 1 or Phase 2.
 - [x] Background execution (DB-backed status, no queue). On startup, runs left
   QUEUED/RUNNING become INTERRUPTED with no results and no decision (Render may
   restart a free service at any time, ADR 0008)
-- [ ] Warm a sleeping target before timing starts (a cold start can exceed the 30 s
-  connector timeout), and disclose the warm-up in the report
-- [ ] Access control on the evaluator API (anyone who can start runs can point an
+- [x] Warm a sleeping target before timing starts (`warmup_url`, outcome stored on the run
+  and shown in the report; migration 0003)
+- [x] Access control on the evaluator API (operator key; target tokens bound to their URL).
+  Original note: (anyone who can start runs can point an
   `EVAL_TARGET_*` token at any URL; ADR 0008)
 - [x] REST API (`app/api`, table in `ARCHITECTURE.md`): operator key on writes, open reads,
   report with a link from each failure to its observation (R-12)
 - [x] `scripts/import_testset.py`: load a JSONL set as GENERATED/UNREVIEWED cases
-- [ ] Verify against PostgreSQL (Q-5): Neon, once the owner creates it
+- [x] Verify against PostgreSQL (Q-5): `tests/postgres` passed 9/9 on Neon (PostgreSQL 18.7,
+  2026-11-28); skipped in CI and locally without `TEST_DATABASE_URL`
 - [ ] Leases on runs (claimed-by and heartbeat), so overlapping processes do not interrupt
   each other's runs (ADR 0009)
-- [ ] Bind each `EVAL_TARGET_*` token to an allowed URL prefix, so an operator cannot send
-  it elsewhere (review S3)
+- [x] Bind each `EVAL_TARGET_*` token to an allowed URL prefix (`<name>_URL`), so an operator
+  cannot send it elsewhere (review S3)
 
 Phase 3 verification (2026-11-28):
 - **Tests and lint:** `make test` gives 222 + 48 passed; lint is clean.
@@ -105,7 +107,14 @@ Found by the live run, not yet fixed:
 - [x] Bot deployable: `render.yaml`, `.python-version`, bearer token on `/query`,
   connector sends it by reference (`auth_token_env`); build and start rehearsed locally
 - [x] Bot deployed on Render: <https://clef-rag-bot.onrender.com> (2026-11-28, commit `3bc5395`)
-- [ ] Deploy backend + Neon database (after Phase 3), frontend (after the dashboard)
+- [x] Backend deployable: `ai-eval-api` in `render.yaml` (migrations at start, generated
+  operator key, bot token via `fromService`, no SQLite fallback on Render); the build and
+  start were rehearsed locally, including a live run against the deployed bot
+- [ ] Backend deployed with Neon (needs the owner's Neon database; `docs/DEPLOYMENT.md` §2)
+
+Deployment prep, backend (2026-11-28): `make test` → 245 passed (+ 9 PostgreSQL tests
+skipped) + 52 passed; lint clean; `scripts/mutation_check.py` → 58/58 caught.
+- [ ] Frontend deployed (after the dashboard)
 
 Deployment prep (2026-11-27): `make test` → 137 + 48 passed; lint clean;
 `scripts/mutation_check.py` → 34/34 caught. Render's build (`pip install

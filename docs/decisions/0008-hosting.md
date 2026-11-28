@@ -19,7 +19,7 @@ has a $3 limit.
 | What | Where | Status |
 |---|---|---|
 | Demo RAG bot | Render free web service `clef-rag-bot`, region `oregon` | **Live** at <https://clef-rag-bot.onrender.com> (2026-11-28) |
-| Evaluation backend | Render free web service, same region | added when the API exists (Phase 3) |
+| Evaluation backend | Render free web service `ai-eval-api`, same region | in `render.yaml` (2026-11-28); needs the Neon URL |
 | Frontend | Render static site | added in Phase 5 |
 | PostgreSQL | Neon free plan, AWS US West 2 (Oregon) or the nearest region Neon offers | created when the backend needs it |
 
@@ -131,3 +131,24 @@ The extra latency comes from two things, not separated here:
 The deployed evaluator will run in the same region, so its measurements will
 differ again. This is why Q-6 thresholds should be set against the deployment that
 is certified.
+
+**The backend (2026-11-28).**
+- **Migrations run before the server starts.** `render.yaml` runs
+  `alembic upgrade head` and then uvicorn, because free instances have no pre-deploy
+  step.
+- **Two settings come from Render, and neither is written in the file.** Render
+  generates `EVAL_API_KEY`. `EVAL_TARGET_RAG_BOT_TOKEN` is read from the bot's
+  `RAG_API_TOKEN` (`fromService`).
+- **The backend refuses to fall back to SQLite on Render.** Without `DATABASE_URL` it
+  refuses to start, because SQLite on a free instance's disk would lose every run at
+  the next restart. Render always sets `RENDER=true`, which is how the backend
+  detects it.
+- **A target token goes only to its target.** The connector sends a token only to the
+  prefix in `<name>_URL`: same scheme, host and port, with the path under the
+  prefix's path. Without that variable the token is never sent. This replaces the
+  "residual risk" above: an operator can no longer point the bot's token at another
+  URL. Rehearsed locally: 180 ERROR results, and no request made.
+- **Each run can wake a sleeping target first** (`warmup_url`). The backend GETs the
+  URL with a 120 s timeout before any timed call and stores the outcome on the run.
+  A failed warm-up does not stop the run. In the rehearsal the bot was asleep and
+  took 24.6 s to answer the warm-up. The run then completed with no errors, p95 3.2 s.

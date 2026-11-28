@@ -279,7 +279,12 @@ runs the question set against a live bot (illustrative policy, draft questions).
 `/query` requires `Authorization: Bearer <token>`; `/health` stays open. The RAG
 connector's `auth_token_env` names the evaluator's environment variable that holds
 the token (only `EVAL_TARGET_*` names are accepted), so run configurations, stored
-observations and error messages never contain it.
+observations and error messages never contain it. The token is sent only under the URL
+prefix in `<name>_URL` (same scheme, host and port); without it, never.
+
+**Warm-up.** An application may name a `warmup_url`. Before the timed calls, the run
+service GETs it (timeout 120 s) and stores the outcome on the run, so a sleeping
+target's start-up is neither measured as latency nor turned into timeouts.
 
 **Deployment** (ADR 0008, `docs/DEPLOYMENT.md`). `render.yaml` deploys the bot as a
 Render free web service. The backend and frontend join it later; PostgreSQL is

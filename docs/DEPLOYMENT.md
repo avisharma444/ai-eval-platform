@@ -66,17 +66,50 @@ accounts or enter credentials.
 
 **To take it down,** delete the service (or the Blueprint) in the Render dashboard.
 
-## 2. Neon PostgreSQL and the evaluation backend (when the API exists, Phase 3)
+## 2. Neon PostgreSQL and the evaluation backend
 
-1. **you: Create a Neon account and a database.** At <https://neon.com>, create a
-   project `ai-eval-platform` in AWS US West 2 (Oregon), or the nearest region
-   offered, so it sits next to the Render services.
-2. **you: Copy the connection string.** In Render, paste it as `DATABASE_URL` when
-   the backend service is added to the Blueprint (it will be `sync: false`, like the
-   key).
-3. **Postgres verification (Q-5).** The same database lets the migration and
-   persistence tests run against real PostgreSQL instead of SQLite. Phase 3 adds that
-   test run.
+The Blueprint adds a second service, `ai-eval-api`:
+- free plan, region `oregon`;
+- the start command runs `alembic upgrade head` before the server, because free
+  instances have no pre-deploy step.
+
+Its settings:
+- **`DATABASE_URL`** is the Neon connection string, which you set in Render. Without
+  it the service refuses to start; it never falls back to a SQLite file on Render's
+  temporary disk.
+- **`EVAL_API_KEY`** is the operator key for API writes. Render generates it.
+- **`EVAL_TARGET_RAG_BOT_TOKEN`** is read from the bot's `RAG_API_TOKEN`
+  (`fromService`), so you don't copy it.
+- **`EVAL_TARGET_RAG_BOT_TOKEN_URL`** is `https://clef-rag-bot.onrender.com/`, the
+  only place that token is ever sent.
+
+1. **you: Create the database.** At <https://neon.com>, sign up and create a project
+   named `ai-eval-platform` in AWS US West 2 (Oregon), next to the Render services.
+2. **you: Copy the *direct* connection string.** Open **Connect** and turn
+   **Connection pooling** off. The test suite selects its own schema through a
+   connection option that Neon's pooler does not pass on. Copy the
+   `postgresql://...` string.
+3. **you: Store it in the keychain** for the PostgreSQL tests. The command prompts for
+   the value and doesn't show it:
+   ```bash
+   security add-generic-password -s ai-eval-platform-neon-url -a "$USER" -w
+   ```
+4. **Claude: run the PostgreSQL tests (Q-5).** Done on 2026-11-28: 9/9 passed. They work
+   in a throwaway schema, which they drop afterwards:
+   ```bash
+   cd backend && TEST_DATABASE_URL="$(security find-generic-password -s ai-eval-platform-neon-url -w)" .venv/bin/python -m pytest -q tests/postgres
+   ```
+5. **Push.** Render reads the new `render.yaml` and creates `ai-eval-api`. If the
+   Blueprint does not sync by itself, open it in Render and choose **Manual sync**.
+6. **you: Set `DATABASE_URL`.** Open `ai-eval-api` → **Environment** and paste the
+   same connection string. Render may not prompt for it, because the Blueprint
+   already exists. Save; Render redeploys. The first deploy fails until this is set,
+   which is expected.
+7. **Check it.** `https://<api-url>/health` should report
+   `"writes": "operator key required"` and the `rag-illustrative` policy.
+8. **you: Copy the operator key.** It is `EVAL_API_KEY` on the **Environment** page.
+   Store it the same way, under `ai-eval-platform-api-key`, so Claude can register
+   the bot and load the 45 questions (as UNREVIEWED) without seeing it.
 
 ## 3. Frontend (Phase 5)
 

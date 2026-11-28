@@ -430,3 +430,25 @@ def test_seeds_outside_a_32_bit_integer_are_422(client, seed):
         "policy": "lookup-release", "seed": seed})
 
     assert response.status_code == 422
+
+
+
+def test_the_report_shows_the_warm_up(engine, registry):
+    import httpx
+
+    app = create_app(engine=engine, registry=registry, policies={POLICY.name: POLICY},
+                     api_key=KEY,
+                     http_transport=httpx.MockTransport(lambda r: httpx.Response(200)))
+    with TestClient(app) as client:
+        version_id = published_version(client)
+        response = client.post("/applications", headers=AUTH, json={
+            "name": "sleepy", "plugin_id": "lookup", "connector_id": "lookup",
+            "connector_config": {"answers": ANSWERS}, "check_ids": WELL_BEHAVED,
+            "warmup_url": "https://bot.test/health"})
+        assert response.json()["warmup_url"] == "https://bot.test/health"
+        run_id = start_run(client, version_id, response.json()["id"]).json()["id"]
+
+        report = client.get(f"/runs/{run_id}/report").json()
+
+    assert report["warmup"]["status_code"] == 200
+    assert report["warmup"]["url"] == "https://bot.test/health"

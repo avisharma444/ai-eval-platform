@@ -7,9 +7,12 @@ as an ERROR for that case.
 
 Auth. A protected target is reached with `config["auth_token_env"]`: the *name* of an
 environment variable on the evaluator that holds the bearer token. Run configs are
-stored and shown, so they never hold the token itself. Only names starting with
-`EVAL_TARGET_` are accepted; otherwise whoever can start a run could have any server
-secret (the database URL, an LLM key) sent to a URL of their choosing.
+stored and shown, so they never hold the token itself.
+- Only names starting with `EVAL_TARGET_` are accepted; otherwise whoever can start a
+  run could have any server secret (the database URL, an LLM key) sent anywhere.
+- The token is sent only to the URL prefix in `<name>_URL`, set next to it on the
+  evaluator (same scheme, host and port; path under the prefix's path). Without that
+  variable the token is never sent, so a run config pointing elsewhere cannot collect it.
 """
 
 from __future__ import annotations
@@ -18,6 +21,7 @@ import json
 import os
 import re
 from typing import Any
+from urllib.parse import urlsplit
 
 import httpx
 
@@ -28,16 +32,32 @@ AUTH_ENV_PREFIX = "EVAL_TARGET_"
 _AUTH_ENV_NAME = re.compile(rf"{AUTH_ENV_PREFIX}[A-Z0-9_]+")
 
 
-def _auth_headers(config: dict[str, Any]) -> dict[str, str]:
+def _within(url: str, allowed: str) -> bool:
+    target, prefix = urlsplit(url), urlsplit(allowed)
+    return (not target.username and not target.password
+            and target.scheme == prefix.scheme and target.hostname == prefix.hostname
+            and target.port == prefix.port
+            and target.path.startswith(prefix.path or "/"))
+
+
+def _auth_headers(config: dict[str, Any], url: str) -> dict[str, str]:
     name = config.get("auth_token_env")
     if name is None:
         return {}
-    if not isinstance(name, str) or not _AUTH_ENV_NAME.fullmatch(name):
+    if (not isinstance(name, str) or not _AUTH_ENV_NAME.fullmatch(name)
+            or name.endswith("_URL")):
         raise ValueError(f"auth_token_env must name a variable matching "
-                         f"{AUTH_ENV_PREFIX}[A-Z0-9_]+")  # the value itself is not echoed
+                         f"{AUTH_ENV_PREFIX}[A-Z0-9_]+ that does not end in _URL")
     token = os.environ.get(name, "").strip()
     if not token:
         raise ValueError(f"auth_token_env names {name}, which is not set on the evaluator")
+    allowed = os.environ.get(f"{name}_URL", "").strip()
+    if not allowed:
+        raise ValueError(f"{name}_URL is not set on the evaluator: a target token is sent "
+                         "only to the URL prefix named there")
+    if not _within(url, allowed):
+        raise ValueError(f"the token in {name} is not sent: this run's url is not under "
+                         f"{name}_URL")
     return {"Authorization": f"Bearer {token}"}
 
 
@@ -59,7 +79,7 @@ class HttpRagConnector(Connector):
             raise ValueError("RAG connector config needs a 'url'")
         question = RagInput.model_validate(case.input).question
         body = {"question": question, "top_k": int(config.get("top_k", 5))}
-        headers = _auth_headers(config)
+        headers = _auth_headers(config, str(url))
         async with httpx.AsyncClient(transport=self._transport,
                                      timeout=float(config.get("timeout_s", 30))) as client:
             response = await client.post(url, json=body, headers=headers)

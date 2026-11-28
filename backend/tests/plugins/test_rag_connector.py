@@ -73,6 +73,14 @@ def test_rag_plugin_is_registered_with_four_case_level_checks():
 URL = "https://bot.example.test/query"
 TOKEN = "target-token-0000-not-a-real-secret"
 ENV = f"{AUTH_ENV_PREFIX}DEMO_BOT"
+ALLOWED = "https://bot.example.test/"
+
+
+@pytest.fixture
+def token_env(monkeypatch):
+    """The token, and the URL prefix it may be sent to."""
+    monkeypatch.setenv(ENV, TOKEN)
+    monkeypatch.setenv(f"{ENV}_URL", ALLOWED)
 
 
 class Target:
@@ -85,8 +93,7 @@ class Target:
         return httpx.Response(self.status, json=VALID if self.status == 200 else {"detail": "no"})
 
 
-async def test_token_named_by_the_config_is_sent_as_a_bearer_header(monkeypatch):
-    monkeypatch.setenv(ENV, TOKEN)
+async def test_token_named_by_the_config_is_sent_as_a_bearer_header(token_env):
     target = Target()
 
     output = await connector(target).execute(CASE, {"url": URL, "auth_token_env": ENV})
@@ -95,8 +102,7 @@ async def test_token_named_by_the_config_is_sent_as_a_bearer_header(monkeypatch)
     assert TOKEN not in repr(output.model_dump())
 
 
-async def test_no_auth_header_unless_the_config_asks_for_one(monkeypatch):
-    monkeypatch.setenv(ENV, TOKEN)
+async def test_no_auth_header_unless_the_config_asks_for_one(token_env):
     target = Target()
 
     await connector(target).execute(CASE, {"url": URL})
@@ -106,6 +112,7 @@ async def test_no_auth_header_unless_the_config_asks_for_one(monkeypatch):
 
 async def test_missing_token_variable_raises_naming_the_variable_before_any_call(monkeypatch):
     monkeypatch.delenv(ENV, raising=False)
+    monkeypatch.setenv(f"{ENV}_URL", ALLOWED)
     target = Target()
 
     with pytest.raises(ValueError, match=ENV):
@@ -127,8 +134,7 @@ async def test_only_variables_reserved_for_target_tokens_can_be_sent(monkeypatch
     assert target.requests == []
 
 
-async def test_a_rejected_token_is_an_error_that_does_not_contain_it(monkeypatch):
-    monkeypatch.setenv(ENV, TOKEN)
+async def test_a_rejected_token_is_an_error_that_does_not_contain_it(token_env):
 
     with pytest.raises(httpx.HTTPStatusError) as excinfo:
         await connector(Target(status=401)).execute(CASE, {"url": URL, "auth_token_env": ENV})
@@ -152,3 +158,49 @@ async def test_an_invalid_auth_variable_name_is_not_echoed(monkeypatch):
     with pytest.raises(ValueError) as excinfo:
         await connector(Target()).execute(CASE, {"url": URL, "auth_token_env": "sk-live-123"})
     assert "sk-live-123" not in str(excinfo.value)
+
+
+# -- a token goes only to the URL it was issued for (review S3) -----------------------
+
+
+async def test_a_token_without_an_allowed_url_is_never_sent(monkeypatch):
+    monkeypatch.setenv(ENV, TOKEN)
+    monkeypatch.delenv(f"{ENV}_URL", raising=False)
+    target = Target()
+
+    with pytest.raises(ValueError, match=f"{ENV}_URL"):
+        await connector(target).execute(CASE, {"url": URL, "auth_token_env": ENV})
+    assert target.requests == []
+
+
+@pytest.mark.parametrize("url", [
+    "https://evil.test/query",
+    "https://bot.example.test.evil.test/query",   # the allowed host as a prefix of another
+    "http://bot.example.test/query",              # downgraded scheme
+    "https://bot.example.test:8443/query",        # another port
+    "https://user@bot.example.test/query",        # credentials smuggled into the URL
+], ids=["other-host", "host-suffix", "http", "port", "userinfo"])
+async def test_a_token_is_not_sent_outside_its_allowed_url(token_env, url):
+    target = Target()
+
+    with pytest.raises(ValueError, match="not sent"):
+        await connector(target).execute(CASE, {"url": url, "auth_token_env": ENV})
+    assert target.requests == []
+
+
+async def test_the_allowed_url_can_restrict_the_path(monkeypatch):
+    monkeypatch.setenv(ENV, TOKEN)
+    monkeypatch.setenv(f"{ENV}_URL", "https://bot.example.test/v1/")
+    target = Target()
+
+    with pytest.raises(ValueError, match="not sent"):
+        await connector(target).execute(CASE, {"url": "https://bot.example.test/v2/query",
+                                              "auth_token_env": ENV})
+    await connector(target).execute(CASE, {"url": "https://bot.example.test/v1/query",
+                                          "auth_token_env": ENV})
+    assert len(target.requests) == 1
+
+
+async def test_the_allowed_url_variable_cannot_itself_be_used_as_a_token(token_env):
+    with pytest.raises(ValueError, match="_URL"):
+        await connector(Target()).execute(CASE, {"url": URL, "auth_token_env": f"{ENV}_URL"})

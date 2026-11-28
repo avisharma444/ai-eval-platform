@@ -45,6 +45,7 @@ class ApplicationIn(BaseModel):
     check_ids: list[str] | None = None
     check_config: dict[str, dict[str, Any]] = Field(default_factory=dict)
     description: str = ""
+    warmup_url: str | None = Field(default=None, max_length=500)
 
 
 class RunIn(BaseModel):
@@ -62,7 +63,8 @@ def application_json(application: Application) -> dict:
             "plugin_id": application.plugin_id, "connector_id": application.connector_id,
             "connector_config": application.connector_config,
             "check_ids": application.check_ids, "check_config": application.check_config,
-            "description": application.description, "created_at": application.created_at}
+            "warmup_url": application.warmup_url, "description": application.description,
+            "created_at": application.created_at}
 
 
 def decision_json(decision: DecisionRecord | None) -> dict | None:
@@ -101,7 +103,8 @@ def run_json(run: Run, *, detail: bool = True) -> dict:
                  "connector_config": run.connector_config, "check_ids": run.check_ids,
                  "check_config": run.check_config, "policy_snapshot": run.policy,
                  "seed": run.seed, "concurrency": run.concurrency, "timeout_s": run.timeout_s,
-                 "manifest": run.manifest, "metrics": [m.data for m in run.metrics]}
+                 "warmup": run.warmup, "manifest": run.manifest,
+                 "metrics": [m.data for m in run.metrics]}
     return body
 
 
@@ -139,7 +142,7 @@ def register_application(body: ApplicationIn, request: Request,
         session, request.app.state.registry, name=body.name, plugin_id=body.plugin_id,
         connector_id=body.connector_id, connector_config=body.connector_config,
         check_ids=body.check_ids, check_config=body.check_config,
-        description=body.description)
+        description=body.description, warmup_url=body.warmup_url)
     session.commit()
     return application_json(application)
 
@@ -165,7 +168,8 @@ def start_run(body: RunIn, request: Request, background: BackgroundTasks,
                           policy=policies[body.policy], seed=body.seed,
                           concurrency=body.concurrency, timeout_s=body.timeout_s)
     session.commit()
-    background.add_task(runs.execute_run, request.app.state.session_factory, registry, run.id)
+    background.add_task(runs.execute_run, request.app.state.session_factory, registry, run.id,
+                        http_transport=request.app.state.http_transport)
     return run_json(run, detail=False)
 
 
@@ -204,7 +208,8 @@ def report(run_id: str, session: DbSession) -> dict:
     counts = Counter(r.verdict.value for r in run.results)
     return {"run": run_json(run, detail=False),
             "complete": run.status is RunStatus.COMPLETED,
-            "decision": decision_json(run.decision), "manifest": run.manifest,
+            "decision": decision_json(run.decision), "warmup": run.warmup,
+            "manifest": run.manifest,
             "metrics": [m.data for m in run.metrics],
             "verdict_counts": {v.value: counts.get(v.value, 0) for v in Verdict},
             "failures": [result_json(r) for r in failures]}

@@ -25,10 +25,12 @@ from __future__ import annotations
 
 import logging
 import re
+import time
 from collections.abc import Sequence
 from typing import Any
 from urllib.parse import urlsplit
 
+import httpx
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -61,6 +63,8 @@ _SECRET_WORDS = {"token", "secret", "password", "passwd", "passphrase", "apikey"
 _SECRET_PHRASES = ("api_key", "api-key", "access_key", "access-key", "private_key",
                    "client_secret")
 _ENV_REFERENCE = re.compile(r"EVAL_TARGET_[A-Z0-9_]+")
+
+WARMUP_TIMEOUT_S = 120.0  # a free Render instance takes about a minute to wake
 
 INTERRUPTED_REASON = (
     "interrupted: the service stopped before this run finished (for example a restart "
@@ -131,6 +135,7 @@ def register_application(
     check_ids: Sequence[str] | None = None,
     check_config: dict[str, dict[str, Any]] | None = None,
     description: str = "",
+    warmup_url: str | None = None,
 ) -> Application:
     if not name.strip():
         raise InvalidInputError("an application needs a name")
@@ -145,6 +150,12 @@ def register_application(
     if unknown:
         raise InvalidInputError(
             f"check_config names checks this application does not run: {unknown}")
+    if warmup_url is not None:
+        parts = urlsplit(warmup_url)
+        if parts.scheme not in ("http", "https") or not parts.hostname:
+            raise InvalidInputError("warmup_url must be an http(s) URL")
+        if parts.username or parts.password:
+            raise InvalidInputError("warmup_url must not carry credentials")
     leaks = _secret_locations(connector_config) + _secret_locations(check_config or {})
     if leaks:
         raise InvalidInputError(
@@ -155,7 +166,7 @@ def register_application(
         name=name, plugin_id=plugin_id, connector_id=connector_id,
         connector_config=connector_config,
         check_ids=list(check_ids) if check_ids is not None else None,
-        check_config=check_config or {}, description=description)
+        check_config=check_config or {}, description=description, warmup_url=warmup_url)
     session.add(application)
     session.flush()
     return application
@@ -211,14 +222,15 @@ def create_run(
         check_ids=list(application.check_ids) if application.check_ids is not None else None,
         check_config=dict(application.check_config),
         policy=policy.model_dump(mode="json"), policy_checksum=policy.checksum,
-        seed=seed, concurrency=concurrency, timeout_s=timeout_s)
+        seed=seed, concurrency=concurrency, timeout_s=timeout_s,
+        warmup_url=application.warmup_url)
     session.add(run)
     session.flush()
     return run
 
 
-def _claim(factory: sessionmaker[Session], run_id: str) -> RunSpec | None:
-    """QUEUED -> RUNNING exactly once, and build the spec. None if not runnable."""
+def _claim(factory: sessionmaker[Session], run_id: str) -> tuple[RunSpec, str | None] | None:
+    """QUEUED -> RUNNING exactly once; the spec and warm-up URL. None if not runnable."""
     with factory() as session:
         claimed = session.execute(
             update(Run).where(Run.id == run_id, Run.status == RunStatus.QUEUED)
@@ -233,7 +245,29 @@ def _claim(factory: sessionmaker[Session], run_id: str) -> RunSpec | None:
             run_id=run.id, plugin_id=run.plugin_id, connector_id=run.connector_id,
             connector_config=run.connector_config, check_ids=run.check_ids,
             check_config=run.check_config, cases=cases, dataset_checksum=checksum,
-            seed=run.seed, concurrency=run.concurrency, timeout_s=run.timeout_s)
+            seed=run.seed, concurrency=run.concurrency, timeout_s=run.timeout_s
+        ), run.warmup_url
+
+
+async def _warm_up(factory: sessionmaker[Session], run_id: str, url: str,
+                   transport: httpx.AsyncBaseTransport | None) -> None:
+    """GET the warm-up URL before the timed calls, so a sleeping target's start-up is not
+    measured as its latency or turned into timeouts. The outcome is stored on the run
+    either way; a failed warm-up does not stop the run, whose cases then show what the
+    target really did."""
+    start = time.perf_counter()
+    status, error = None, None
+    try:
+        async with httpx.AsyncClient(transport=transport, timeout=WARMUP_TIMEOUT_S) as client:
+            status = (await client.get(url)).status_code
+    except httpx.HTTPError as exc:
+        error = type(exc).__name__
+    outcome = {"url": url, "status_code": status, "error": error,
+               "seconds": round(time.perf_counter() - start, 3)}
+    with factory() as session:
+        session.execute(update(Run).where(Run.id == run_id).values(warmup=outcome)
+                        .execution_options(synchronize_session=False))
+        session.commit()
 
 
 def _still_running(run_id: str):
@@ -294,13 +328,17 @@ def _store(factory: sessionmaker[Session], run_id: str, result: RunResult) -> No
 
 
 async def execute_run(factory: sessionmaker[Session], registry: PluginRegistry,
-                      run_id: str) -> None:
+                      run_id: str, *,
+                      http_transport: httpx.AsyncBaseTransport | None = None) -> None:
     """Execute a queued run and store everything it produced. A run that is not QUEUED
     is left alone, so a run executes at most once."""
     try:
-        spec = _claim(factory, run_id)
-        if spec is None:
+        claimed = _claim(factory, run_id)
+        if claimed is None:
             return
+        spec, warmup_url = claimed
+        if warmup_url:
+            await _warm_up(factory, run_id, warmup_url, http_transport)
         result = await run_evaluation(spec, registry)
         _store(factory, run_id, result)
     except RunConfigurationError as exc:  # e.g. checksum mismatch: refused before any call

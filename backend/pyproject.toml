@@ -11,6 +11,7 @@ dependencies = [
     "fastapi>=0.110,<1",  # HTTP API (app/api)
     "uvicorn>=0.29,<1",  # serves the API
     "pyyaml>=6,<7",  # certification policies are YAML config (R-10)
+    "psycopg[binary]>=3.2,<4",  # PostgreSQL driver (Neon in deployment)
 ]
 
 [project.optional-dependencies]

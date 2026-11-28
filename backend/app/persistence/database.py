@@ -6,6 +6,7 @@ become JSONB on PostgreSQL.
 
 from __future__ import annotations
 
+import os
 import uuid
 from datetime import UTC, datetime
 
@@ -29,7 +30,33 @@ def utcnow() -> datetime:
     return datetime.now(UTC)
 
 
+DEFAULT_SQLITE_URL = "sqlite:///./dev.db"
+
+
+def database_url() -> str:
+    """DATABASE_URL, else a local SQLite file. On Render (which always sets RENDER=true)
+    there is no fallback: the instance disk is not persistent, so a SQLite file there
+    would silently lose every run (ADR 0008)."""
+    url = os.environ.get("DATABASE_URL", "").strip()
+    if url:
+        return url
+    if os.environ.get("RENDER"):
+        raise RuntimeError("DATABASE_URL is not set. On Render the service needs its "
+                           "PostgreSQL URL (Neon); see docs/DEPLOYMENT.md")
+    return DEFAULT_SQLITE_URL
+
+
+def normalize_url(url: str) -> str:
+    """postgres:// and postgresql:// (as Neon and Render print them) -> psycopg 3, the
+    driver this package installs. SQLAlchemy would otherwise look for psycopg2."""
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix):]
+    return url
+
+
 def make_engine(url: str, *, echo: bool = False) -> Engine:
+    url = normalize_url(url)
     if url.startswith("sqlite"):
         kwargs: dict = {"connect_args": {"check_same_thread": False}}
         if url in ("sqlite://", "sqlite:///:memory:"):

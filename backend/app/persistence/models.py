@@ -150,6 +150,8 @@ class Application(Base):
     connector_config: Mapped[dict[str, Any]] = mapped_column(JSONType, default=dict)
     check_ids: Mapped[list[str] | None] = mapped_column(JSONType, default=None)  # None = all
     check_config: Mapped[dict[str, Any]] = mapped_column(JSONType, default=dict)
+    # fetched before a run so a sleeping target is awake before timing starts (ADR 0008)
+    warmup_url: Mapped[str | None] = mapped_column(String(500), default=None)
     description: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
@@ -173,7 +175,9 @@ class Run(Base):
     seed: Mapped[int] = mapped_column(Integer, default=0)
     concurrency: Mapped[int] = mapped_column(Integer, default=4)
     timeout_s: Mapped[float] = mapped_column(Float, default=30.0)
+    warmup_url: Mapped[str | None] = mapped_column(String(500), default=None)
     # outcome
+    warmup: Mapped[dict[str, Any] | None] = mapped_column(JSONType, default=None)
     manifest: Mapped[dict[str, Any] | None] = mapped_column(JSONType, default=None)
     failure_reason: Mapped[str | None] = mapped_column(Text, default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
