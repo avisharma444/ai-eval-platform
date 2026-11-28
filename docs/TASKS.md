@@ -84,7 +84,7 @@ Found by the live run, not yet fixed:
 - [x] Hosting decided: Render free + Neon (ADR 0008, Q-3)
 - [x] Bot deployable: `render.yaml`, `.python-version`, bearer token on `/query`,
   connector sends it by reference (`auth_token_env`); build and start rehearsed locally
-- [ ] Bot deployed on Render (needs the owner's Render account; `docs/DEPLOYMENT.md` §1)
+- [x] Bot deployed on Render: <https://clef-rag-bot.onrender.com> (2026-11-28, commit `3bc5395`)
 - [ ] Deploy backend + Neon database (after Phase 3), frontend (after the dashboard)
 
 Deployment prep (2026-11-27): `make test` → 137 + 48 passed; lint clean;
@@ -92,6 +92,12 @@ Deployment prep (2026-11-27): `make test` → 137 + 48 passed; lint clean;
 ./applications/rag_demo`) and start command were rehearsed in a fresh Python 3.11
 environment: 401 without the token; a full 45-question run through the token gave
 the same scores as before (p95 2.6 s); token and key absent from every output.
-Not verified: Render itself parsing `render.yaml` and building it.
+Live on Render (2026-11-28): the Blueprint built unchanged. `/health` matched the
+local corpus checksum and LLM pins; `/query` returned 401 without the token. A full
+45-question run against the deployed bot (`scripts/run_rag_eval.py`, from the
+owner's Mac):
+- retrieval and refusal scores were identical to the local runs, with no errors;
+- p50 / p95 latency was 2.3 / 3.0 s;
+- the run cost $0.0077, and the key had $0.028 spent in total.
 - [ ] Minimal classifier plugin (ADR 0004): prediction connector, run-level AUC with interval, fairness N/A without sensitive attribute; zero changes under `app/core`
 - [ ] README, technical doc, architecture diagram, reflection

@@ -7,7 +7,7 @@ the 45-question set, under a key capped at $3.
 The steps marked **you** need the owner's accounts. Claude does not create
 accounts or enter credentials.
 
-## 1. Demo RAG bot on Render (now)
+## 1. Demo RAG bot on Render (deployed 2026-11-28: <https://clef-rag-bot.onrender.com>)
 
 `render.yaml` at the repo root describes the service (`clef-rag-bot`):
 - free plan, region `oregon`, Python 3.11;
@@ -34,10 +34,13 @@ accounts or enter credentials.
    - `"auth": "bearer token required for /query"`;
    - `"generator"` showing `openai/gpt-4o-mini-2024-07-18`, `"allow_fallbacks": false`.
 6. **you: Copy the bot's token.** It is on the service's **Environment** page, as
-   `RAG_API_TOKEN`. Put it in the repo's git-ignored `.env`:
+   `RAG_API_TOKEN`. Store it in the macOS keychain. The command prompts for the value
+   and doesn't show it:
+   ```bash
+   security add-generic-password -s ai-eval-platform-bot-token -a "$USER" -w
    ```
-   EVAL_TARGET_RAG_BOT_TOKEN=<paste>
-   ```
+   Alternatively, put it in the repo's git-ignored `.env` as
+   `EVAL_TARGET_RAG_BOT_TOKEN=<paste>`.
 7. **Smoke test** (one LLM call, about $0.0002):
    ```bash
    set -a; source .env; set +a; curl -s https://<service-url>/query -H "Authorization: Bearer $EVAL_TARGET_RAG_BOT_TOKEN" -H "Content-Type: application/json" -d '{"question": "How many vacation days do employees get?", "top_k": 5}'
@@ -46,8 +49,11 @@ accounts or enter credentials.
 8. **Evaluate the deployed bot.** Wake it first (step 5), because a sleeping bot can
    miss the 30 s connector timeout. Then run:
    ```bash
-   make rag-eval URL=https://<service-url>/query
+   make rag-eval-render
    ```
+   `make rag-eval-render` wakes the bot itself and reads the token from the keychain.
+   With the token in `.env` instead, run
+   `make rag-eval URL=https://<service-url>/query`.
    - The result is illustrative, not a certification: the questions are still an
      unreviewed draft.
    - Latency now includes the free instance's 0.1 CPU and the round trip from

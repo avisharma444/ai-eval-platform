@@ -5,7 +5,7 @@ PY := $(VENV)/bin/python
 -include .env
 export OPENROUTER_API_KEY EVAL_TARGET_RAG_BOT_TOKEN
 
-.PHONY: setup test lint rag-demo rag-demo-llm rag-eval
+.PHONY: setup test lint rag-demo rag-demo-llm rag-eval rag-eval-render
 
 setup:
 	python3 -m venv $(VENV)
@@ -34,3 +34,12 @@ rag-demo-llm:
 rag-eval:
 	$(PY) scripts/run_rag_eval.py --url $(or $(URL),http://127.0.0.1:8002/query) \
 		$(if $(EVAL_TARGET_RAG_BOT_TOKEN),--auth-token-env EVAL_TARGET_RAG_BOT_TOKEN)
+
+# The deployed bot on Render, with its token read from the macOS keychain item
+# ai-eval-platform-bot-token (docs/DEPLOYMENT.md). Wakes the bot first: a sleeping
+# free instance can miss the connector's 30 s timeout.
+RENDER_BOT := https://clef-rag-bot.onrender.com
+rag-eval-render:
+	@curl -s -o /dev/null --max-time 120 $(RENDER_BOT)/health
+	EVAL_TARGET_RAG_BOT_TOKEN="$$(security find-generic-password -s ai-eval-platform-bot-token -w)" \
+		$(PY) scripts/run_rag_eval.py --url $(RENDER_BOT)/query --auth-token-env EVAL_TARGET_RAG_BOT_TOKEN

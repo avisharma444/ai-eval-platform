@@ -281,8 +281,13 @@ timing (ADR 0008, `docs/TASKS.md`).
     - a full 45-question run through the token matched the earlier scores;
     - neither the token nor the key appeared in any output;
     - cost $0.0077.
-- **Issues found:** W-8, W-9. Render has not yet parsed `render.yaml`: it is
-  checked only against Render's documented fields.
+- **Deployed (2026-11-28).**
+  - The owner created the Render account and the Blueprint, and pasted the bot's
+    token into chat; Claude stored it in the keychain.
+  - The Blueprint built unchanged. `/query` returned 401 without the token.
+  - A full run against the live bot matched the local scores with no errors. p95
+    was 3.0 s.
+- **Issues found:** W-8, W-9.
 - **References:** `render.yaml`, `.python-version`, `docs/DEPLOYMENT.md`,
   `docs/decisions/0008-hosting.md`, `applications/rag_demo/tests/test_api_token.py`,
   `applications/rag_demo/tests/test_render_blueprint.py`,

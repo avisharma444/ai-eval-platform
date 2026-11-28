@@ -8,9 +8,10 @@ decides certified or not certified.
 progress: demo RAG bot over 38 public policy documents, RAG plugin with four
 checks, and a 45-question draft test set awaiting human review. The bot answers
 with a pinned LLM (`openai/gpt-4o-mini-2024-07-18` via OpenRouter) or a no-LLM
-extractive baseline. Hosting is decided (Render free + Neon, ADR 0008). The bot
-is ready to deploy with `render.yaml` and token-protected `/query`; it is not
-deployed yet. Run persistence, API, dashboard and CLI come next. See
+extractive baseline. The bot is deployed on Render's free plan at
+<https://clef-rag-bot.onrender.com> (`/health` is public; `/query` needs a bearer
+token). Database hosting will be Neon (ADR 0008). Run persistence, API, dashboard
+and CLI come next. See
 `docs/TASKS.md` and `docs/DEPLOYMENT.md`.
 
 ## Run the tests
@@ -22,7 +23,7 @@ make lint
 make rag-demo       # demo RAG bot, no LLM, on http://127.0.0.1:8001 (POST /query, GET /health)
 make rag-demo-llm   # same bot answering with the pinned LLM on :8002 (needs OPENROUTER_API_KEY, see .env.example)
 make rag-eval       # run the 45 draft questions against :8002 (illustrative policy; not a certification)
-make rag-eval URL=https://<bot>.onrender.com/query   # the deployed bot (needs EVAL_TARGET_RAG_BOT_TOKEN)
+make rag-eval-render   # the deployed bot; token from the macOS keychain (docs/DEPLOYMENT.md)
 backend/.venv/bin/python scripts/mutation_check.py   # proves the tests catch injected bugs
 ```
 

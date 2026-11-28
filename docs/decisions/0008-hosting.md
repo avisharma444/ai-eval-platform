@@ -18,7 +18,7 @@ has a $3 limit.
 
 | What | Where | Status |
 |---|---|---|
-| Demo RAG bot | Render free web service `clef-rag-bot`, region `oregon` | `render.yaml` written; needs the owner's Render account |
+| Demo RAG bot | Render free web service `clef-rag-bot`, region `oregon` | **Live** at <https://clef-rag-bot.onrender.com> (2026-11-28) |
 | Evaluation backend | Render free web service, same region | added when the API exists (Phase 3) |
 | Frontend | Render static site | added in Phase 5 |
 | PostgreSQL | Neon free plan, AWS US West 2 (Oregon) or the nearest region Neon offers | created when the backend needs it |
@@ -109,3 +109,25 @@ spend the OpenRouter key.
 - **Before a demo,** open both URLs a minute or two early. Alternatively, move to a
   paid instance for that week (about $7 per service per month, per third-party
   sources; not checked against Render's pricing page).
+
+**Live check (2026-11-28, commit `3bc5395`).**
+- **The Blueprint built unchanged.**
+- **`/health`** reported the same corpus checksum and LLM pins as the local bot.
+- **`/query`** returned 401 without the token.
+- **Same 45 draft questions, k = 5, run from the owner's Mac:**
+
+| | Local LLM bot (ADR 0007) | Deployed bot |
+|---|---|---|
+| precision@5 / recall / MRR | 0.518 / 0.971 / 1.000 | 0.518 / 0.971 / 1.000 |
+| refusal correctness | 1.000 (45/45) | 1.000 (45/45) |
+| errors | 0 | 0 |
+| latency p50 / p95 | 1.8 / 2.4–2.7 s | 2.3 / 3.0 s |
+| cost | $0.0077 | $0.0077 |
+
+The extra latency comes from two things, not separated here:
+- the free instance's 0.1 CPU;
+- the round trip from the Mac to Oregon.
+
+The deployed evaluator will run in the same region, so its measurements will
+differ again. This is why Q-6 thresholds should be set against the deployment that
+is certified.
