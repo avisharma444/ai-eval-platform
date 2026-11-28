@@ -523,6 +523,38 @@ second. Same lesson as W-6: a count is a weak witness.
 - **References:** `data/testsets/rag-policy-v1.jsonl`, `data/testsets/README.md`,
   `docs/TASKS.md` (Phase 4).
 
+### P-9 — "The dashboard"
+
+- **Tool:** Claude Code
+- **Prompt:** the owner chose the dashboard as the next piece of Phase 5.
+- **AI proposal:**
+  - **The app:** a React and TypeScript static site with five pages: runs, run
+    report, case evidence, datasets, and review.
+  - **No rewrite rules:** hash routes, so the static host needs none.
+  - **No build-time variables:** the API address defaults to the deployed backend.
+  - **Small backend additions:** configurable cross-origin access, and a per-case
+    results filter.
+  - **Review rules:** rejections need a note, and there is no bulk "approve all".
+    Every case is decided individually by a named person (R-04).
+- **Human review:** *(to fill in)*
+- **Verification:**
+  - Tests were written first: 15 frontend tests, including the two-click path from
+    report to evidence, and 3 backend tests. Each failed on the missing code.
+  - Then 253 + 55 backend and bot tests and 15 frontend tests passed, and the
+    typecheck and production build were clean.
+  - A browser check against a local API and the free extractive bot, seeded the way
+    production was:
+    - two clicks led from a run to q23's evidence;
+    - the review screen refused an approval without the key and said why, recorded
+      one with it, and stopped a rejection without a note;
+    - phone width was checked;
+    - the only console error was the deliberate 401.
+  - The check led to one change: the evidence column now folds its JSON.
+- **Not verified:** Render building the static site, and the deployed API's
+  cross-origin setting.
+- **References:** `frontend/`, `backend/app/api/main.py` (CORS),
+  `docs/ARCHITECTURE.md` (Dashboard), `render.yaml`.
+
 <!-- Template for new entries
 
 ### P-n — <title>

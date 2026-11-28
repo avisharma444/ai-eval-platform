@@ -395,7 +395,8 @@ def list_runs(session: Session, *, application_id: str | None = None,
 
 
 def run_results(session: Session, run_id: str, *, verdicts: Sequence[Verdict] | None = None,
-                check_id: str | None = None) -> list[CheckResultRecord]:
+                check_id: str | None = None,
+                case_key: str | None = None) -> list[CheckResultRecord]:
     get_run(session, run_id)
     query = (select(CheckResultRecord).where(CheckResultRecord.run_id == run_id)
              .order_by(CheckResultRecord.position))
@@ -403,6 +404,8 @@ def run_results(session: Session, run_id: str, *, verdicts: Sequence[Verdict] | 
         query = query.where(CheckResultRecord.verdict.in_(list(verdicts)))
     if check_id is not None:
         query = query.where(CheckResultRecord.check_id == check_id)
+    if case_key is not None:
+        query = query.where(CheckResultRecord.case_key == case_key)
     return list(session.scalars(query))
 
 

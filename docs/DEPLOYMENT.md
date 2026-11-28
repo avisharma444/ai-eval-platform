@@ -113,6 +113,25 @@ Its settings:
    Store it the same way, under `ai-eval-platform-api-key`, so Claude can register
    the bot and load the 45 questions (as UNREVIEWED) without seeing it.
 
-## 3. Frontend (Phase 5)
+## 3. Dashboard
 
-A Render static site in the same Blueprint, pointing at the backend's URL.
+`ai-eval-dashboard` in `render.yaml` is a Render static site: free, served from
+Render's CDN, with no plan or region.
+- It builds `frontend/` with `npm ci && npm run build`, pinned to Node 20 through
+  `engines` in `package.json`.
+- It publishes `frontend/dist`.
+- It calls the deployed API by default (`frontend/src/config.ts`), so the build needs
+  no environment variables.
+- The API allows browser calls through `EVAL_CORS_ORIGINS`.
+
+1. **Push.** Render's Blueprint sync creates the site. If it doesn't, choose
+   **Manual sync**.
+2. **you: Find its address.** Read it from the dashboard's service page; Render adds a
+   suffix if the name is taken.
+3. **you: Enter the operator key.** To review, publish or start runs, enter the
+   operator key (`EVAL_API_KEY`) at the top of the page. It stays in that browser tab
+   only.
+
+**Locally:** `make api`, then `make dashboard`. The dev server on
+http://127.0.0.1:5173 calls the local API. Run `make api` with
+`EVAL_CORS_ORIGINS=http://127.0.0.1:5173`.

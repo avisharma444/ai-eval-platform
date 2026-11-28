@@ -491,3 +491,50 @@ def test_an_empty_target_variable_does_not_block_open_local_use(engine, registry
 
     with TestClient(app) as client:
         assert client.get("/health").json()["writes"] == "open (no EVAL_API_KEY set)"
+
+
+# -- the dashboard: cross-origin calls and per-case evidence ---------------------------
+
+
+def test_cross_origin_calls_are_allowed_only_when_configured(engine, registry):
+    origin = {"Origin": "https://dashboard.test"}
+    closed = create_app(engine=engine, registry=registry, policies={POLICY.name: POLICY},
+                        api_key=KEY)
+    opened = create_app(engine=engine, registry=registry, policies={POLICY.name: POLICY},
+                        api_key=KEY, cors_origins=["*"])
+
+    with TestClient(closed) as client:
+        assert "access-control-allow-origin" not in client.get("/health", headers=origin).headers
+    with TestClient(opened) as client:
+        assert client.get("/health", headers=origin).headers["access-control-allow-origin"] == "*"
+        preflight = client.options("/datasets", headers={
+            **origin, "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "authorization,content-type"})
+        assert preflight.status_code == 200
+        assert "authorization" in preflight.headers["access-control-allow-headers"].lower()
+        # cross-origin access is not authorization: writes still need the operator key
+        assert client.post("/datasets", headers=origin,
+                           json={"name": "d", "plugin_id": "lookup"}).status_code == 401
+
+
+def test_cross_origin_settings_come_from_the_environment(engine, registry, monkeypatch):
+    monkeypatch.setenv("EVAL_CORS_ORIGINS", "https://a.test, https://b.test")
+    app = create_app(engine=engine, registry=registry, policies={POLICY.name: POLICY},
+                     api_key=KEY)
+
+    with TestClient(app) as client:
+        allowed = client.get("/health", headers={"Origin": "https://b.test"})
+        other = client.get("/health", headers={"Origin": "https://evil.test"})
+    assert allowed.headers["access-control-allow-origin"] == "https://b.test"
+    assert "access-control-allow-origin" not in other.headers
+
+
+def test_results_can_be_filtered_to_one_case(client):
+    version_id = published_version(client)
+    run_id = start_run(client, version_id,
+                       application(client, answers={**ANSWERS, QA[2][0]: "wrong"})).json()["id"]
+
+    results = client.get(f"/runs/{run_id}/results", params={"case_key": "c02"}).json()
+
+    assert {r["check_id"] for r in results} == {"exact_match", "token_overlap"}
+    assert all(r["case_key"] == "c02" for r in results)

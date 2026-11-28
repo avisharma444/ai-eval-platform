@@ -8,7 +8,7 @@ PY := $(VENV)/bin/python
 SECRETS := OPENROUTER_API_KEY EVAL_TARGET_RAG_BOT_TOKEN EVAL_TARGET_RAG_BOT_TOKEN_URL EVAL_API_KEY
 $(foreach v,$(SECRETS),$(if $($(v)),$(eval export $(v))))
 
-.PHONY: setup test lint api rag-demo rag-demo-llm rag-eval rag-eval-render
+.PHONY: setup test lint api dashboard frontend-test rag-demo rag-demo-llm rag-eval rag-eval-render
 
 setup:
 	python3 -m venv $(VENV)
@@ -21,6 +21,14 @@ test:
 
 lint:
 	$(VENV)/bin/ruff check backend applications scripts
+
+# Dashboard dev server on http://127.0.0.1:5173 against a local API (API=... to change).
+# The deployed build talks to the deployed API by default (frontend/src/config.ts).
+dashboard:
+	cd frontend && npm install --no-audit --no-fund && VITE_API_URL=$(or $(API),http://127.0.0.1:8000) npm run dev
+
+frontend-test:
+	cd frontend && npm ci --no-audit --no-fund && npm test && npm run build
 
 # Evaluation API on http://127.0.0.1:8000 (docs at /docs). SQLite in backend/dev.db
 # unless DATABASE_URL is set; writes need EVAL_API_KEY when it is set.

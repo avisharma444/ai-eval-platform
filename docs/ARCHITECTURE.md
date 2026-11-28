@@ -231,6 +231,28 @@ Every write needs `Authorization: Bearer <EVAL_API_KEY>`; reads are open.
 - **Status changes:** a run's final status is a compare-and-set on RUNNING, so an
   interruption recorded by another process is never overwritten (ADR 0009 §6).
 
+## Dashboard (`frontend/`)
+
+React 18 + TypeScript, built with Vite into a static site. Routes are hashes
+(`#/runs/<id>`), so the host needs no rewrite rules. It calls the API from the
+browser; the API allows that with `EVAL_CORS_ORIGINS`. That setting is not an access
+control: writes still need the operator key, which the page sends as a bearer header
+and keeps only in the tab's `sessionStorage`.
+
+| Page | What it shows |
+|---|---|
+| Runs `#/runs` | Every run with status, decision and exit code; a form to start a run (operator key) |
+| Run report `#/runs/<id>` | Decision and exit code; each release gate with observed value, 95% interval, threshold, borderline / low-confidence flags and reason; **every FAIL and ERROR with its cause**; metrics with verdict counts; warm-up; manifest |
+| Case evidence `#/runs/<id>/cases/<key>` | The case (question, expected, reviewer); every check's verdict, reason and evidence; exactly what the application returned (answer, retrieved chunks in rank order, latency, error); the raw stored observation |
+| Datasets `#/datasets` | Datasets and versions with review counts and checksums |
+| Version `#/versions/<id>` | The review screen: approve or reject each case by name (a rejection needs a note), then publish; a published version shows its checksum and offers no controls |
+
+**R-12, two clicks.** From the runs list:
+1. **Open a run.** Its report lists each failing case with its cause.
+2. **Open the case.** Its page shows the evidence behind that cause.
+
+`frontend/src/test/pages.test.tsx` walks exactly this path.
+
 ## Option A: RAG plugin and demo bot
 
 ```

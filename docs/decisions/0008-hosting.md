@@ -20,7 +20,7 @@ has a $3 limit.
 |---|---|---|
 | Demo RAG bot | Render free web service `clef-rag-bot`, region `oregon` | **Live** at <https://clef-rag-bot.onrender.com> (2026-11-28) |
 | Evaluation backend | Render free web service `ai-eval-api`, same region | **Live** at <https://ai-eval-api-y9jf.onrender.com> (2026-11-28) |
-| Frontend | Render static site | added in Phase 5 |
+| Dashboard | Render static site `ai-eval-dashboard` (free, CDN) | in `render.yaml` (2026-11-28) |
 | PostgreSQL | Neon free plan, AWS US West 2 (Oregon) or the nearest region Neon offers | **Live** (PostgreSQL 18.7, us-west-2), 2026-11-28 |
 
 The whole Render setup is one Blueprint file in the repository (`render.yaml`).

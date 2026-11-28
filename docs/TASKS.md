@@ -112,7 +112,9 @@ Found by the live run, not yet fixed:
   certainty (R-16). Needs the independent reviewer (core change).
 
 ## Phase 5 — Product and delivery
-- [ ] Dashboard, dataset review UI, two-click failure drill-down
+- [x] Dashboard, dataset review UI, two-click failure drill-down (`frontend/`, 15 tests,
+  checked in a browser against a local API: the two-click path, the review screen with and
+  without the key, phone width)
 - [ ] CLI with exit codes 0 / 1
 - [x] Hosting decided: Render free + Neon (ADR 0008, Q-3)
 - [x] Bot deployable: `render.yaml`, `.python-version`, bearer token on `/query`,
@@ -129,7 +131,8 @@ Found by the live run, not yet fixed:
 
 Deployment prep, backend (2026-11-28): `make test` → 245 passed (+ 9 PostgreSQL tests
 skipped) + 52 passed; lint clean; `scripts/mutation_check.py` → 58/58 caught.
-- [ ] Frontend deployed (after the dashboard)
+- [ ] Dashboard deployed: `ai-eval-dashboard` static site in `render.yaml`; not yet built by
+  Render
 
 Deployment prep (2026-11-27): `make test` → 137 + 48 passed; lint clean;
 `scripts/mutation_check.py` → 34/34 caught. Render's build (`pip install

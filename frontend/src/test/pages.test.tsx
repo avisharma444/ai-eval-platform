@@ -1,0 +1,187 @@
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it } from "vitest";
+import { createApi, storeKey } from "../api";
+import { App } from "../App";
+import type { Version } from "../types";
+import { BASE, fakeApi, type Recorded } from "./fakeApi";
+import { CASE_RESULTS, OBSERVATION, PUBLISHED_VERSION, REPORT, RUN, caseRecord } from "./fixtures";
+
+function renderApp(hash = "#/runs") {
+  window.location.hash = hash;
+  return render(<App api={createApi(BASE)} />);
+}
+
+const EVIDENCE_ROUTES = {
+  "GET /runs": [RUN],
+  "GET /runs/R1/report": REPORT,
+  "GET /runs/R1/observations/q23": OBSERVATION,
+  "GET /runs/R1/results?case_key=q23": CASE_RESULTS,
+  "GET /versions/V1": PUBLISHED_VERSION,
+};
+
+describe("R-12: from the report to the failing case and its cause in two clicks", () => {
+  it("runs list → report (click 1) → the case's evidence (click 2)", async () => {
+    fakeApi(EVIDENCE_ROUTES);
+    const user = userEvent.setup();
+    renderApp("#/runs");
+
+    await user.click(await screen.findByRole("link", { name: /R1/ }));            // click 1
+    expect(await screen.findByText("NOT CERTIFIED")).toBeInTheDocument();
+    const failure = screen.getByRole("link", { name: /q23/ });
+    expect(screen.getByText(/none from 'vacation-and-sick-leave'/)).toBeInTheDocument();
+
+    await user.click(failure);                                                      // click 2
+    // the bot's answer, shown as the answer (the raw observation block repeats it by design)
+    expect(await screen.findByText(/at least 7 days' notice/, { selector: "blockquote" })).toBeInTheDocument();
+    expect(screen.getByText(/How much notice must I give the team/)).toBeInTheDocument();
+    expect(screen.getAllByText("Working Remotely").length).toBeGreaterThan(0);     // what it retrieved
+    expect(screen.getByText(/vacation-and-sick-leave, working-remotely/)).toBeInTheDocument(); // what it should have
+  });
+});
+
+describe("run report", () => {
+  it("shows the decision, each gate with its reason, and the warm-up", async () => {
+    fakeApi(EVIDENCE_ROUTES);
+    renderApp("#/runs/R1");
+
+    expect(await screen.findByText("NOT CERTIFIED")).toBeInTheDocument();
+    expect(screen.getByText("exit code 1")).toBeInTheDocument();
+    expect(screen.getAllByText("latency_p95_ms = 3143 breaks the maximum 2000").length).toBeGreaterThan(0);
+    expect(screen.getByText(/rag-illustrative v0/)).toBeInTheDocument();
+    expect(screen.getByText(/HTTP 200 after 1 attempt/)).toBeInTheDocument();
+  });
+
+  it("a run without a decision says so and why, and exits 1", async () => {
+    const failed = { ...RUN, status: "INTERRUPTED" as const, decision: null, exit_code: 1,
+      failure_reason: "interrupted: the service stopped before this run finished" };
+    fakeApi({ "GET /runs/R1/report": { ...REPORT, run: failed, decision: null, complete: false,
+      metrics: [], failures: [], verdict_counts: { PASS: 0, FAIL: 0, NOT_APPLICABLE: 0, ERROR: 0 } } });
+    renderApp("#/runs/R1");
+
+    expect(await screen.findByText("NO DECISION")).toBeInTheDocument();
+    expect(screen.getByText(/the service stopped before this run finished/)).toBeInTheDocument();
+    expect(screen.getByText("exit code 1")).toBeInTheDocument();
+  });
+
+  it("flags borderline gates and low-confidence metrics instead of hiding them", async () => {
+    const gate = { ...REPORT.decision!.gates[0], borderline: true, low_confidence: true };
+    fakeApi({ "GET /runs/R1/report": { ...REPORT, decision: { ...REPORT.decision!, gates: [gate] } } });
+    renderApp("#/runs/R1");
+
+    expect(await screen.findByText("borderline")).toBeInTheDocument();
+    expect(screen.getByText("low confidence")).toBeInTheDocument();
+  });
+});
+
+describe("runs list and starting a run", () => {
+  it("lists runs with their status, decision and exit code", async () => {
+    fakeApi({ "GET /runs": [RUN] });
+    renderApp("#/runs");
+
+    const row = (await screen.findByRole("link", { name: /R1/ })).closest("tr")!;
+    expect(within(row).getByText("COMPLETED")).toBeInTheDocument();
+    expect(within(row).getByText("NOT CERTIFIED")).toBeInTheDocument();
+    expect(within(row).getByText("1")).toBeInTheDocument();
+  });
+
+  it("starts a run on a published version and opens its report", async () => {
+    storeKey("operator-key-0000");
+    const { requests } = fakeApi({
+      "GET /runs": [],
+      "GET /applications": [{ id: "A1", name: "clef-rag-bot", plugin_id: "rag", connector_id: "http",
+        connector_config: {}, warmup_url: null, description: "" }],
+      "GET /datasets": [{ id: "D1", name: "rag-policy-v1", plugin_id: "rag", description: "",
+        versions: [{ ...PUBLISHED_VERSION, cases: undefined }] }],
+      "GET /policies": [{ name: "rag-illustrative", version: "0", checksum: "sha256:770e", gates: [] }],
+      "POST /runs": { ...RUN, id: "R9", status: "QUEUED", decision: null, exit_code: null },
+      "GET /runs/R9/report": { ...REPORT, run: { ...RUN, id: "R9" } },
+    });
+    const user = userEvent.setup();
+    renderApp("#/runs");
+
+    await user.click(await screen.findByRole("button", { name: "Start run" }));
+    await waitFor(() => expect(window.location.hash).toBe("#/runs/R9"));
+    const post = requests.find((r) => r.method === "POST")!;
+    expect(post.body).toEqual({ application_id: "A1", dataset_version_id: "V1", policy: "rag-illustrative", seed: 7 });
+    expect(post.headers["Authorization"]).toBe("Bearer operator-key-0000");
+  });
+});
+
+describe("dataset review (R-04)", () => {
+  const draft = (cases = [caseRecord("q01"), caseRecord("q02", "APPROVED")]): Version => ({
+    id: "V2", dataset_id: "D1", number: 2, status: "DRAFT", checksum: null, case_count: cases.length,
+    unreviewed: cases.filter((c) => c.review.status === "UNREVIEWED").length,
+    published_at: null, published_by: null, cases,
+  });
+
+  it("approving needs the reviewer's name and records it with the decision", async () => {
+    storeKey("operator-key-0000");
+    let version = draft();
+    const { requests } = fakeApi({
+      "GET /versions/V2": () => version,
+      "POST /cases/C-q01/review": (req: Recorded) => {
+        version = draft([{ ...caseRecord("q01", "APPROVED") }, caseRecord("q02", "APPROVED")]);
+        return { ...caseRecord("q01", "APPROVED"), review: { status: "APPROVED", by: (req.body as { reviewer: string }).reviewer, at: null, note: null } };
+      },
+    });
+    const user = userEvent.setup();
+    renderApp("#/versions/V2");
+
+    const row = (await screen.findByText("q01")).closest("article")!;
+    await user.click(within(row).getByRole("button", { name: "Approve" }));
+    expect(await screen.findByText(/Enter your name as reviewer/)).toBeInTheDocument();
+    expect(requests.filter((r) => r.method === "POST")).toHaveLength(0);
+
+    await user.type(screen.getByLabelText(/Reviewer name/), "Avi Sharma");
+    await user.click(within(row).getByRole("button", { name: "Approve" }));
+    await waitFor(() => expect(requests.some((r) => r.method === "POST")).toBe(true));
+    expect(requests.find((r) => r.method === "POST")!.body).toEqual({ reviewer: "Avi Sharma", decision: "APPROVED", note: null });
+  });
+
+  it("publishing is offered only when every case is approved, and shows a refusal's reason", async () => {
+    storeKey("operator-key-0000");
+    fakeApi({
+      "GET /versions/V2": draft([caseRecord("q01", "APPROVED")]),
+      "POST /versions/V2/publish": { status: 409, body: { detail: "cannot publish version 2: 1 rejected case(s): q01" } },
+    });
+    const user = userEvent.setup();
+    renderApp("#/versions/V2");
+
+    await user.type(await screen.findByLabelText(/Reviewer name/), "Avi Sharma");
+    await user.click(screen.getByRole("button", { name: /Publish version 2/ }));
+    expect(await screen.findByText(/1 rejected case\(s\): q01/)).toBeInTheDocument();
+  });
+
+  it("publish is disabled while cases are unreviewed", async () => {
+    fakeApi({ "GET /versions/V2": draft() });
+    renderApp("#/versions/V2");
+
+    expect(await screen.findByRole("button", { name: /Publish version 2/ })).toBeDisabled();
+    expect(screen.getByText(/1 of 2 cases still need review/)).toBeInTheDocument();
+  });
+
+  it("a published version shows its checksum and offers no review controls", async () => {
+    fakeApi({ "GET /versions/V1": PUBLISHED_VERSION });
+    renderApp("#/versions/V1");
+
+    expect(await screen.findByText(/sha256:21cd360e/)).toBeInTheDocument();
+    expect(screen.getByText(/published by Avi Sharma/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
+  });
+});
+
+describe("operator key", () => {
+  it("is entered once, kept for the tab, and never shown back", async () => {
+    fakeApi({ "GET /runs": [] });
+    const user = userEvent.setup();
+    renderApp("#/runs");
+
+    await user.type(screen.getByLabelText(/Operator key/), "operator-key-0000");
+    await user.click(screen.getByRole("button", { name: "Save key" }));
+
+    expect(sessionStorage.getItem("eval-operator-key")).toBe("operator-key-0000");
+    expect(document.body.textContent).not.toContain("operator-key-0000");
+    expect(screen.getByText(/Key saved for this tab/)).toBeInTheDocument();
+  });
+});

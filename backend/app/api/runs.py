@@ -188,9 +188,9 @@ def get_run(run_id: str, session: DbSession) -> dict:
 @router.get("/runs/{run_id}/results")
 def list_results(run_id: str, session: DbSession,
                  verdict: Annotated[list[Verdict] | None, Query()] = None,
-                 check_id: str | None = None) -> list[dict]:
+                 check_id: str | None = None, case_key: str | None = None) -> list[dict]:
     return [result_json(r) for r in runs.run_results(session, run_id, verdicts=verdict,
-                                                     check_id=check_id)]
+                                                     check_id=check_id, case_key=case_key)]
 
 
 @router.get("/runs/{run_id}/observations/{case_key}")

@@ -24,6 +24,8 @@ make setup   # Python 3.11+: creates backend/.venv and installs dev dependencies
 make test
 make lint
 make api            # evaluation API on http://127.0.0.1:8000 (OpenAPI docs at /docs)
+make dashboard      # dashboard on http://127.0.0.1:5173 against the local API (Node 20)
+make frontend-test  # dashboard tests and production build
 backend/.venv/bin/python scripts/import_testset.py --file data/testsets/rag-policy-v1.jsonl \
     --name rag-policy-v1 --plugin rag --generator-model claude-opus-5-5   # loads cases UNREVIEWED
 make rag-demo       # demo RAG bot, no LLM, on http://127.0.0.1:8001 (POST /query, GET /health)
@@ -44,6 +46,7 @@ backend/.venv/bin/python scripts/mutation_check.py   # proves the tests catch in
 | `docs/ARCHITECTURE.md` | Design, flow of a run, verdict and certification semantics |
 | `docs/ACCEPTANCE_CRITERIA.md` | Required behaviours mapped to the tests that prove them |
 | `render.yaml`, `docs/DEPLOYMENT.md` | Render Blueprint and the deploy steps |
+| `frontend/` | The dashboard: runs, reports, case evidence, dataset review |
 | `AGENTS.md`, `CLAUDE.md`, `.claude/` | Instructions, rules, agents, skills and hooks for AI-assisted development |
 | `AI_LOG.md` | How AI was used, including where it was wrong |
 

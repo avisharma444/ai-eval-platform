@@ -107,3 +107,33 @@ def test_the_backend_paths_exist(api):
     assert (ROOT / workdir / "alembic.ini").is_file()
     policies = ROOT / workdir / env(api)["EVAL_POLICIES_DIR"]["value"]
     assert any(policies.glob("*.yaml"))
+
+
+# -- the dashboard (static site) -------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def dashboard(blueprint):
+    [service] = [s for s in blueprint["services"] if s["name"] == "ai-eval-dashboard"]
+    return service
+
+
+def test_the_dashboard_is_a_static_site_built_from_frontend(dashboard):
+    assert dashboard["type"] == "web" and dashboard["runtime"] == "static"
+    assert "plan" not in dashboard and "region" not in dashboard  # unsupported for static sites
+    root = ROOT / dashboard["rootDir"]
+    assert (root / "package.json").is_file() and (root / "package-lock.json").is_file()
+    assert "npm ci" in dashboard["buildCommand"] and "npm run build" in dashboard["buildCommand"]
+    assert dashboard["staticPublishPath"].strip("./") == "dist"
+    assert "frontend/**" in dashboard["buildFilter"]["paths"]
+
+
+def test_the_dashboard_s_node_version_is_pinned_for_render():
+    meta = __import__("json").loads((ROOT / "frontend/package.json").read_text())
+    assert meta["engines"]["node"].startswith(">=20") and "<" in meta["engines"]["node"]
+
+
+def test_the_api_lets_browsers_call_it_and_still_needs_the_key_for_writes(api):
+    variables = env(api)
+    assert variables["EVAL_CORS_ORIGINS"]["value"] == "*"
+    assert variables["EVAL_API_KEY"]["generateValue"] is True

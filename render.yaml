@@ -1,11 +1,12 @@
 # Render Blueprint (https://render.com/docs/blueprint-spec). Hosting decision: ADR 0008.
 #
-# Two services:
+# Three services:
 #   clef-rag-bot  the demo RAG bot, the application under test. A separate service with
 #                 its own public URL, so the evaluator reaches it over the internet like
 #                 any third-party target.
 #   ai-eval-api   the evaluation backend (ADR 0009); its database is Neon PostgreSQL.
-# The frontend joins in Phase 5.
+#   ai-eval-dashboard  the React dashboard, a static site that calls ai-eval-api from the
+#                 browser (reads are public; writes need the operator key).
 #
 # Secrets are never written in this file (guarded by
 # applications/rag_demo/tests/test_render_blueprint.py):
@@ -73,3 +74,20 @@ services:
           envVarKey: RAG_API_TOKEN
       - key: EVAL_TARGET_RAG_BOT_TOKEN_URL
         value: https://clef-rag-bot.onrender.com/
+      # browsers may call the API from any origin: reads are public anyway, and writes
+      # need the operator key, a bearer header that no other site can obtain
+      - key: EVAL_CORS_ORIGINS
+        value: "*"
+
+  - type: web
+    name: ai-eval-dashboard
+    runtime: static          # free, served from Render's CDN; no plan or region
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    # hash routes (#/runs/...), so no rewrite rules are needed; the API URL defaults to
+    # the deployed ai-eval-api (frontend/src/config.ts)
+    buildFilter:
+      paths:
+        - frontend/**
+        - render.yaml

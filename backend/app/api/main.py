@@ -10,6 +10,9 @@ Configuration (environment):
                         "Authorization: Bearer <key>" (401 otherwise). Reads stay open so a
                         reviewer can follow a report. Set but blank is a startup error.
     EVAL_POLICIES_DIR   certification policies (default: configs/policies in the repo)
+    EVAL_CORS_ORIGINS   origins allowed to call the API from a browser (comma-separated,
+                        or *), for the dashboard. Not an access control: writes still need
+                        the operator key, which is a bearer header, never a cookie.
     EVAL_TARGET_*       bearer tokens of protected targets, named by `auth_token_env` in an
                         application's connector config; never stored or shown. Each needs
                         <name>_URL, the only URL prefix the token is sent to.
@@ -30,6 +33,7 @@ from typing import Annotated
 
 import httpx
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session
@@ -89,6 +93,7 @@ def create_app(
     policies: dict[str, CertificationPolicy] | None = None,
     api_key: str | None = None,
     http_transport: httpx.AsyncBaseTransport | None = None,  # tests: fake warm-up target
+    cors_origins: list[str] | None = None,
 ) -> FastAPI:
     engine = engine or make_engine(database_url())
     registry = registry or build_registry()
@@ -126,6 +131,14 @@ def create_app(
     app.state.policies = policies
     app.state.api_key = key
     app.state.http_transport = http_transport
+
+    if cors_origins is None:
+        cors_origins = [o.strip() for o in os.environ.get("EVAL_CORS_ORIGINS", "").split(",")
+                        if o.strip()]
+    if cors_origins:
+        app.add_middleware(CORSMiddleware, allow_origins=cors_origins, allow_credentials=False,
+                           allow_methods=["GET", "POST", "PATCH", "DELETE"],
+                           allow_headers=["Authorization", "Content-Type"])
 
     for error, status in [(NotFoundError, 404), (ConflictError, 409),
                           (ImmutableRecordError, 409), (InvalidInputError, 422)]:
