@@ -18,6 +18,7 @@ stored and shown, so they never hold the token itself.
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 from typing import Any
@@ -66,6 +67,14 @@ def _reject_non_finite(constant: str) -> float:
                      "valid JSON")
 
 
+def _finite_float(literal: str) -> float:
+    value = float(literal)
+    if not math.isfinite(value):  # e.g. 1e999, valid JSON that overflows to inf
+        raise ValueError(f"the response contains the number {literal}, which overflows to a "
+                         "non-finite value")
+    return value
+
+
 class HttpRagConnector(Connector):
     id = "http"
     version = "1.0.0"
@@ -84,6 +93,7 @@ class HttpRagConnector(Connector):
                                      timeout=float(config.get("timeout_s", 30))) as client:
             response = await client.post(url, json=body, headers=headers)
             response.raise_for_status()
-            raw = json.loads(response.content, parse_constant=_reject_non_finite)
+            raw = json.loads(response.content, parse_constant=_reject_non_finite,
+                             parse_float=_finite_float)
         RagResponse.model_validate(raw)
         return ConnectorOutput(payload=raw, metadata={"request": body})

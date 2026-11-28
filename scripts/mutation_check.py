@@ -161,7 +161,8 @@ MUTATIONS = [
     ("open writes beside a target token", "api/main.py",
      "        if tokens:\n", "        if False:\n"),
     ("non-finite JSON accepted from a target", "plugins/rag/connector.py",
-     "raw = json.loads(response.content, parse_constant=_reject_non_finite)",
+     "raw = json.loads(response.content, parse_constant=_reject_non_finite,\n"
+     "                             parse_float=_finite_float)",
      "raw = response.json()"),
     # -- deploying the backend (ADR 0008) -------------------------------------------
     ("target token sent to any URL", "plugins/rag/connector.py",
@@ -208,6 +209,8 @@ MUTATIONS = [
      "        if False:\n            interval, low_confidence = None, True"),
     ("value on its bound loses borderline", "core/certification.py",
      "metric.interval is None and metric.value in (gate.min, gate.max))", "False)"),
+    ("overflowing number accepted (RAG)", "plugins/rag/connector.py",
+     "parse_float=_finite_float)", "parse_float=float)"),
     ("run check's point interval passed through", "core/aggregation.py",
      "    if _zero_width(interval):\n        notes.append(",
      "    if False:\n        notes.append("),

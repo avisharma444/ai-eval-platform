@@ -144,7 +144,10 @@ async def test_a_rejected_token_is_an_error_that_does_not_contain_it(token_env):
 
 @pytest.mark.parametrize("raw", ['{"answer": "x", "contexts": [{"chunk_id": "a", "doc_id": "d", '
                                  '"text": "t", "score": NaN}]}',
-                                 '{"answer": "x", "contexts": [], "latency": Infinity}'])
+                                 '{"answer": "x", "contexts": [], "latency": Infinity}',
+                                 # a valid JSON literal that overflows to inf (review, W-7 pass):
+                                 # PostgreSQL JSONB rejects it, failing the whole run's storage
+                                 '{"answer": "x", "contexts": [], "latency": 1e999}'])
 async def test_non_finite_numbers_in_a_response_are_an_error_for_that_case(raw):
     """S8: NaN/Infinity are not JSON; stored they would be lost or rejected later."""
     def handler(request):
