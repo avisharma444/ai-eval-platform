@@ -21,7 +21,7 @@ Application knowledge lives in plugins.
   ───────────────────────────── depends on ─────────────────────────────────────
   core/       contracts · registry · orchestrator · aggregation · certification · hashing
   ═══════════════════════ core ends here; plugins begin ═══════════════════════
-  plugins/    rag/ (Option A)   <second minimal plugin>   ...   each: connector + checks
+  plugins/    rag/ (Option A)   classifier/ (planned, ADR 0004)   ...   each: connector + checks
                  │
                  ▼  HTTP
   applications/  demo targets we evaluate (e.g. the RAG bot). Evaluated exactly like
@@ -327,8 +327,10 @@ the same interface (`RAG_GENERATOR`):
 - `extractive`: the deterministic no-LLM baseline, refusing by the coverage gate.
 
 See `decisions/0006-option-a-corpus-and-relevance.md` and
-`decisions/0007-llm-generator.md`. Until the CLI exists, `scripts/run_rag_eval.py`
-runs the question set against a live bot (illustrative policy, draft questions).
+`decisions/0007-llm-generator.md`. Certifying runs go through the service and the
+`ai-eval` CLI. `scripts/run_rag_eval.py` still runs the question file straight
+against a live bot, judged by the superseded illustrative policy, for comparison with
+the earliest runs. It is not a certification.
 
 **Auth to a protected target** (ADR 0008). When `RAG_API_TOKEN` is set, the bot's
 `/query` requires `Authorization: Bearer <token>`; `/health` stays open. The RAG
@@ -337,10 +339,15 @@ the token (only `EVAL_TARGET_*` names are accepted), so run configurations, stor
 observations and error messages never contain it. The token is sent only under the URL
 prefix in `<name>_URL` (same scheme, host and port); without it, never.
 
-**Warm-up.** An application may name a `warmup_url`. Before the timed calls, the run
-service GETs it (timeout 120 s) and stores the outcome on the run, so a sleeping
-target's start-up is neither measured as latency nor turned into timeouts.
+**Warm-up.** An application may name a `warmup_url`.
+- **The run service.** Before the timed calls, it GETs the URL and retries on server
+  errors for up to 120 s. It stores every attempt on the run, so a sleeping target's
+  start-up is neither measured as latency nor turned into timeouts.
+- **The clients.** On Render, a request from inside Render did not wake a sleeping
+  free service (AI_LOG W-16). So `ai-eval run` and the dashboard's "Start run" also
+  request the URL from the user's side first.
 
 **Deployment** (ADR 0008, `docs/DEPLOYMENT.md`). `render.yaml` deploys the bot as a
-Render free web service. The backend and frontend join it later; PostgreSQL is
-Neon.
+Render free web service, beside the backend (`ai-eval-api`) and the dashboard
+(`ai-eval-dashboard`, a static site). PostgreSQL is Neon. The diagram is in
+`ARCHITECTURE_DIAGRAM.md`.

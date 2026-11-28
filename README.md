@@ -1,79 +1,271 @@
 # AI evaluation and release-certification service
 
-A pattern-agnostic service that runs frozen test sets against an AI application,
-scores them with honest verdicts (pass / fail / not applicable / error), and
-decides certified or not certified.
+A pattern-agnostic service that runs frozen, human-reviewed test sets against an AI
+application and scores every case with an honest verdict: pass, fail, not
+applicable or error. It then decides **certified** or **not certified** against a
+release policy kept in config. A reviewer can trace any decision down to the case
+that caused it and the application's raw answer.
 
-**Status:** the evaluation core, the dataset lifecycle, Option A (RAG), the stored
-runs and API, the dashboard and the CLI are done and deployed. The minimal classifier
-plugin and the written deliverables come next (`docs/TASKS.md`).
+## Live service
 
-**What is deployed:**
-- **The demo RAG bot** answers over 38 public policy documents with a pinned LLM
-  (`openai/gpt-4o-mini-2024-07-18` via OpenRouter). It runs on Render's free plan at
-  <https://clef-rag-bot.onrender.com>; `/health` is public, `/query` needs a bearer
-  token. A no-LLM extractive baseline runs locally.
-- **The evaluation API** stores every run, at <https://ai-eval-api-y9jf.onrender.com>,
-  on Render with Neon PostgreSQL. Reads are public; writes need the operator key.
-- **The dashboard,** <https://ai-eval-dashboard.onrender.com>, shows runs, reports, the
-  two-click path from a failure to its evidence, and dataset review.
-- **The 45 questions** were reviewed by a human and published as `rag-policy-v1` v1.
+| What | URL |
+|---|---|
+| Dashboard (runs, reports, case evidence, dataset review) | <https://ai-eval-dashboard.onrender.com> |
+| Evaluation API (reads public; writes need the operator key) | <https://ai-eval-api-y9jf.onrender.com>, OpenAPI docs at [`/docs`](https://ai-eval-api-y9jf.onrender.com/docs) |
+| Application under test: the demo RAG bot | <https://clef-rag-bot.onrender.com> (`/health` public; `/query` needs a bearer token) |
 
-See `docs/DEPLOYMENT.md` for how it is deployed.
+**All three run on Render's free plan.** A service that has been idle for 15 minutes
+sleeps, so the first request can take up to a minute. The database is Neon PostgreSQL.
 
-## Example runs on the deployed service
+## Option chosen
+
+**Option A, the RAG chatbot, in full:**
+- **The bot.** It answers over 38 public policy documents, with a pinned LLM
+  (`openai/gpt-4o-mini-2024-07-18` via OpenRouter) writing the answers.
+- **The plugin.** An HTTP connector plus four checks computed in code: context
+  precision@k, context recall, MRR and refusal correctness.
+- **The test set.** 45 questions, 11 of them unanswerable, reviewed by a person and
+  published.
+- **Example runs.** One certified and one not-certified run on the deployed service
+  (below).
+
+**The core does not know it is evaluating a RAG bot.** Option A lives entirely in
+`backend/app/plugins/rag`, and a test fails the build if the core imports it.
+
+**A minimal second plugin is planned but not built yet** (ADR 0004). It is a
+classifier: a prediction connector, AUC with an interval, and fairness that is not
+applicable without a sensitive attribute. Its only purpose is to show a second
+pattern added with no change to the core. Options B and C are not implemented.
+
+Why this scope, and what was cut: [docs/TECHNICAL.md](docs/TECHNICAL.md) §3 and §7.
+
+## Example inputs and outputs
+
+These come from the deployed service, run
+[`dc34a04b`](https://ai-eval-dashboard.onrender.com/#/runs/dc34a04b41244332a42cdb8f71e2ccc6).
+
+**One test case** (`data/testsets/rag-policy-v1.jsonl`):
+
+```json
+{"case_key": "q01",
+ "input": {"question": "How many paid vacation days do employees get each year?"},
+ "expected": {"answerable": true, "relevant_doc_ids": ["vacation-and-sick-leave"],
+              "reference_answer": "15 days (3 weeks) per year, accruing 1.25 days per month."}}
+```
+
+**What the bot returned** (abridged): `POST /query {"question": "...", "top_k": 5}`
+
+```json
+{"answer": "Employees at Clef receive 3 weeks (15 days) of paid vacation every year, which accrues at a rate of 1.25 days per month of work.",
+ "refused": false,
+ "contexts": [{"chunk_id": "vacation-and-sick-leave#0", "doc_id": "vacation-and-sick-leave", "score": 14.44, "text": "..."},
+              {"doc_id": "new-parent-leave", "...": "..."}, {"doc_id": "sabbatical"}, {"doc_id": "clef-offer-letter"},
+              {"doc_id": "vacation-and-sick-leave"}],
+ "generator": {"model": "openai/gpt-4o-mini-2024-07-18", "provider": "openai", "temperature": 0.0, "seed": 7,
+               "prompt_version": "rag-answer-v1", "allow_fallbacks": false, "...": "..."},
+ "generation": {"usage": {"cost": 0.00019275, "...": "..."}}}
+```
+
+**What the checks concluded,** each with a reason and a pointer to that observation:
+
+| Check | Verdict | Reason |
+|---|---|---|
+| `context_precision_at_k` | PASS 0.40 | 2 of 5 top-5 chunks come from relevant documents (case minimum 0.2) |
+| `context_recall` | PASS 1.0 | all 1 relevant document(s) retrieved in the top 5 |
+| `mrr` | PASS 1.0 | first relevant chunk at rank 1 |
+| `refusal_correctness` | PASS | answered an answerable question |
+
+**An unanswerable question** ("What is the daily meal per diem when travelling on
+business?"):
+- The bot answered "I can't answer that from the Clef handbook.", so refusal
+  correctness is PASS.
+- The three retrieval checks are **NOT_APPLICABLE**, with the reason "there is
+  nothing relevant to retrieve". They are not scored 0.
+
+### A certified run and a not-certified run
 
 Both runs use the same bot and the same published question set (`rag-policy-v1` v1).
 
-| Run | Policy | Decision | Why |
-|---|---|---|---|
-| [`dc34a04b`](https://ai-eval-dashboard.onrender.com/#/runs/dc34a04b41244332a42cdb8f71e2ccc6) | `rag-release` v1, the owner's thresholds | **Certified**, exit 0 | Every gate passes: precision@5 0.524, recall 0.985, MRR 0.971, refusal 45/45, p95 3,336 ms ≤ 5,000 |
-| [`667702c8`](https://ai-eval-dashboard.onrender.com/#/runs/667702c8faaf4db086d2b493b79526cd) | `rag-illustrative` v0, superseded | **Not certified**, exit 1 | p95 3,143 ms breaks the placeholder 2,000 ms limit |
+```console
+$ EVAL_API_KEY=... ai-eval run --app clef-rag-bot --dataset rag-policy-v1 --policy rag-release
+waking clef-rag-bot (https://clef-rag-bot.onrender.com/health)
+clef-rag-bot answered HTTP 200
+started run dc34a04b41244332a42cdb8f71e2ccc6 (clef-rag-bot · rag-policy-v1 v1 · rag-release)
+run dc34a04b COMPLETED: CERTIFIED (exit code 0)
+gates:
+  PASS   context_precision_at_k   0.524 [0.453, 0.600]   >= 0.4
+  PASS   context_recall           0.985 [0.956, 1.000]   >= 0.9
+  PASS   mrr                      0.971 [0.926, 1.000]   >= 0.85
+  PASS   refusal_correctness      1.000 [1.000, 1.000]   >= 0.95
+  PASS   latency_p95_ms            3336                  <= 5000
+failing results (1):
+  q23   context_recall   FAIL   retrieved 5 chunks from 'Working Remotely' and none from 'vacation-and-sick-leave', which holds the answer
+report: https://ai-eval-dashboard.onrender.com/#/runs/dc34a04b41244332a42cdb8f71e2ccc6
+```
 
-- **Certified does not mean every case passed.** In the certified run, q23 still fails
-  context recall: it retrieved the remote-work policy, not the vacation policy that
-  holds the answer. The report reaches that case and its evidence in two clicks.
-- **The not-certified run used the policy the owner replaced.** No run has yet been
-  not certified under `rag-release` (TASKS).
+```console
+$ ai-eval result 667702c8faaf4db086d2b493b79526cd
+run 667702c8 COMPLETED: NOT CERTIFIED (exit code 1)
+gates:
+  PASS   context_precision_at_k   0.524 [0.453, 0.600]   >= 0.3
+  PASS   context_recall           0.985 [0.956, 1.000]   >= 0.8
+  PASS   mrr                      0.971 [0.926, 1.000]   >= 0.7
+  PASS   refusal_correctness      1.000 [1.000, 1.000]   >= 0.85
+  FAIL   latency_p95_ms            3143                  <= 2000
+failing results (1):
+  q23   context_recall   FAIL   retrieved 5 chunks from 'Working Remotely' and none from 'vacation-and-sick-leave', which holds the answer
+```
+
+Abridged: the full output also names the dataset checksum and the policy.
+
+| Run | Policy | Decision |
+|---|---|---|
+| [`dc34a04b`](https://ai-eval-dashboard.onrender.com/#/runs/dc34a04b41244332a42cdb8f71e2ccc6) | `rag-release` v1, the owner's release thresholds | **Certified**, exit 0 |
+| [`667702c8`](https://ai-eval-dashboard.onrender.com/#/runs/667702c8faaf4db086d2b493b79526cd) | `rag-illustrative` v0, the placeholder policy it replaced | **Not certified** on latency, exit 1 |
+
+- **Certified does not mean every case passed.** q23 fails recall in both runs. The
+  release gate is on the aggregate, and the report keeps the failing case visible:
+  it is two clicks from the runs list.
+- **The not-certified run was judged by the superseded policy.** No run has yet
+  failed `rag-release`.
+- **Exit code 2** means no verdict could be obtained: an unreachable API, a refused
+  key, an unknown name, or a run that did not finish in time.
+
+## Run it locally
+
+**Prerequisites:**
+- Python 3.11 or later.
+- Node 20 for the dashboard. Vite 6 is used because Vite 7 needs Node 20.19 or
+  later.
+- `make`.
+- An OpenRouter API key, only if you want the LLM version of the bot.
+
+```bash
+make setup          # creates backend/.venv; installs the backend and the demo bot with dev tools
+cp .env.example .env   # optional: fill in only what you use (see the file)
+
+make api            # evaluation API on http://127.0.0.1:8000 (SQLite in backend/dev.db; OpenAPI at /docs)
+make dashboard      # dashboard on http://127.0.0.1:5173 against the local API
+make rag-demo       # demo bot, no LLM (extractive baseline), on http://127.0.0.1:8001
+make rag-demo-llm   # demo bot with the pinned LLM on http://127.0.0.1:8002 (needs OPENROUTER_API_KEY)
+make rag-eval       # run the 45 questions against :8002 and print metrics (illustrative policy, not a certification)
+
+# Load the question set into an API as a draft; every case starts UNREVIEWED
+backend/.venv/bin/python scripts/import_testset.py --file data/testsets/rag-policy-v1.jsonl \
+    --name rag-policy-v1 --plugin rag --generator-model claude-opus-5-5
+
+# Certify against the deployed service (or --api http://127.0.0.1:8000)
+EVAL_API_KEY=... backend/.venv/bin/ai-eval run --app clef-rag-bot --dataset rag-policy-v1 --policy rag-release
+backend/.venv/bin/ai-eval result <run-id>   # the verdict of an existing run; no key needed
+```
+
+A local run needs three things in its API:
+- **a registered application** (`POST /applications`);
+- **a published dataset version:** import, review every case in the dashboard, then
+  publish;
+- **a policy** from `configs/policies/`.
+
+`docs/DEPLOYMENT.md` covers the deployed set-up step by step.
+
+## Setup and API dependencies
+
+| Dependency | Used for | Needed when |
+|---|---|---|
+| Python 3.11+: FastAPI, SQLAlchemy 2, Alembic, Pydantic 2, httpx, PyYAML, psycopg 3 | The backend, the CLI and the demo bot | Always |
+| Node 20: React 18, Vite 6, Vitest | The dashboard | Dashboard work |
+| PostgreSQL (Neon in deployment) | Stores datasets, runs, observations, results, metrics, decisions | Deployment. Locally SQLite is the default, and on Render the backend refuses to start without `DATABASE_URL` |
+| OpenRouter, `openai/gpt-4o-mini-2024-07-18` | The bot's answers (provider, temperature, seed, schema and prompt pinned) | LLM mode only. Each 45-question run costs under $0.01 |
+| Render (free plan, `render.yaml` Blueprint) | Hosting for the bot, the API and the dashboard | Deployment |
+
+**Environment variables** (`.env.example`):
+- **`OPENROUTER_API_KEY`:** for the LLM bot.
+- **`EVAL_API_KEY`:** the operator key, required for writes.
+- **`EVAL_TARGET_<NAME>`** and **`EVAL_TARGET_<NAME>_URL`:** a target's bearer token,
+  and the only URL prefix it may be sent to.
+- **`DATABASE_URL`:** the database.
+
+Secrets never go in the repository, in application configs or in stored
+observations.
+
+**The HTTP API** (full schema at `/docs`):
+- **Datasets:** `/datasets`, `/versions/{id}/cases`, `/cases/{id}/review` and
+  `/versions/{id}/publish`.
+- **Applications:** `/applications`.
+- **Runs:** `/runs`, `/runs/{id}`, `/runs/{id}/results` and
+  `/runs/{id}/observations/{case_key}`.
+- **Catalogue:** `/policies`, `/plugins` and `/health`.
 
 ## Run the tests
 
 ```bash
-make setup   # Python 3.11+: creates backend/.venv and installs dev dependencies
-make test
-make lint
-make api            # evaluation API on http://127.0.0.1:8000 (OpenAPI docs at /docs)
-make dashboard      # dashboard on http://127.0.0.1:5173 against the local API (Node 20)
-make frontend-test  # dashboard tests and production build
-EVAL_API_KEY=... backend/.venv/bin/ai-eval run --app clef-rag-bot --dataset rag-policy-v1 \
-    --policy rag-release   # certify against the deployed service: exit 0 certified, 1 not, 2 no verdict
-backend/.venv/bin/python scripts/import_testset.py --file data/testsets/rag-policy-v1.jsonl \
-    --name rag-policy-v1 --plugin rag --generator-model claude-opus-5-5   # loads cases UNREVIEWED
-make rag-demo       # demo RAG bot, no LLM, on http://127.0.0.1:8001 (POST /query, GET /health)
-make rag-demo-llm   # same bot answering with the pinned LLM on :8002 (needs OPENROUTER_API_KEY, see .env.example)
-make rag-eval       # run the 45 draft questions against :8002 (illustrative policy; not a certification)
-make rag-eval-render   # the deployed bot; token from the macOS keychain (docs/DEPLOYMENT.md)
-backend/.venv/bin/python scripts/mutation_check.py   # proves the tests catch injected bugs
+make test           # backend (284; 9 PostgreSQL tests skip without TEST_DATABASE_URL) + demo bot (55)
+make lint           # ruff
+make frontend-test  # dashboard tests (16), type-check and production build
+backend/.venv/bin/python scripts/mutation_check.py   # injects 63 deliberate bugs; every one must be caught
 ```
 
-## Where things are
+- **PostgreSQL tests.** They run with `TEST_DATABASE_URL` set to a disposable
+  PostgreSQL database, and passed 9/9 on Neon.
+- **CI.** `.github/workflows/ci.yml` runs the backend and dashboard jobs on every
+  push.
+- **Requirement coverage.** `docs/ACCEPTANCE_CRITERIA.md` maps every required
+  behaviour to the test that proves it.
+
+## Documentation
+
+| Document | What |
+|---|---|
+| [docs/TECHNICAL.md](docs/TECHNICAL.md) | Technical documentation: problem framing, assumptions, option and data, the flow, decisions and trade-offs, what was cut |
+| [docs/ARCHITECTURE_DIAGRAM.md](docs/ARCHITECTURE_DIAGRAM.md) | Architecture diagram: components, where the core ends, one run |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Module design, contracts, verdict and certification semantics |
+| [docs/REFLECTION.md](docs/REFLECTION.md) | Research and reflection |
+| [AI_LOG.md](AI_LOG.md) | AI tools used, the prompts that mattered, where the AI was wrong and how it was caught |
+| [docs/decisions/](docs/decisions/) | Ten decision records |
+| [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md), [docs/ACCEPTANCE_CRITERIA.md](docs/ACCEPTANCE_CRITERIA.md) | The brief as numbered requirements, and the tests that prove them |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | How the three services and the database are deployed |
+| [docs/TASKS.md](docs/TASKS.md) | Progress and open items |
+| `AGENTS.md`, `CLAUDE.md`, `.claude/` | Rules, agents, skills and hooks written for the AI tools |
+
+## Where the code is
 
 | Path | What |
 |------|------|
 | `backend/app/core/` | The generic core: contracts, registry, orchestrator, aggregation, certification, hashing |
-| `backend/app/plugins/` | Application plugins (connector + checks), one package per pattern |
+| `backend/app/plugins/rag/` | Option A: the HTTP connector and the four RAG checks |
+| `backend/app/services/`, `persistence/`, `api/` | Dataset lifecycle, runs, storage and the HTTP API |
+| `backend/app/cli.py` | The `ai-eval` command |
+| `applications/rag_demo/` | The application under test, a separate deployable |
+| `frontend/` | The dashboard |
+| `configs/policies/` | Release policies (`rag-release.yaml`); superseded ones in `superseded/` |
+| `data/` | The corpus and the question set |
 | `backend/tests/architecture/` | Tests that keep the core free of application knowledge |
-| `docs/REQUIREMENTS.md` | The brief as numbered requirements |
-| `docs/ARCHITECTURE.md` | Design, flow of a run, verdict and certification semantics |
-| `docs/ACCEPTANCE_CRITERIA.md` | Required behaviours mapped to the tests that prove them |
-| `render.yaml`, `docs/DEPLOYMENT.md` | Render Blueprint and the deploy steps |
-| `frontend/` | The dashboard: runs, reports, case evidence, dataset review |
-| `AGENTS.md`, `CLAUDE.md`, `.claude/` | Instructions, rules, agents, skills and hooks for AI-assisted development |
-| `AI_LOG.md` | How AI was used, including where it was wrong |
+
+## Future features and optimisations
+
+- **Correctness of what is reported:**
+  - **Wilson intervals for pass rates** (W-7). Today 45/45 is reported as 1.0–1.0;
+    a Wilson interval gives 0.921–1.0, which would flag the refusal gate as
+    borderline.
+  - **Split refusal into two metrics,** over-refusal and answered-unanswerable, so
+    hallucination is gated on its own.
+  - **Score the answer itself,** with a grounding check: does the answer's content
+    come from the chunk it cites? q23 is right only by coincidence today.
+- **Extensibility:** the minimal classifier plugin, then Options B and C in depth.
+- **Robustness of the test set:** paraphrased and metamorphic questions, because the
+  current wording favours BM25. A test set that is not written by the same model
+  that read the documents.
+- **Operations:**
+  - resumable runs with leases between processes;
+  - a paid instance, so nothing sleeps;
+  - user accounts instead of one operator key;
+  - a CI step that runs `ai-eval` on every release candidate and blocks on any exit
+    code but 0.
 
 ## Data
 
-`data/corpus/clef-handbook/` is the [Clef employee handbook](https://github.com/clef/handbook)
-(CC0-1.0, commit `a9a576eb`), copied unmodified with per-file checksums.
-`data/testsets/rag-policy-v1.jsonl` is a draft question set written for this
-project; see its README for provenance and review status.
+- **The corpus.** `data/corpus/clef-handbook/` is the
+  [Clef employee handbook](https://github.com/clef/handbook) (CC0-1.0, commit
+  `a9a576eb`), copied unmodified with per-file checksums.
+- **The question set.** `data/testsets/rag-policy-v1.jsonl` was written by an LLM
+  for this project and reviewed by a person: 39 approved and 6 corrected. Its
+  published checksum matches the file. Its README has the provenance.

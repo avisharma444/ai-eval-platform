@@ -7,8 +7,10 @@ real mistakes are recorded.
 
 | Tool | Used for |
 |------|----------|
-| ChatGPT | First drafts of the V1 system design and the agent-harness plan. *(Inferred from the `utm_source=chatgpt.com` links in the drafts; confirm or correct.)* |
-| Claude Code (Claude Opus 5.5, desktop app) | Reviewing the drafts against the brief, writing the harness (`AGENTS.md`, `CLAUDE.md`, rules, agents, skills, hooks), requirements traceability docs, and the Phase 1 core with tests. |
+| ChatGPT | First drafts of the V1 system design and the agent-harness plan. |
+| Claude Code (Claude Opus 5.5, desktop app) | The rest of the build. It reviewed the drafts against the brief and wrote the harness (`AGENTS.md`, `CLAUDE.md`, rules, agents, skills, hooks) and the requirements traceability. It then wrote the code and tests of every phase (core, dataset lifecycle, RAG plugin and demo bot, runs and API, dashboard, CLI), the deployment, the draft question set and the docs. |
+| Claude Code subagent `independent-reviewer` | A read-only review of the stored-runs and API work, whose findings were fixed with tests (ADR 0009 §6). The `test-engineer` agent is defined but no use of it is recorded. |
+| OpenRouter, `openai/gpt-4o-mini-2024-07-18` | Not a development tool: the LLM inside the application under test, which writes the bot's answers (ADR 0007). |
 
 ## Rules files written for the AI
 
@@ -21,7 +23,16 @@ real mistakes are recorded.
 
 ## Places the AI was wrong
 
-Candidates so far. Pick the two strongest for the final submission.
+**The two that matter most (D-4)** were chosen by the owner:
+- **W-3:** Claude's immutability guard let a published test set be changed, or even
+  unpublished, after a database rollback. It was caught by a test written before the
+  guard was trusted.
+- **W-14:** Claude's test set dropped conditions from six expected answers, and its
+  own pre-check passed them. The human review caught them.
+
+One was caught by a test and one by a person, and each threatened a core promise of
+the service: frozen test sets (R-03) and reviewed cases (R-04). The other entries
+are kept as the full record.
 
 ### W-1 — The design draft deferred a mandatory requirement (uncertainty)
 
@@ -299,6 +310,22 @@ second. Same lesson as W-6: a count is a weak witness.
   not recalled.
 
 ## Consequential prompts
+
+**The nine that mattered most (D-4)**, each with what it changed:
+
+| Prompt | Why it mattered |
+|---|---|
+| P-1: review the design against the brief | Turned the brief into numbered requirements; found the missing uncertainty requirement (W-1) and the unrepresentable crash (W-2) before any code |
+| P-2: scope, then the dataset lifecycle | Fixed the scope (Option A plus a minimal plugin) and built frozen, reviewed test sets; W-3 was found here |
+| P-3: "find ~40 docs online" | Chose a real CC0 company handbook over generated documents (ADR 0006) |
+| P-4: "use this OpenRouter key, $3 max" | Pinned the model and provider for reproducibility; a failed generation became an ERROR, never a refusal |
+| P-5: "where to host", then Render + Neon | The hosting that shaped warm-up, restart recovery and the database requirement |
+| P-6: "start phase 3" | Stored runs and the HTTP API; the independent review's blocking findings were fixed with tests |
+| P-8: the owner's review in chat | The human review that found six wrong expected answers (W-14), then publishing |
+| P-10: "the CLI" | The verdict as an exit code; its first live run exposed the wrong warm-up diagnosis (W-16) |
+| P-11: "set thresholds first" | The owner's release policy, and the first certified run |
+
+P-7 and P-9 are kept below as the record.
 
 ### P-1 — Review the V1 design and harness plan against the brief, then build the foundation
 

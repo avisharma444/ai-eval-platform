@@ -158,7 +158,16 @@ owner's Mac):
 - p50 / p95 latency was 2.3 / 3.0 s;
 - the run cost $0.0077, and the key had $0.028 spent in total.
 - [ ] Minimal classifier plugin (ADR 0004): prediction connector, run-level AUC with interval, fairness N/A without sensitive attribute; zero changes under `app/core`
-- [ ] README, technical doc, architecture diagram, reflection
+- [x] Written deliverables (2026-11-28):
+  - README (S-1): option chosen, live URLs, local setup, real example inputs and outputs,
+    the certified and not-certified runs, dependencies, tests, future work
+  - `docs/TECHNICAL.md` (D-2)
+  - `docs/ARCHITECTURE_DIAGRAM.md` (D-3): two Mermaid diagrams, both parsed with
+    Mermaid 11.4.1
+  - AI_LOG (D-4): leads with W-3 and W-14 and the nine prompts that mattered most
+  - `docs/REFLECTION.md` (D-5)
+- [ ] **Owner:** keep one of the three concepts in `docs/REFLECTION.md` §1, and fill in the
+  AI_LOG "Human review" lines in your own words
 - [ ] (gap, seen on the live dashboard) No check scores the answer itself: on q23 the LLM bot
   stated the vacation notice from a remote-work passage it retrieved. Candidates: a grounding
   check computed in code (answer claims must come from retrieved text) or a pinned LLM judge
