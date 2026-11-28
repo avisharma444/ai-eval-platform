@@ -6,9 +6,9 @@ exactly as the service will.
 Two things make its output illustrative rather than a certification:
 - the questions are read straight from the JSONL draft, which has not been reviewed
   or published (R-04 forbids certifying on it);
-- the policy below is illustrative. It is the same one the extractive baseline was
-  judged against, so the two runs are comparable. Release thresholds are the owner's
-  decision.
+- the policy (configs/policies/rag-illustrative.yaml) is illustrative. It is the one
+  every earlier run was judged against, so the runs are comparable. Release thresholds
+  are the owner's decision.
 
 Usage (from the repo root):
     backend/.venv/bin/python scripts/run_rag_eval.py --url http://127.0.0.1:8002/query \
@@ -31,21 +31,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "backend"))
 
-from app.core.certification import CertificationPolicy, Gate, certify, validate_policy  # noqa: E402
+from app.core.certification import certify, validate_policy  # noqa: E402
 from app.core.contracts import TestCase  # noqa: E402
 from app.core.enums import Verdict  # noqa: E402
 from app.core.hashing import dataset_checksum  # noqa: E402
 from app.core.orchestrator import RunSpec, available_metric_ids, run_evaluation  # noqa: E402
 from app.plugins import build_registry  # noqa: E402
+from app.services.policies import DEFAULT_POLICY_DIR, load_policies  # noqa: E402
 
-ILLUSTRATIVE_POLICY = CertificationPolicy(
-    name="rag-illustrative", version="0",
-    gates=[Gate(metric="context_precision_at_k", min=0.3),
-           Gate(metric="context_recall", min=0.8),
-           Gate(metric="mrr", min=0.7),
-           Gate(metric="refusal_correctness", min=0.85),
-           Gate(metric="latency_p95_ms", max=2000)],
-)
+ILLUSTRATIVE_POLICY = load_policies(DEFAULT_POLICY_DIR)["rag-illustrative"]
 
 
 def load_cases(path: Path) -> list[TestCase]:

@@ -190,6 +190,47 @@ Dataset ──< DatasetVersion (number, DRAFT | PUBLISHED, checksum) ──< Tes
   `tests/integration/test_migrations.py` fails if the migrated schema differs from
   the models. Tests run on SQLite; deployment targets PostgreSQL (JSON → JSONB).
 
+## Runs, storage and the HTTP API (`services/runs.py`, `api/`; ADR 0009)
+
+```
+Application (plugin, connector, connector_config, check_ids, check_config)
+     │ POST /runs {application, published dataset version, policy name}
+     ▼
+Run QUEUED  ── copies the application's config and the policy; validates everything up front
+     │ background task, same process; runs only once (conditional UPDATE)
+     ▼
+Run RUNNING ── the unchanged core (run_evaluation, then certify)
+     │ one transaction
+     ▼
+Run COMPLETED ──< ObservationRecord   what the target returned, or the error
+              ──< CheckResultRecord   verdict, score, reason, evidence, observation_ref
+              ──< MetricRecord        the core's MetricResult, unchanged
+              ──  DecisionRecord      status, gates, reasons, policy name/version/checksum
+Run FAILED       refused (e.g. checksum mismatch) or crashed: reason, no decision
+Run INTERRUPTED  still QUEUED/RUNNING when the service started: no results, no decision
+```
+
+Policies are YAML files in `configs/policies/`, loaded and validated at startup.
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /health`, `/plugins`, `/policies` | Service status, plugin catalogue, policies with checksums |
+| `POST /datasets`, `GET /datasets[/{id}]`, `POST /datasets/{id}/drafts` | Datasets and new draft versions |
+| `GET /versions/{id}`, `POST /versions/{id}/cases`, `POST /versions/{id}/publish` | A version with its cases; add cases (generated cases need their generator model); publish |
+| `PATCH /cases/{id}`, `DELETE /cases/{id}`, `POST /cases/{id}/review` | Edit (clears review), delete, approve or reject |
+| `POST /applications`, `GET /applications[/{id}]` | Register a target; config keys that look like secrets are refused |
+| `POST /runs` (202), `GET /runs[/{id}]` | Start a run; status, manifest, metrics, decision, `exit_code` |
+| `GET /runs/{id}/results?verdict=&check_id=` | Filtered check results |
+| `GET /runs/{id}/report` | Decision, gates, metrics, then every FAIL/ERROR with its reason and `observation_url` |
+| `GET /runs/{id}/observations/{case_key}` | What the target returned for one case (the second click, R-12) |
+
+Every write needs `Authorization: Bearer <EVAL_API_KEY>`; reads are open.
+
+- **Case keys:** 1–200 letters, digits, `.`, `_` or `-`, so report links need no
+  encoding.
+- **Status changes:** a run's final status is a compare-and-set on RUNNING, so an
+  interruption recorded by another process is never overwritten (ADR 0009 §6).
+
 ## Option A: RAG plugin and demo bot
 
 ```

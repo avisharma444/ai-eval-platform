@@ -3,9 +3,9 @@ PY := $(VENV)/bin/python
 
 # Optional local secrets (git-ignored); see .env.example
 -include .env
-export OPENROUTER_API_KEY EVAL_TARGET_RAG_BOT_TOKEN
+export OPENROUTER_API_KEY EVAL_TARGET_RAG_BOT_TOKEN EVAL_API_KEY
 
-.PHONY: setup test lint rag-demo rag-demo-llm rag-eval rag-eval-render
+.PHONY: setup test lint api rag-demo rag-demo-llm rag-eval rag-eval-render
 
 setup:
 	python3 -m venv $(VENV)
@@ -18,6 +18,11 @@ test:
 
 lint:
 	$(VENV)/bin/ruff check backend applications scripts
+
+# Evaluation API on http://127.0.0.1:8000 (docs at /docs). SQLite in backend/dev.db
+# unless DATABASE_URL is set; writes need EVAL_API_KEY when it is set.
+api:
+	cd backend && .venv/bin/alembic upgrade head && .venv/bin/uvicorn --factory app.api.main:create_app --port 8000
 
 # Demo RAG bot without an LLM (extractive baseline) on http://127.0.0.1:8001
 rag-demo:

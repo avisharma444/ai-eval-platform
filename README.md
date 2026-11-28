@@ -10,8 +10,9 @@ checks, and a 45-question draft test set awaiting human review. The bot answers
 with a pinned LLM (`openai/gpt-4o-mini-2024-07-18` via OpenRouter) or a no-LLM
 extractive baseline. The bot is deployed on Render's free plan at
 <https://clef-rag-bot.onrender.com> (`/health` is public; `/query` needs a bearer
-token). Database hosting will be Neon (ADR 0008). Run persistence, API, dashboard
-and CLI come next. See
+token). Database hosting will be Neon (ADR 0008). The evaluation API stores every run
+(Phase 3, ADR 0009) and runs locally; it is not deployed yet. Dashboard and CLI
+come next. See
 `docs/TASKS.md` and `docs/DEPLOYMENT.md`.
 
 ## Run the tests
@@ -20,6 +21,9 @@ and CLI come next. See
 make setup   # Python 3.11+: creates backend/.venv and installs dev dependencies
 make test
 make lint
+make api            # evaluation API on http://127.0.0.1:8000 (OpenAPI docs at /docs)
+backend/.venv/bin/python scripts/import_testset.py --file data/testsets/rag-policy-v1.jsonl \
+    --name rag-policy-v1 --plugin rag --generator-model claude-opus-5-5   # loads cases UNREVIEWED
 make rag-demo       # demo RAG bot, no LLM, on http://127.0.0.1:8001 (POST /query, GET /health)
 make rag-demo-llm   # same bot answering with the pinned LLM on :8002 (needs OPENROUTER_API_KEY, see .env.example)
 make rag-eval       # run the 45 draft questions against :8002 (illustrative policy; not a certification)

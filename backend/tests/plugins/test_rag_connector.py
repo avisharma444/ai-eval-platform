@@ -134,3 +134,21 @@ async def test_a_rejected_token_is_an_error_that_does_not_contain_it(monkeypatch
         await connector(Target(status=401)).execute(CASE, {"url": URL, "auth_token_env": ENV})
     assert "401" in str(excinfo.value)
     assert TOKEN not in str(excinfo.value)
+
+
+@pytest.mark.parametrize("raw", ['{"answer": "x", "contexts": [{"chunk_id": "a", "doc_id": "d", '
+                                 '"text": "t", "score": NaN}]}',
+                                 '{"answer": "x", "contexts": [], "latency": Infinity}'])
+async def test_non_finite_numbers_in_a_response_are_an_error_for_that_case(raw):
+    """S8: NaN/Infinity are not JSON; stored they would be lost or rejected later."""
+    def handler(request):
+        return httpx.Response(200, content=raw, headers={"content-type": "application/json"})
+
+    with pytest.raises(ValueError, match="non-finite"):
+        await connector(handler).execute(CASE, {"url": URL})
+
+
+async def test_an_invalid_auth_variable_name_is_not_echoed(monkeypatch):
+    with pytest.raises(ValueError) as excinfo:
+        await connector(Target()).execute(CASE, {"url": URL, "auth_token_env": "sk-live-123"})
+    assert "sk-live-123" not in str(excinfo.value)

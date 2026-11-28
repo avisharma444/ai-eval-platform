@@ -41,16 +41,36 @@ Tested on SQLite only; PostgreSQL unverified (Q-5). The `independent-reviewer`
 agent has not yet reviewed Phase 1 or Phase 2.
 
 ## Phase 3 — Persistent evaluation pipeline
-- [ ] Models + migration for applications, runs, observations, check results, metrics, policies, decisions
-- [ ] Run service persisting observations, results, metrics, decisions separately
-- [ ] Background execution (DB-backed status, no queue). Render may restart a free
-  service at any time (ADR 0008): on startup, mark runs left `running` as
-  interrupted, with their unfinished cases as `ERROR`
+- [x] Models + migration 0002 for applications, runs, observations, check results, metrics,
+  decisions. Policies are YAML config instead of a table (ADR 0009)
+- [x] Run service persisting observations, results, metrics, decisions separately
+- [x] Background execution (DB-backed status, no queue). On startup, runs left
+  QUEUED/RUNNING become INTERRUPTED with no results and no decision (Render may
+  restart a free service at any time, ADR 0008)
 - [ ] Warm a sleeping target before timing starts (a cold start can exceed the 30 s
   connector timeout), and disclose the warm-up in the report
 - [ ] Access control on the evaluator API (anyone who can start runs can point an
   `EVAL_TARGET_*` token at any URL; ADR 0008)
-- [ ] REST API from `ARCHITECTURE.md`
+- [x] REST API (`app/api`, table in `ARCHITECTURE.md`): operator key on writes, open reads,
+  report with a link from each failure to its observation (R-12)
+- [x] `scripts/import_testset.py`: load a JSONL set as GENERATED/UNREVIEWED cases
+- [ ] Verify against PostgreSQL (Q-5): Neon, once the owner creates it
+- [ ] Leases on runs (claimed-by and heartbeat), so overlapping processes do not interrupt
+  each other's runs (ADR 0009)
+- [ ] Bind each `EVAL_TARGET_*` token to an allowed URL prefix, so an operator cannot send
+  it elsewhere (review S3)
+
+Phase 3 verification (2026-11-28):
+- **Tests and lint:** `make test` gives 222 + 48 passed; lint is clean.
+- **Independent reviewer:** found 1 blocking issue for deployment (B1, final status
+  not a compare-and-set) and 9 should-fix issues. B1 and S1–S9 are fixed, each with
+  a test, and most nits too (ADR 0009 §6).
+- **Mutation check:** 52/52 caught, 18 of them new in Phase 3 (10 for the review
+  fixes).
+- **End to end, on scratch SQLite:** the real RAG plugin and the extractive bot gave
+  the same scores and dataset checksum as the script path, and the report linked
+  each failure to its observation.
+- **Not verified:** PostgreSQL.
 
 ## Phase 4 — Option A (ADR 0004, ADR 0006, ADR 0007)
 - [x] Corpus: Clef handbook, 38 CC0 docs, pinned commit, per-file checksums (`data/corpus/clef-handbook`)

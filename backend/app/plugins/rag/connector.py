@@ -14,6 +14,7 @@ secret (the database URL, an LLM key) sent to a URL of their choosing.
 
 from __future__ import annotations
 
+import json
 import os
 import re
 from typing import Any
@@ -33,11 +34,16 @@ def _auth_headers(config: dict[str, Any]) -> dict[str, str]:
         return {}
     if not isinstance(name, str) or not _AUTH_ENV_NAME.fullmatch(name):
         raise ValueError(f"auth_token_env must name a variable matching "
-                         f"{AUTH_ENV_PREFIX}[A-Z0-9_]+, got {name!r}")
+                         f"{AUTH_ENV_PREFIX}[A-Z0-9_]+")  # the value itself is not echoed
     token = os.environ.get(name, "").strip()
     if not token:
         raise ValueError(f"auth_token_env names {name}, which is not set on the evaluator")
     return {"Authorization": f"Bearer {token}"}
+
+
+def _reject_non_finite(constant: str) -> float:
+    raise ValueError(f"the response contains the non-finite number {constant}, which is not "
+                     "valid JSON")
 
 
 class HttpRagConnector(Connector):
@@ -58,6 +64,6 @@ class HttpRagConnector(Connector):
                                      timeout=float(config.get("timeout_s", 30))) as client:
             response = await client.post(url, json=body, headers=headers)
             response.raise_for_status()
-            raw = response.json()
+            raw = json.loads(response.content, parse_constant=_reject_non_finite)
         RagResponse.model_validate(raw)
         return ConnectorOutput(payload=raw, metadata={"request": body})

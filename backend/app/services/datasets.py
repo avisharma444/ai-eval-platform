@@ -16,6 +16,7 @@ Functions flush but never commit; the caller owns the transaction.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 from typing import Any
 
@@ -36,6 +37,10 @@ from app.persistence.models import (
 from app.services.errors import ConflictError, InvalidInputError, NotFoundError
 
 _UNSET: Any = object()
+
+# Case keys appear in report links (/runs/{id}/observations/{case_key}), so they are
+# restricted to characters that need no URL encoding.
+_CASE_KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,199}")
 
 
 # -- lookups -------------------------------------------------------------------
@@ -143,8 +148,10 @@ def add_case(
 ) -> TestCaseRecord:
     version = get_version(session, version_id)
     _draft_only(version, "add a case")
-    if not case_key.strip():
-        raise InvalidInputError("a case needs a non-empty key")
+    if not _CASE_KEY.fullmatch(case_key):
+        raise InvalidInputError(
+            f"case key {case_key!r} is not allowed: use 1-200 letters, digits, '.', '_' or "
+            "'-', starting with a letter or digit")
     if any(c.case_key == case_key for c in version.cases):
         raise ConflictError(f"case key '{case_key}' already exists in version {version.number}")
     record = TestCaseRecord(
@@ -165,7 +172,8 @@ def add_generated_cases(
     generator: dict[str, Any],
 ) -> list[TestCaseRecord]:
     """Add LLM-generated cases. The generator's exact model must be recorded (R-18)."""
-    if not str(generator.get("model", "")).strip():
+    model = generator.get("model")
+    if not isinstance(model, str) or not model.strip():
         raise InvalidInputError("generated cases must record the exact generator model")
     return [
         add_case(session, version_id, case_key=c["case_key"], input=c["input"],

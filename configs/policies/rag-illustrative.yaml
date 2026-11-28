@@ -1,0 +1,18 @@
+# Illustrative release policy for the RAG bot. NOT the release thresholds: those are
+# the owner's decision (docs/OPEN_QUESTIONS.md, Q-6). These are the thresholds every
+# run so far was judged against (ADR 0006, 0007, 0008), kept identical so the runs stay
+# comparable. Changing any value changes the policy checksum recorded in decisions.
+name: rag-illustrative
+version: "0"
+max_error_rate: 0.0
+gates:
+  - metric: context_precision_at_k
+    min: 0.3
+  - metric: context_recall
+    min: 0.8
+  - metric: mrr
+    min: 0.7
+  - metric: refusal_correctness
+    min: 0.85
+  - metric: latency_p95_ms
+    max: 2000

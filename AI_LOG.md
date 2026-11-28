@@ -160,6 +160,33 @@ So a background run can be killed mid-way. The recommendation still stands, but
 Phase 3 now has to mark interrupted runs on startup and warm the target before
 timing (ADR 0008, `docs/TASKS.md`).
 
+### W-10 — Claude claimed a PostgreSQL-only bug that could not exist (caught by reading the mutation output)
+
+- **The claim.** While adding the run tables, Claude widened the new enum columns to
+  30 characters, because `INSUFFICIENT_EVIDENCE` is 21 and the existing helper made
+  20-character columns. It told the owner the short column would have passed every
+  SQLite test and failed only on PostgreSQL. It also added a test "proving" every
+  value fits its column, and a mutation for it.
+- **Why it is wrong.** SQLAlchemy refuses an enum length shorter than the longest
+  value as soon as the model is defined. The short column fails at import, on any
+  database. Widening the column was still necessary, but only for the code to load.
+- **How it was caught.** The mutation check reported the mutation as caught but
+  printed no failing test. Running it by hand showed the "catch" was an import error
+  in `conftest.py`, not the new test.
+- **Fix.** The redundant test and the mutation were removed. The comments in
+  `models.py`, migration 0002 and ADR 0009 were corrected.
+- **Lesson.** A mutation counted as caught is not evidence until the failing test is
+  named.
+
+### W-11 (minor) — A "runs only once" test that could not see a second run (caught by the mutation check)
+
+The first `test_a_run_executes_at_most_once` executed the same run twice and
+asserted 12 observations and one decision. With the start-once guard removed, the
+second execution replaced every stored result, and the counts stayed the same, so
+the mutation survived (42/43). The test now snapshots the run's timestamps and every
+stored record id after the first execution, and requires them unchanged after the
+second. Same lesson as W-6: a count is a weak witness.
+
 ## Consequential prompts
 
 ### P-1 — Review the V1 design and harness plan against the brief, then build the foundation
@@ -292,6 +319,59 @@ timing (ADR 0008, `docs/TASKS.md`).
   `docs/decisions/0008-hosting.md`, `applications/rag_demo/tests/test_api_token.py`,
   `applications/rag_demo/tests/test_render_blueprint.py`,
   `backend/tests/plugins/test_rag_connector.py`.
+
+### P-6 — "yes, please start phase 3 now"
+
+- **Tool:** Claude Code
+- **Prompt:** the owner asked Claude to start Phase 3 (run persistence, run service,
+  API), from the plan in `docs/TASKS.md`.
+- **AI proposal:** Claude chose four defaults, stated them before coding, and
+  recorded them in ADR 0009:
+  - policies as YAML config rather than a table;
+  - in-process background runs, stored all-or-nothing, with restarts marked
+    `INTERRUPTED`;
+  - an operator key on writes, with open reads;
+  - config keys that look like secrets refused.
+- **Human review:** *(to fill in)*
+- **Verification:**
+  - Tests were written first for the run service, the policies and the API, and each
+    failed on the missing code.
+  - Then the full suite passed, lint was clean, and the mutation check ran with eight
+    new mutations (W-10, W-11).
+  - An independent reviewer (the project's `independent-reviewer` instructions,
+    read-only) found:
+    - one issue blocking deployment: a run's final status was not a compare-and-set,
+      so a run interrupted by another process could later flip to COMPLETED and exit
+      code 0;
+    - nine issues to fix:
+      - report links broken by case keys like `leave/q01`;
+      - a database session held open for the whole background run;
+      - open writes possible beside a target token;
+      - gaps and false alarms in secret detection;
+      - PATCH with `"input": null` crashing with a 500;
+      - `check_config` checked only at run time;
+      - raw database errors published in `failure_reason`;
+      - NaN values from a target;
+      - missing tests.
+
+    All were fixed test-first, with ten more mutations (ADR 0009 §6).
+  - Final state: `make test` gave 222 + 48 passed, lint clean, mutation check 52/52.
+    The end-to-end run on the fixed code gave identical results.
+  - End to end, on a scratch SQLite database, with the real RAG plugin and the
+    extractive bot:
+    - the 45 questions were imported as `GENERATED`/`UNREVIEWED`, and publishing was
+      refused until review;
+    - review was done in the scratch database by an explicitly labelled smoke-test
+      reviewer, not a person;
+    - the run gave the same scores and dataset checksum as the script path;
+    - the report linked each failure to its observation.
+- **Issues found:** W-10, W-11, and the review findings above. Not fixed:
+  - leases for overlapping processes;
+  - binding each target token to a URL;
+  - an immutability guard for stored runs (`docs/TASKS.md`).
+- **References:** `backend/app/services/runs.py`, `backend/app/services/policies.py`,
+  `backend/app/api/`, `backend/migrations/versions/0002_runs_and_results.py`,
+  `docs/decisions/0009-runs-and-api.md`.
 
 <!-- Template for new entries
 
