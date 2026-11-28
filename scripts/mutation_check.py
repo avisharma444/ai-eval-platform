@@ -175,9 +175,14 @@ MUTATIONS = [
      'return "postgresql+psycopg://" + url[len(prefix):]', "return url"),
     ("warm-up skipped", "services/runs.py",
      "        if warmup_url:\n", "        if False:\n"),
+    ("warm-up gives up after one server error", "services/runs.py",
+     "            if status is not None and status < 500:\n                break",
+     "            if True:\n                break"),
     ("a failed warm-up aborts the run", "services/runs.py",
-     "    except httpx.HTTPError as exc:\n        error = type(exc).__name__",
-     "    except ZeroDivisionError as exc:\n        error = type(exc).__name__"),
+     "            except httpx.HTTPError as exc:\n"
+     "                status, error = None, type(exc).__name__",
+     "            except ZeroDivisionError as exc:\n"
+     "                status, error = None, type(exc).__name__"),
 ]
 
 survivors = []

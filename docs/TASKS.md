@@ -80,8 +80,19 @@ Phase 3 verification (2026-11-28):
 - [x] LLM answer generation: OpenRouter, pinned `openai/gpt-4o-mini-2024-07-18`; extractive generator kept as the no-LLM baseline (ADR 0007)
 - [x] RAG plugin: HTTP connector + precision@k, context recall, MRR, refusal correctness (zero `app/core` changes)
 - [x] Question set drafted: 45 questions, 11 unanswerable (3 near-miss), 3 multi-doc (`data/testsets/rag-policy-v1.jsonl`)
-- [ ] Human review of all 45 questions, then publish (needs the dataset API/UI from Phase 3/5)
-- [ ] One certified and one not-certified run (after the LLM generator and review)
+- [x] Human review of all 45 questions, then publish: reviewed by Avi Sharma in chat and
+  recorded through the deployed API (39 approved, 6 corrected then approved; AI_LOG W-14).
+  Published v1, checksum `sha256:21cd360ef3b076d4…`, identical to the repo file (2026-11-28)
+- [ ] One certified and one not-certified run. **Not certified: done.**
+  - Run `667702c8faaf4db086d2b493b79526cd` on the deployed service, reviewed set, live bot,
+    `rag-illustrative`. Precision@5 0.524, recall 0.985 (q23 misses the vacation
+    policy), MRR 0.971, refusal 45/45, p95 3,143 ms. Not certified on latency;
+    exit code 1.
+  - **Certified: still to come.** It needs the release thresholds the owner sets
+    (Q-6).
+  - The run before it, `689d8c89128a4730bdc53fa8e8d68371`, recorded 180 ERROR results: Render answered
+    502 while the bot was booting and the warm-up made only one request. The
+    warm-up now retries (AI_LOG W-15)
 
 Phase 4 progress (2026-11-27): `make test` → 128 + 10 passed; lint clean;
 `scripts/mutation_check.py` → 23/23 injected bugs caught. Baseline run of the
@@ -112,7 +123,9 @@ Found by the live run, not yet fixed:
   start were rehearsed locally, including a live run against the deployed bot
 - [x] Backend deployed with Neon: <https://ai-eval-api-y9jf.onrender.com> (2026-11-28). Bot registered; the 45
   questions are loaded as GENERATED/UNREVIEWED
-- [ ] Confirm the bot token reached the backend (`/health` → `targets`, after the next deploy)
+- [x] Bot token reached the backend through `fromService`: the live `/health` reports
+  `EVAL_TARGET_RAG_BOT_TOKEN` set, allowed URL `https://clef-rag-bot.onrender.com/`
+  (2026-11-28). That it equals the bot's token is proven by the first real run
 
 Deployment prep, backend (2026-11-28): `make test` → 245 passed (+ 9 PostgreSQL tests
 skipped) + 52 passed; lint clean; `scripts/mutation_check.py` → 58/58 caught.

@@ -1,13 +1,13 @@
 # Test sets
 
-## `rag-policy-v1.jsonl` — Option A questions over the Clef handbook (DRAFT)
+## `rag-policy-v1.jsonl` — Option A questions over the Clef handbook (REVIEWED, PUBLISHED)
 
 45 questions over `data/corpus/clef-handbook` (pinned commit `a9a576eb`):
 
 | Kind | Count | What it tests |
 |------|-------|---------------|
-| single-doc | 31 | Retrieval of the one document that holds the answer |
-| multi-doc | 3 | Context recall when the answer spans two documents |
+| single-doc | 33 | Retrieval of the one document that holds the answer |
+| multi-doc | 1 | Context recall when the answer spans two documents |
 | unanswerable | 8 | Refusal when nothing in the corpus covers the topic |
 | near-miss-unanswerable | 3 | Refusal when related text exists but does not answer the question |
 
@@ -16,6 +16,20 @@ after reading the corpus; every unanswerable topic was checked absent from all
 38 documents with `grep`. These are LLM-generated cases, so under R-04 and
 `docs/decisions/0005-review-rules.md` they load as `GENERATED` / `UNREVIEWED` and
 cannot be published until a person has approved every one.
+
+**Human review (2026-11-28).** Avi Sharma reviewed all 45 in a Claude Code chat:
+- **39 were approved as written.**
+- **Six had their expected answer or labels corrected before approval**, because
+  the answers dropped conditions the handbook states (AI_LOG W-14):
+  - q09: "usually", and the announcement of weekend holidays;
+  - q19, q20: the $2,000 limit and the two-event limit apply to the program's first
+    year of implementation and to people joining after May;
+  - q24: narrowed to the salary rubric for the first 10 employees;
+  - q25: now answered by `guide-to-your-equity` alone;
+  - q27: narrowed to the complaint policy, labelled `complaint-policy` only.
+- **This file is exactly the published version 1** in the deployed service. The
+  published checksum `sha256:21cd360ef3b076d45c5124fc945fcd975d7f6a01b22da5582abbb9b9c78e0a61` equals the checksum computed from this file.
+  Changing it now means a new version.
 
 **Case format** (defined by the RAG plugin, `backend/app/plugins/rag/schemas.py`):
 

@@ -222,6 +222,45 @@ second. Same lesson as W-6: a count is a weak witness.
   - the startup rule counts only target tokens that are not empty;
   - a test covers empty target variables, and `make api` was run without a `.env`.
 
+### W-14 — Claude's test set dropped qualifications from six expected answers, and its pre-check missed them (caught by the human review)
+
+- **What the AI wrote.** Claude wrote the 45 draft questions. Before the human
+  review, it told the owner that each expected answer was supported by a quoted
+  handbook line.
+- **Why it is wrong.** The quotes supported the facts but not the scope. The
+  owner's review found six expected answers that drop a qualification the handbook
+  states:
+  - **q09:** "usually", and "we'll let you know" for weekend holidays.
+  - **q19:** the $2,000 limit applies in the program's first year of
+    implementation, not an employee's first year.
+  - **q20:** speaker support is limited to two events in that first year and for
+    people joining after May.
+  - **q24:** the salary rubric covers only the first 10 employees.
+  - **q25:** the equity guide alone holds the full answer, including the one-year
+    cliff.
+  - **q27:** either of two documents fully answers it, but the label required both.
+- **How it was caught.** The human review (R-04), with the corrections checked
+  against the pinned corpus. Claude's own search had even missed q20's limit.
+- **Lesson.** Checking that a quote supports an answer is not checking that the
+  answer keeps the quote's conditions. This is the case for mandatory human review
+  of LLM-written test cases, and it was found before anything was certified on them.
+
+### W-15 — Claude's warm-up assumed one request waits for a sleeping service (caught by the first live run)
+
+- **What the AI wrote.** The run service woke a sleeping target with a single GET
+  and a 120 s timeout. It assumed Render holds the request until the instance is up,
+  which is what happened in the local rehearsal.
+- **What happened.** In the first run on the reviewed set, from the deployed
+  backend, Render answered the warm-up with 502 after 0.55 s. Every query then got
+  502 too.
+- **Why the design was sound but not enough.** All 180 checks became ERROR and the
+  run was not certified. Nothing was mis-scored, but the run was wasted.
+- **How it was caught.** Reading the stored warm-up outcome on the run: status 502 in
+  0.55 s. A direct request to the bot then took 28 s and returned 200.
+- **Fix.** The warm-up retries 5xx answers and connection errors every 5 s, up to the
+  120 s budget, and records the number of attempts. Any other reply ends it. There
+  are three tests and a mutation.
+
 ## Consequential prompts
 
 ### P-1 — Review the V1 design and harness plan against the brief, then build the foundation
@@ -455,6 +494,34 @@ second. Same lesson as W-6: a count is a weak witness.
   `backend/app/plugins/rag/connector.py`, `backend/app/services/runs.py`,
   `backend/migrations/versions/0003_warm_up.py`, `backend/tests/postgres/`,
   `docs/DEPLOYMENT.md` §2.
+
+### P-8 — "present what to review to me here itself and I'll review it here only", then the owner's review
+
+- **Tool:** Claude Code
+- **Prompt:** the owner asked to review the 45 questions in chat rather than in a UI.
+- **AI proposal.** Claude laid out each question with:
+  - its expected answer;
+  - the handbook sentence that supports it;
+  - for the unanswerable ones, a search showing the topic is absent.
+
+  It flagged q27's label for the owner's judgement.
+- **Human review:**
+  - The owner's reply approved 39 questions and asked for six corrections, each with
+    a reason and a link to the handbook source.
+  - Claude checked each against the pinned corpus. All six held, including one
+    Claude's own search had missed (q20) (W-14).
+  - Claude drafted the corrected wording, and the owner approved it with
+    "Approve the corrections — reviewer: Avi Sharma".
+- **Verification.** Through the deployed API:
+  - the six edits were made, and all 45 live questions matched the repo file;
+  - 45 approvals were recorded as Avi Sharma;
+  - the version was published, and its checksum equals the one computed from the
+    repo file;
+  - editing a published question was refused with 409.
+- **The first run** failed on a hosting effect (W-15). The second gave the real
+  result: not certified on latency, with exit code 1.
+- **References:** `data/testsets/rag-policy-v1.jsonl`, `data/testsets/README.md`,
+  `docs/TASKS.md` (Phase 4).
 
 <!-- Template for new entries
 

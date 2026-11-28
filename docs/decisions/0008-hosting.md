@@ -173,3 +173,13 @@ is certified.
 - **Not yet verified:** that `EVAL_TARGET_RAG_BOT_TOKEN` arrived through `fromService`.
   `/health` now reports each target token's presence and allowed URL, never its value,
   so that can be checked once this change is deployed.
+
+**First certification run on the reviewed set (2026-11-28).**
+- **First attempt, `689d8c89128a4730bdc53fa8e8d68371`: no usable result.** The bot was asleep. Called from
+  the backend, Render answered 502 at once while the bot booted, and the warm-up's
+  single request did not wait. So all 180 checks were ERROR, and the decision was
+  NOT_CERTIFIED, as designed. The warm-up now retries 5xx answers and connection
+  errors for up to 120 s (AI_LOG W-15).
+- **Second run, `667702c8faaf4db086d2b493b79526cd`, with the bot awake:**
+  - precision@5 0.524, recall 0.985, MRR 0.971, refusal 45/45, p95 3,143 ms;
+  - NOT_CERTIFIED on the illustrative latency gate.

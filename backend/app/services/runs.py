@@ -23,6 +23,7 @@ transaction. `execute_run` opens its own sessions because it runs in the backgro
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import re
 import time
@@ -65,6 +66,7 @@ _SECRET_PHRASES = ("api_key", "api-key", "access_key", "access-key", "private_ke
 _ENV_REFERENCE = re.compile(r"EVAL_TARGET_[A-Z0-9_]+")
 
 WARMUP_TIMEOUT_S = 120.0  # a free Render instance takes about a minute to wake
+WARMUP_RETRY_S = 5.0  # Render may answer 5xx at once while the instance boots
 
 INTERRUPTED_REASON = (
     "interrupted: the service stopped before this run finished (for example a restart "
@@ -252,17 +254,28 @@ def _claim(factory: sessionmaker[Session], run_id: str) -> tuple[RunSpec, str | 
 async def _warm_up(factory: sessionmaker[Session], run_id: str, url: str,
                    transport: httpx.AsyncBaseTransport | None) -> None:
     """GET the warm-up URL before the timed calls, so a sleeping target's start-up is not
-    measured as its latency or turned into timeouts. The outcome is stored on the run
-    either way; a failed warm-up does not stop the run, whose cases then show what the
-    target really did."""
+    measured as its latency or turned into timeouts. A server error or a failed
+    connection is retried until WARMUP_TIMEOUT_S: Render answers 502 at once while a
+    sleeping instance boots. Any other reply means the target is awake. The outcome is
+    stored on the run either way; a failed warm-up does not stop the run, whose cases
+    then show what the target really did."""
     start = time.perf_counter()
-    status, error = None, None
-    try:
-        async with httpx.AsyncClient(transport=transport, timeout=WARMUP_TIMEOUT_S) as client:
-            status = (await client.get(url)).status_code
-    except httpx.HTTPError as exc:
-        error = type(exc).__name__
-    outcome = {"url": url, "status_code": status, "error": error,
+    status, error, attempts = None, None, 0
+    async with httpx.AsyncClient(transport=transport) as client:
+        while True:
+            attempts += 1
+            remaining = WARMUP_TIMEOUT_S - (time.perf_counter() - start)
+            try:
+                reply = await client.get(url, timeout=max(remaining, 1.0))
+                status, error = reply.status_code, None
+            except httpx.HTTPError as exc:
+                status, error = None, type(exc).__name__
+            if status is not None and status < 500:
+                break
+            if time.perf_counter() - start + WARMUP_RETRY_S >= WARMUP_TIMEOUT_S:
+                break
+            await asyncio.sleep(WARMUP_RETRY_S)
+    outcome = {"url": url, "status_code": status, "error": error, "attempts": attempts,
                "seconds": round(time.perf_counter() - start, 3)}
     with factory() as session:
         session.execute(update(Run).where(Run.id == run_id).values(warmup=outcome)

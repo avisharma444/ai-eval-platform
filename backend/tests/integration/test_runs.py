@@ -491,7 +491,11 @@ async def test_the_target_is_woken_before_the_run_and_the_warm_up_is_recorded(db
 
 
 async def test_a_failed_warm_up_is_recorded_and_the_run_still_measures_the_target(db,
-                                                                                  registry):
+                                                                                  registry,
+                                                                                  monkeypatch):
+    monkeypatch.setattr(runs, "WARMUP_TIMEOUT_S", 0.05)  # give up quickly
+    monkeypatch.setattr(runs, "WARMUP_RETRY_S", 0.01)
+
     def down(request):
         raise httpx.ConnectError("connection refused")
 
@@ -519,3 +523,55 @@ def test_a_warm_up_url_must_be_plain_http_without_credentials(db, registry, url)
     with db() as s, pytest.raises(InvalidInputError, match="warmup_url"):
         runs.register_application(s, registry, name="w", plugin_id="lookup",
                                   connector_id="lookup", connector_config={}, warmup_url=url)
+
+
+
+async def test_the_warm_up_retries_while_the_target_is_still_starting(db, registry,
+                                                                     monkeypatch):
+    """Render answers 502 while a sleeping instance boots (seen on the first live run),
+    so one request is not enough."""
+    monkeypatch.setattr(runs, "WARMUP_RETRY_S", 0)
+    replies = iter([502, 503, 200])
+    seen = []
+
+    def booting(request):
+        seen.append(request.url)
+        return httpx.Response(next(replies))
+
+    run_id = queued_run(db, registry, warmup_url="https://bot.test/health")
+    await runs.execute_run(db, registry, run_id, http_transport=httpx.MockTransport(booting))
+
+    assert len(seen) == 3
+    with db() as s:
+        warmup = runs.get_run(s, run_id).warmup
+        assert warmup["status_code"] == 200 and warmup["attempts"] == 3
+
+
+async def test_the_warm_up_gives_up_at_its_time_budget(db, registry, monkeypatch):
+    monkeypatch.setattr(runs, "WARMUP_TIMEOUT_S", 0.05)
+    monkeypatch.setattr(runs, "WARMUP_RETRY_S", 0.01)
+
+    run_id = queued_run(db, registry, warmup_url="https://bot.test/health")
+    await runs.execute_run(db, registry, run_id,
+                           http_transport=httpx.MockTransport(lambda r: httpx.Response(503)))
+
+    with db() as s:
+        run = runs.get_run(s, run_id)
+        assert run.warmup["status_code"] == 503 and run.warmup["attempts"] >= 2
+        assert run.status is RunStatus.COMPLETED
+
+
+async def test_a_target_that_answers_is_awake_even_with_a_client_error(db, registry,
+                                                                     monkeypatch):
+    """A 4xx means the server is up; retrying would not change it."""
+    monkeypatch.setattr(runs, "WARMUP_RETRY_S", 0)
+    seen = []
+
+    def not_found(request):
+        seen.append(request.url)
+        return httpx.Response(404)
+
+    run_id = queued_run(db, registry, warmup_url="https://bot.test/health")
+    await runs.execute_run(db, registry, run_id, http_transport=httpx.MockTransport(not_found))
+
+    assert len(seen) == 1
