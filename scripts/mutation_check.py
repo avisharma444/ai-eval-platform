@@ -214,6 +214,33 @@ MUTATIONS = [
     ("run check's point interval passed through", "core/aggregation.py",
      "    if _zero_width(interval):\n        notes.append(",
      "    if False:\n        notes.append("),
+    # -- classifier plugin (ADR 0004) --------------------------------------------------
+    ("AUC counts ties as wins", "plugins/classifier/checks.py",
+     "mean_rank = (i + 1 + j) / 2", "mean_rank = j"),
+    ("AUC over successful calls only", "plugins/classifier/checks.py",
+     "        failed = _failed(self.id, context)\n        if failed:\n            return failed\n"
+     "        positives, negatives = [], []",
+     "        positives, negatives = [], []"),
+    ("fairness scored with nothing declared", "plugins/classifier/checks.py",
+     "        if attribute is None:\n", "        if attribute == \"never\":\n"),
+    ("misspelt check config ignored", "plugins/classifier/checks.py",
+     'model_config = ConfigDict(extra="forbid", allow_inf_nan=False)',
+     'model_config = ConfigDict(extra="ignore", allow_inf_nan=False)'),
+    ("groups that print alike merged", "plugins/classifier/checks.py",
+     "        if merged:\n", "        if False:\n"),
+    ("overflowing number accepted (classifier)", "plugins/classifier/connector.py",
+     "parse_float=_finite_float)", "parse_float=float)"),
+    ("missing sensitive attribute skipped", "plugins/classifier/checks.py",
+     "missing = [c.id for c in context.cases if c.metadata.get(attribute) is None]",
+     "missing = []"),
+    ("accuracy ignores the configured threshold", "plugins/classifier/checks.py",
+     "predicted = 1 if score >= threshold else 0", "predicted = 1 if score >= 0.5 else 0"),
+    ("prediction score range unchecked", "plugins/classifier/schemas.py",
+     "score: StrictFloat | StrictInt = Field(ge=0, le=1, allow_inf_nan=False)",
+     "score: StrictFloat | StrictInt"),
+    ("prediction connector ignores unknown config", "plugins/classifier/connector.py",
+     '    model_config = ConfigDict(extra="forbid")\n\n    url: str',
+     '    model_config = ConfigDict(extra="ignore")\n\n    url: str'),
 ]
 
 survivors = []
