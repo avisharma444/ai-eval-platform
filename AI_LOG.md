@@ -637,7 +637,10 @@ second. Same lesson as W-6: a count is a weak witness.
     policy certifies that run, and a run just past any one threshold fails.
   - `make test` passed: 284 + 55, with 9 Postgres tests skipped (no database URL
     here).
-  - The certified run on the deployed service comes after the push (TASKS).
+  - After the push, CI passed and the deployed API served only `rag-release`, with the
+    pinned checksum.
+  - `ai-eval run` on the deployed service was certified, exit 0: run `dc34a04b`, p95
+    3,336 ms, no gate borderline.
 - **Issues found:**
   - W-17: Claude's miscount in the refusal question.
   - The old refusal gate of 0.85 would have let 6 of the 11 unanswerable questions be

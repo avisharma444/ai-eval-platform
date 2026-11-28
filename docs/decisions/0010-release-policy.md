@@ -71,3 +71,15 @@ Claude proposed values from the measured runs, and the owner chose each one.
   1.0–1.0 (W-7), so the flag cannot fire while the bot scores perfectly.
 - **One error fails a run.** A single 502 from a sleeping bot fails the release. The
   client-side wake-up (W-16) exists for that.
+
+**The certified run (2026-11-28).**
+- **Run:** `dc34a04b41244332a42cdb8f71e2ccc6` on the deployed service, started with
+  `ai-eval run --policy rag-release` after the push.
+- **Result:** certified, exit 0, with no gate borderline. Policy checksum
+  `sha256:ebd7156c…`, the pinned one.
+- **Metrics:** precision@5 0.524, recall 0.985, MRR 0.971, refusal 45/45, p50
+  2,297 ms, p95 3,336 ms.
+- **The latency spread so far.** Three runs of this bot measured p95 at 3,143, 3,336
+  and 3,628 ms. The limit is 5,000 ms.
+- **The CLI's wake-up answered at once:** HTTP 200, so the bot was already awake. A
+  cold start through the CLI has still not been observed (W-16).

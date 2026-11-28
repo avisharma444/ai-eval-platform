@@ -4,21 +4,37 @@ A pattern-agnostic service that runs frozen test sets against an AI application,
 scores them with honest verdicts (pass / fail / not applicable / error), and
 decides certified or not certified.
 
-**Status:** Phases 1–2 (evaluation core, dataset lifecycle) done. Option A in
-progress: demo RAG bot over 38 public policy documents, RAG plugin with four
-checks, and a 45-question draft test set awaiting human review. The bot answers
-with a pinned LLM (`openai/gpt-4o-mini-2024-07-18` via OpenRouter) or a no-LLM
-extractive baseline. The bot is deployed on Render's free plan at
-<https://clef-rag-bot.onrender.com> (`/health` is public; `/query` needs a bearer
-token). **Dashboard: <https://ai-eval-dashboard.onrender.com>.** It shows runs, reports, the two-click path from a failure to
-its evidence, and dataset review.
+**Status:** the evaluation core, the dataset lifecycle, Option A (RAG), the stored
+runs and API, the dashboard and the CLI are done and deployed. The minimal classifier
+plugin and the written deliverables come next (`docs/TASKS.md`).
 
-The evaluation API stores every run (Phase 3, ADR 0009) and is deployed at
-<https://ai-eval-api-y9jf.onrender.com>, on Render with Neon PostgreSQL. Reads are public; writes need the
-operator key. The 45 questions are loaded there, unreviewed, waiting for human
-review. Dashboard and CLI
-come next. See
-`docs/TASKS.md` and `docs/DEPLOYMENT.md`.
+**What is deployed:**
+- **The demo RAG bot** answers over 38 public policy documents with a pinned LLM
+  (`openai/gpt-4o-mini-2024-07-18` via OpenRouter). It runs on Render's free plan at
+  <https://clef-rag-bot.onrender.com>; `/health` is public, `/query` needs a bearer
+  token. A no-LLM extractive baseline runs locally.
+- **The evaluation API** stores every run, at <https://ai-eval-api-y9jf.onrender.com>,
+  on Render with Neon PostgreSQL. Reads are public; writes need the operator key.
+- **The dashboard,** <https://ai-eval-dashboard.onrender.com>, shows runs, reports, the
+  two-click path from a failure to its evidence, and dataset review.
+- **The 45 questions** were reviewed by a human and published as `rag-policy-v1` v1.
+
+See `docs/DEPLOYMENT.md` for how it is deployed.
+
+## Example runs on the deployed service
+
+Both runs use the same bot and the same published question set (`rag-policy-v1` v1).
+
+| Run | Policy | Decision | Why |
+|---|---|---|---|
+| [`dc34a04b`](https://ai-eval-dashboard.onrender.com/#/runs/dc34a04b41244332a42cdb8f71e2ccc6) | `rag-release` v1, the owner's thresholds | **Certified**, exit 0 | Every gate passes: precision@5 0.524, recall 0.985, MRR 0.971, refusal 45/45, p95 3,336 ms ≤ 5,000 |
+| [`667702c8`](https://ai-eval-dashboard.onrender.com/#/runs/667702c8faaf4db086d2b493b79526cd) | `rag-illustrative` v0, superseded | **Not certified**, exit 1 | p95 3,143 ms breaks the placeholder 2,000 ms limit |
+
+- **Certified does not mean every case passed.** In the certified run, q23 still fails
+  context recall: it retrieved the remote-work policy, not the vacation policy that
+  holds the answer. The report reaches that case and its evidence in two clicks.
+- **The not-certified run used the policy the owner replaced.** No run has yet been
+  not certified under `rag-release` (TASKS).
 
 ## Run the tests
 
