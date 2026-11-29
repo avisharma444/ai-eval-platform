@@ -236,3 +236,14 @@ owner's Mac):
   `be92682` and CI passed. The [single live v2 run](https://ai-eval-dashboard.onrender.com/#/runs/3c4f37297a1e4da2a7c72473d057ecdb)
   certified with exit 0. The deployed two-click walkthrough passed and Neon
   remained at Alembic `0003`. The optional description edit remains under OD-3.
+
+## Phase 7 — All three application patterns (ADR 0013)
+
+- [x] Freeze workstream ownership and connector, case and metric contracts.
+- [x] Stage 24 generated conversation cases and 200 imported German Credit cases
+  as unreviewed production drafts.
+- [ ] Verify and integrate B1, B2, C1 and C2 through the shared evaluator.
+- [ ] Deploy the combined target and verify the evaluator, dashboard and existing
+  RAG release evidence.
+- [ ] Complete human review and publish both versions. Run the conversation
+  repeat and both classifier targets. Record the observed verdicts.

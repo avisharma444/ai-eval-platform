@@ -1,23 +1,30 @@
 VENV := backend/.venv
 PY := $(VENV)/bin/python
+PYTHON ?= python3
 
 # Optional local secrets (git-ignored); see .env.example. Each is exported only when it
 # has a value: a bare `export` passes undefined variables on as empty strings, and the
 # API treats an empty EVAL_API_KEY as a startup error.
 -include .env
-SECRETS := OPENROUTER_API_KEY EVAL_TARGET_RAG_BOT_TOKEN EVAL_TARGET_RAG_BOT_TOKEN_URL EVAL_API_KEY
+SECRETS := OPENROUTER_API_KEY EVAL_TARGET_RAG_BOT_TOKEN EVAL_TARGET_RAG_BOT_TOKEN_URL EVAL_API_KEY \
+	CONVERSATION_API_TOKEN EVAL_TARGET_CONVERSATION_TOKEN EVAL_TARGET_CONVERSATION_TOKEN_URL
 $(foreach v,$(SECRETS),$(if $($(v)),$(eval export $(v))))
 
-.PHONY: setup test lint api dashboard frontend-test rag-demo rag-demo-llm rag-eval rag-eval-render
+.PHONY: setup test lint api dashboard frontend-test rag-demo rag-demo-llm rag-eval rag-eval-render pattern-targets
 
 setup:
-	python3 -m venv $(VENV)
+	$(PYTHON) -m venv $(VENV)
 	$(PY) -m pip install --quiet --upgrade pip
 	$(PY) -m pip install --quiet -e "backend[dev]" -e "applications/rag_demo[dev]"
+	$(PY) -m pip install --quiet -e "applications/assistant_demo[dev]" -e "applications/credit_demo[dev]" \
+		-r applications/credit_demo/requirements-training.txt
 
 test:
 	cd backend && .venv/bin/python -m pytest -q
 	cd applications/rag_demo && ../../$(PY) -m pytest -q
+	cd applications/assistant_demo && ../../$(PY) -m pytest -q
+	cd applications/credit_demo && ../../$(PY) -m pytest -q
+	$(PY) -m pytest -q applications/pattern_targets/tests
 
 lint:
 	$(VENV)/bin/ruff check backend applications scripts
@@ -43,6 +50,9 @@ rag-demo:
 rag-demo-llm:
 	@test -n "$$OPENROUTER_API_KEY" || { echo "OPENROUTER_API_KEY is not set (see .env.example)"; exit 1; }
 	RAG_GENERATOR=llm RAG_CORPUS_DIR=data/corpus/clef-handbook $(VENV)/bin/uvicorn --factory rag_demo.app:create_app --port 8002
+
+pattern-targets:
+	$(PY) -m uvicorn --factory applications.pattern_targets.app:create_app --port 8003
 
 # Evaluate a running bot with the draft question set (illustrative, not a certification).
 # The deployed bot: make rag-eval URL=https://<service>.onrender.com/query, with

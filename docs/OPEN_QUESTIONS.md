@@ -5,7 +5,7 @@ protected) so they can be updated as they are answered.
 
 | ID | Question | Status |
 |----|----------|--------|
-| Q-1 | Scope: all three options, or the core plus one? | **Project assumption:** Option A plus a minimal classifier plugin. Recruiter confirmation is pending. See ADR 0004 and the [clarification draft](../.plans/recruiter-clarification-draft.md). |
+| Q-1 | Scope: all three options, or the core plus one? | **Resolved by StatusNeo HR:** all three options are mandatory. [ADR 0013](decisions/0013-require-all-three-options.md) supersedes the scope in ADR 0004. |
 | Q-2 | Is a substitute corpus acceptable for Option A? | **Project assumption:** use the 38 public CC0 Clef handbook documents. Recruiter confirmation is pending. See ADR 0006 and the [clarification draft](../.plans/recruiter-clarification-draft.md). |
 | Q-3 | Hosting target for backend, frontend and database. | **Decided (owner, 2026-11-27):** Render free plan for the bot, backend and frontend; Neon free Postgres. See `decisions/0008-hosting.md` and `DEPLOYMENT.md`. |
 | Q-4 | LLM provider and pinned model for the RAG bot and for test-case generation. | **Decided for the bot:** OpenRouter, `openai/gpt-4o-mini-2024-07-18`, provider and decoding pinned, $3 key limit. See `decisions/0007-llm-generator.md`. Test-case generation and any LLM judge: not yet decided. |

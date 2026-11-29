@@ -258,3 +258,18 @@ validates the key before writing. [Integration handoff](.plans/PROJECT_HANDOFF.m
   both stored observations with read-only requests. That run certified with
   exit 0. `u01` correctly refused and `q23` failed document recall at 0.50.
   [Live v2 evidence](README.md#live-v2-certification)
+
+## Scope clarification and all-three-options integration
+
+The project owner relayed StatusNeo HR's clarification that all three application
+patterns are mandatory. Codex checked the original PDF against the requirements.
+The brief asks for depth across three applications and describes a prototype
+minimum of one. The new decision records HR's direction and retains ADR 0004
+as the historical scope record. [ADR 0013](docs/decisions/0013-require-all-three-options.md)
+
+The deadline prompt assigned the coordinator the shared contracts, production
+integration and cross-pattern verification. Codex froze the contracts in
+`1de0f98` and used Paradev to dispatch four Codex terminals from that commit.
+The workers received disjoint ownership for the FAQ target, conversation
+plugin, German Credit target and classifier metrics. The coordinator staged
+the generated conversation and imported credit cases as unreviewed drafts.

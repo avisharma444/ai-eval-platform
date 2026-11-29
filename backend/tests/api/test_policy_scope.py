@@ -26,11 +26,11 @@ def policy_client(session):
         yield client
 
 
-def test_policy_catalogue_exposes_only_the_scoped_release_policy(policy_client):
+def test_policy_catalogue_exposes_the_scoped_rag_release_policy(policy_client):
     response = policy_client.get("/policies")
 
     assert response.status_code == 200
-    [policy] = response.json()
+    [policy] = [item for item in response.json() if item["name"] == "rag-release"]
     assert (policy["name"], policy["version"]) == ("rag-release", "2")
     assert policy["scope"].startswith(
         "Certification covers the configured document-label retrieval")

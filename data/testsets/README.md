@@ -50,3 +50,16 @@ check scores it.
 their wording, which flatters lexical (BM25) retrieval: the baseline bot scores
 MRR 1.00. Reviewers should consider rewording some questions, and a paraphrased
 variant of the set is a planned extension.
+
+## Additional benchmark test sets
+
+- `conversation-faq-v1.jsonl` contains 24 generated multi-turn conversations
+  over a synthetic FAQ. The versioned written scope and the target configuration
+  are in the [assistant target](../../applications/assistant_demo/README.md).
+- `german-credit-test-v1.jsonl` contains the 200 held-out public German Credit
+  records. The [classifier target](../../applications/credit_demo/README.md)
+  documents UCI provenance, preprocessing, the train/validation/test split,
+  artifacts and the declared age-group attribute.
+
+Both imports start unreviewed. Their dashboard versions show the actual review
+and publication status.

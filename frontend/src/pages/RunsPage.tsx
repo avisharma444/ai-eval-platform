@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import type { Api } from "../api";
 import { href } from "../router";
-import type { Application, Dataset, Json, Policy, RunSummary, VersionSummary } from "../types";
+import type { Application, Dataset, Json, Plugin, Policy, RunSummary, VersionSummary } from "../types";
 import { DataTable, DecisionBadge, Link, Loading, Problem, StatusBadge, isJsonObject, message, shortId, useLoad, when } from "../ui";
 
 function parseCases(source: string): Json[] {
@@ -85,12 +85,13 @@ function CreateTestSet({ api, app }: { api: Api; app: Application }) {
 
 function StartRun({ api }: { api: Api }) {
   const options = useLoad(async () => {
-    const [apps, datasets, policies] = await Promise.all([
+    const [apps, datasets, policies, plugins] = await Promise.all([
       api.get<Application[]>("/applications"),
       api.get<Dataset[]>("/datasets"),
       api.get<Policy[]>("/policies"),
+      api.get<Plugin[]>("/plugins"),
     ]);
-    return { apps, datasets, policies };
+    return { apps, datasets, policies, plugins };
   }, [api]);
   const [appId, setAppId] = useState("");
   const [versionId, setVersionId] = useState("");
@@ -108,12 +109,20 @@ function StartRun({ api }: { api: Api }) {
     [options.data, app],
   );
   const version = versions.find((v) => v.id === versionId) ?? versions[0];
-  const selectedPolicy = options.data?.policies.find((p) => p.name === policy) ?? options.data?.policies[0];
+  const plugin = options.data?.plugins.find((p) => p.id === app?.plugin_id);
+  const metrics = new Set([
+    "latency_p50_ms", "latency_p95_ms",
+    ...(app?.check_ids ?? plugin?.checks.map((check) => check.id) ?? []),
+  ]);
+  const policies = (options.data?.policies ?? []).filter(
+    (candidate) => candidate.gates.every((gate) => metrics.has(gate.metric)),
+  );
+  const selectedPolicy = policies.find((p) => p.name === policy) ?? policies[0];
 
   if (options.loading) return <Loading what="applications, datasets and policies" />;
   if (options.error) return <Problem text={`Cannot offer a new run: ${options.error}`} retry={options.reload} />;
   if (!options.data || !app) return <p className="muted">Register an application to start a run.</p>;
-  const { apps, policies } = options.data;
+  const { apps } = options.data;
 
   async function start() {
     if (busy || !app || !version || !selectedPolicy) return;
@@ -157,7 +166,7 @@ function StartRun({ api }: { api: Api }) {
         </label>
         <label>Policy
           <select value={selectedPolicy?.name ?? ""} disabled={busy || !selectedPolicy} onChange={(e) => setPolicy(e.target.value)}>
-            {!selectedPolicy && <option value="">No policies available</option>}
+            {!selectedPolicy && <option value="">No compatible policies</option>}
             {policies.map((p) => <option key={p.name} value={p.name}>{p.name} v{p.version}</option>)}
           </select>
         </label>

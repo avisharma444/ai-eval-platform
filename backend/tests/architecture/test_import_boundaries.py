@@ -126,7 +126,7 @@ def test_evaluator_never_imports_the_applications_it_evaluates():
         f"{path.relative_to(APP_DIR)}:{line} imports {module}"
         for path in _python_files(APP_DIR)
         for line, module in _imports(path)
-        if module.split(".")[0] in {"rag_demo", "applications"}
+        if module.split(".")[0] in {"rag_demo", "assistant_demo", "credit_demo", "applications"}
     ]
     assert not violations, "evaluator imports an application under test:\n" + "\n".join(violations)
 

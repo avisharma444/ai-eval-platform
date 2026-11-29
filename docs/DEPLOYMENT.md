@@ -199,3 +199,75 @@ Render's CDN, with no plan or region.
 **Locally:** `make api`, then `make dashboard`. The dev server on
 http://127.0.0.1:5173 calls the local API. Run `make api` with
 `EVAL_CORS_ORIGINS=http://127.0.0.1:5173`.
+
+## 4. Combined conversation and classifier targets
+
+The Blueprint adds `ai-eval-pattern-targets`, a free Oregon FastAPI service with
+native streaming at `POST /v1/chat/completions` and prediction at
+`POST /predict/logistic` and `POST /predict/forest`. Its `/health` shows the build
+revision, pinned chat model and prompt, authentication configuration and both
+model-artifact revisions.
+
+The target references the existing OpenRouter key from `clef-rag-bot`.
+Render generates its separate `CONVERSATION_API_TOKEN` and makes it available
+to the evaluator as `EVAL_TARGET_CONVERSATION_TOKEN`. The evaluator sends it
+only to the exact configured chat endpoint. Verify the actual URL after Blueprint sync.
+If Render assigns a hostname suffix, update the evaluator's
+`EVAL_TARGET_CONVERSATION_TOKEN_URL` to its full chat endpoint before registration.
+Verify `conversation_auth` and `conversation_provider_configured` in target health
+and check the bound token reference in evaluator health. A 401 from the chat
+route without authorization verifies that public requests cannot use the key.
+
+Register the targets once the evaluator and target are healthy. Read
+`EVAL_API_KEY` from the configured secret store before running this command.
+
+```bash
+backend/.venv/bin/python scripts/register_pattern_targets.py \
+  --api https://ai-eval-api-y9jf.onrender.com --target "$OPTIONS_TARGET_ORIGIN"
+```
+
+The registration command uses each model's committed validation score array as
+its reference distribution. The published test cases supply the evaluation
+labels and `metadata.age_group`. The same frozen set and policy apply to the
+two targets. Start the runs after human review and publication.
+
+### Local reproduction
+
+Use Python 3.11 for parity with Render. The development setup installs pinned
+training-only dependencies for the classifier reproduction tests. The hosted
+prediction service loads the exported JSON artifacts at startup.
+
+```bash
+make setup PYTHON=python3.11
+make pattern-targets
+```
+
+For local chat, set `OPENROUTER_API_KEY` and `CONVERSATION_API_TOKEN` in the target
+environment. Give the API the same token under `EVAL_TARGET_CONVERSATION_TOKEN`
+and set its companion URL to `http://127.0.0.1:8003/v1/chat/completions`. Use `EVAL_API_KEY` for
+operator-protected API writes. Start the API and call the registration command
+with `--target http://127.0.0.1:8003`.
+
+Import fresh drafts with the existing importer.
+
+```bash
+backend/.venv/bin/python scripts/import_testset.py \
+  --file data/testsets/conversation-faq-v1.jsonl --name conversation-faq-v1 \
+  --plugin conversation --generator-model gpt-6.2-sol
+backend/.venv/bin/python scripts/import_testset.py \
+  --file data/testsets/german-credit-test-v1.jsonl --name german-credit-test-v1 \
+  --plugin classifier --human-written --description "UCI Statlog German Credit"
+```
+
+Review every case through the dashboard and publish both versions before using
+the normal CLI. Repeat the conversation run with the same seed and compare the
+content verdicts. Inspect observed TTFT separately because it varies by call.
+
+```bash
+backend/.venv/bin/ai-eval run --app scope-faq-v1 \
+  --dataset conversation-faq-v1 --version 1 --policy conversation-release --seed 7
+backend/.venv/bin/ai-eval run --app german-credit-logistic \
+  --dataset german-credit-test-v1 --version 1 --policy classifier-release --seed 7
+backend/.venv/bin/ai-eval run --app german-credit-forest \
+  --dataset german-credit-test-v1 --version 1 --policy classifier-release --seed 7
+```

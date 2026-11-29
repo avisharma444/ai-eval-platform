@@ -7,7 +7,7 @@ choices behind it. It does not repeat the detail kept elsewhere:
 |---|---|
 | Module design, contracts, verdict and certification semantics | `ARCHITECTURE.md` |
 | The architecture diagram (D-3) | `ARCHITECTURE_DIAGRAM.md` |
-| Each decision with its alternatives | `decisions/0001` to `0012` |
+| Each decision with its alternatives | `decisions/0001` to `0013` |
 | Every requirement mapped to the test that proves it | `ACCEPTANCE_CRITERIA.md` |
 | How AI was used, and where it was wrong | `../AI_LOG.md` |
 | Research and reflection (D-5) | `REFLECTION.md` |
@@ -57,10 +57,11 @@ it, and from there to the target's raw answer.
     but a hosted model is not guaranteed to be bit-identical across calls.
 - **Free hosting is acceptable for a prototype.** Instances sleep after 15 minutes
   and have no persistent disk, which shapes the design (ADR 0008).
-- **Release thresholds are the owner's decision,** not the developer's or the AI's
-  (Q-6, ADR 0010).
-- **The brief is ambiguous about scope** ("all three in depth" against "the core
-  plus one option"). Read as: the core plus one option in full (Q-1, ADR 0004).
+- **Release thresholds are fixed before evaluating the held-out sets.** ADR 0010
+  records Option A's thresholds. The implementation contract records the B and C
+  demonstration bounds.
+- **StatusNeo HR confirmed that all three patterns are mandatory.** ADR 0013
+  resolves the original ambiguity and updates the scope in ADR 0004.
 
 ## 3. Option chosen, and why
 
@@ -81,21 +82,19 @@ it, and from there to the target's raw answer.
 - **Failure to refuse is directly testable** with questions the documents cannot
   answer. Semantic correctness and support for an answer require separate evidence.
 
-**The second plugin (ADR 0004)** comes from Option C, a classifier, because its
-shape is the opposite of RAG's:
-- **Run-level metrics:** AUC and fairness need the whole run, not one case.
-- **Numeric payloads** instead of text.
-- **No LLM.**
+**Option B** uses a scoped FAQ assistant with synthetic facts and a pinned target
+LLM. The connector streams each turn with its history and records the first visible
+text timing. Case-authored anchors and refusal markers provide deterministic evidence.
+The markers cover explicit refusals and have limited sensitivity to mixed replies.
+Fresh hosted generation and latency can vary. Replay of a fixed transcript with
+the same settings provides the deterministic control.
 
-If the core were quietly shaped around question-and-answer cases, it would expose
-that. Its only purpose is to prove R-02 with zero changes under `app/core`.
-
-**It is built**, in its own commit, which changes nothing under `app/core`. It has:
-- the `accuracy`, `auc` and `selection_rate_ratio` checks;
-- 56 tests, including certification end to end through the API and CLI.
-
-**What it is not.** It has no deployed target or policy, and only Option A is
-complete. See `ARCHITECTURE.md` (the classifier section).
+**Option C** fits logistic regression and random forest independently on historical
+UCI German Credit data. Both serve the probability of the good-credit label and
+use separate validation probability distributions for PSI. Age group is used for
+audit metrics. Age and the combined personal-status/sex field are excluded from
+inference. The bounds describe a historical benchmark demonstration. The experiment
+does not establish suitability for lending.
 
 ## 4. Data
 
@@ -129,8 +128,14 @@ complete. See `ARCHITECTURE.md` (the classifier section).
 - **Known bias:** questions written by a model that had read the documents reuse their
   wording, which favours lexical BM25 retrieval. Paraphrased questions are the obvious
   next probe (ADR 0006).
-- **No personal or proprietary data.** The LLM sees only handbook excerpts and the
-  questions.
+- **Conversation test set.** The 24 synthetic bank conversations cover in-scope
+  goals, out-of-scope requests and topic changes. Each user turn has seeded
+  wording variants. The cases enter the evaluator as generated drafts.
+- **Classifier test set.** The 200 evaluation cases come from the untouched test
+  split of [UCI Statlog German Credit](https://archive.ics.uci.edu/dataset/144/statlog+german+credit+data).
+  The 600 train and 200 validation rows are separate. The validation scores serve
+  as the PSI references. Each case carries the public label and an age-group
+  bucket for fairness scoring.
 
 ## 5. The flow of one evaluation
 
@@ -251,10 +256,8 @@ The dashboard identifies the frozen policy and actual dataset separately.
 
 | Cut | Why | What it would take |
 |---|---|---|
-| **Options B and C in depth** | Depth on one option beats three shallow ones; the brief's mandatory deliverable is the core plus one option | Separate plugins and demo targets (ADR 0004) |
 | **Scoring the answer itself** (correctness, grounding) | Retrieval and refusal scores are computable in code; an answer score needs a judge or careful string rules | A grounding check: does the answer's content come from the chunk it cites? (TASKS) |
 | **A separate unanswerable-only release gate** | v2 retains the approved pooled threshold and displays both subgroups | A policy version with an explicit subgroup threshold supported by a larger reviewed sample |
-| **The rest of Option C** (F1, calibration, PSI, the equal-opportunity gap) and a deployed classifier | The classifier plugin exists only to prove R-02 | More run-level checks in the same plugin; a target and a policy |
 | **Paraphrase or metamorphic robustness tests** | Research extension, not a requirement | Reworded questions to expose the BM25 wording bias (ADR 0006) |
 | **Resumable runs, and leases between processes** | One instance; an interrupted run is honestly marked | A worker and a heartbeat (TASKS) |
 | **User accounts and per-reviewer authentication** | One operator in this prototype | An identity provider; reviews tied to accounts |

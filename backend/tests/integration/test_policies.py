@@ -75,8 +75,10 @@ def test_the_superseded_rag_policy_keeps_the_checksum_every_earlier_run_used():
 # -- the release policy: the owner's thresholds (Q-6, decided 2026-11-28) ------------------
 
 
-def test_the_service_offers_only_the_release_policy_not_the_superseded_one():
+def test_the_service_offers_each_current_release_policy():
     assert {name: policy.version for name, policy in load_policies(DEFAULT_POLICY_DIR).items()} == {
+        "classifier-release": "1",
+        "conversation-release": "1",
         "rag-release": "2",
     }
 

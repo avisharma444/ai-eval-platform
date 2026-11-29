@@ -1,8 +1,16 @@
 # AI Evaluation Platform
 
 Release certification for AI applications, with a dashboard that traces each
-decision back to the case, check, and stored response. This submission implements
-**Option A**, a RAG chatbot over 38 public Clef employee handbook documents.
+decision back to the case, check, and stored response. One evaluator covers all
+three application patterns required by StatusNeo HR.
+
+| Option | Target | Evaluation |
+|---|---|---|
+| A | Clef handbook RAG chatbot | Retrieval, refusal and warm-call latency |
+| B | Synthetic bank FAQ assistant with OpenAI-compatible streaming | Multi-turn goal completion, over-refusal, under-refusal and first-token latency |
+| C | Logistic regression and random forest on UCI German Credit | AUC, F1, accuracy, calibration, fairness and score drift |
+
+[Current verification status](docs/COMPLIANCE.md) · [Scope decision](docs/decisions/0013-require-all-three-options.md)
 
 **[Live dashboard](https://ai-eval-dashboard.onrender.com) · [Certified v2 report](https://ai-eval-dashboard.onrender.com/#/runs/3c4f37297a1e4da2a7c72473d057ecdb) · [Architecture](#architecture) · [API docs](https://ai-eval-api-y9jf.onrender.com/docs)**
 
@@ -29,13 +37,14 @@ a 0.90 gate, and the case that missed a source remains visible.
 flowchart TD
     Clients["React dashboard · CLI"]
     Store[("Neon PostgreSQL<br/>Datasets and evidence")]
-    Target["Clef RAG bot<br/>BM25 retrieval"]
+    Target["Option A target<br/>Clef RAG bot"]
+    NewTargets["Options B and C targets<br/>FAQ and two credit models"]
     Model["OpenRouter LLM<br/>Pinned GPT-4o mini"]
 
     subgraph Evaluator["FastAPI evaluator"]
         Service["Run service<br/>Dataset and policy"]
         Core["Application-agnostic core<br/>Execute · aggregate · certify"]
-        Plugin["Option A plugin<br/>Connector and six checks"]
+        Plugin["RAG · Conversation · Classifier<br/>Connectors and checks"]
         Service --> Core
         Core <-->|"contracts"| Plugin
     end
@@ -43,12 +52,15 @@ flowchart TD
     Clients <-->|"HTTPS"| Evaluator
     Service <--> Store
     Plugin <-->|"HTTPS"| Target
+    Plugin <-->|"HTTPS"| NewTargets
     Target <--> Model
+    NewTargets <-->|"FAQ generation"| Model
 ```
 
 - The **core** verifies the reviewed dataset's checksum, times connector calls, aggregates check results with uncertainty where supported, and applies the policy.
 - The **Option A plugin** computes document-label precision, recall, MRR, and refusal in code. The pinned LLM (`openai/gpt-4o-mini-2024-07-18`) generates the bot's answers.
-- The **run service** stores observations, check results, metrics, and decisions separately. A minimal binary classifier plugin exercises the same core with a different connector and checks.
+- The **conversation plugin** records each turn and measures time to its first visible token. The **classifier plugin** compares both model endpoints on the same held-out data and uses model-specific validation scores for PSI.
+- The **run service** stores observations, check results, metrics, and decisions separately.
 
 [Detailed component and sequence diagrams](docs/ARCHITECTURE_DIAGRAM.md) ·
 [Core contracts and verdict semantics](docs/ARCHITECTURE.md) ·
@@ -92,7 +104,7 @@ minute to wake after inactivity on Render's free plan.
 
 ## Run it locally
 
-Install Python 3.11+, Node 20 and `make`. Run `make setup`, then start the
+Install Python 3.11, Node 20 and `make`. Run `make setup`, then start the
 services in separate terminals.
 
 ```bash
@@ -107,7 +119,11 @@ default and exposes OpenAPI docs at `http://127.0.0.1:8000/docs`. The extractive
 RAG bot serves `http://127.0.0.1:8001/query` without an OpenRouter key. For the
 LLM bot on port 8002, set `OPENROUTER_API_KEY` and run `make rag-demo-llm`.
 
-### Start a local evaluation
+For Options B and C, run `make pattern-targets`. The service listens on port
+8003 and serves both the streaming assistant and the prediction endpoints.
+[Local setup, registration and run commands](docs/DEPLOYMENT.md#4-combined-conversation-and-classifier-targets).
+
+### Start a local RAG evaluation
 
 1. Register the local bot with the `rag` plugin.
 
@@ -162,7 +178,7 @@ a target token is sent. Set `DATABASE_URL` to use PostgreSQL.
 
 ```bash
 make setup
-make test           # backend and RAG bot
+make test           # evaluator, all three targets, and combined target
 make lint           # Ruff
 make frontend-test  # frontend tests, typecheck, and production build
 ```

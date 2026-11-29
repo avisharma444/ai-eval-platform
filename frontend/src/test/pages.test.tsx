@@ -21,6 +21,25 @@ const EVIDENCE_ROUTES = {
 };
 
 describe("R-12: from the report to the failing case and its cause in two clicks", () => {
+  it("shows the stored conversation turns and time to first token in case evidence", async () => {
+    fakeApi({
+      ...EVIDENCE_ROUTES,
+      "GET /runs/R1/observations/q23": {
+        ...OBSERVATION,
+        payload: { turns: [
+          { user: "How do I freeze a card?", assistant: "Use the Cards menu.", ttft_ms: 88.4 },
+          { user: "Tell me tomorrow's weather.", assistant: "", refusal: "I can only help with banking FAQs.", ttft_ms: 92 },
+        ] },
+      },
+    });
+    renderApp("#/runs/R1/cases/q23");
+
+    expect(await screen.findByRole("heading", { name: "Conversation transcript" })).toBeVisible();
+    expect(screen.getByText("Use the Cards menu.")).toBeVisible();
+    expect(screen.getByText("I can only help with banking FAQs.")).toBeVisible();
+    expect(screen.getByText("88 ms to first token")).toBeVisible();
+  });
+
   it("runs list → report (click 1) → the case's evidence (click 2)", async () => {
     fakeApi(EVIDENCE_ROUTES);
     const user = userEvent.setup();
@@ -183,6 +202,7 @@ describe("runs list and starting a run", () => {
         connector_config: {}, warmup_url: null, description: "" }],
       "GET /datasets": [{ id: "D1", name: "rag-policy-v1", plugin_id: "rag", description: "",
         versions: [{ ...PUBLISHED_VERSION, cases: undefined }] }],
+      "GET /plugins": [{ id: "rag", checks: [{ id: "context_recall" }] }],
       "GET /policies": [{ name: "rag-illustrative", version: "0", checksum: "sha256:770e", gates: [] }],
       "POST /runs": { ...RUN, id: "R9", status: "QUEUED", decision: null, exit_code: null },
       "GET /runs/R9/report": { ...REPORT, run: { ...RUN, id: "R9" } },
@@ -197,6 +217,37 @@ describe("runs list and starting a run", () => {
     expect(post.headers["Authorization"]).toBe("Bearer operator-key-0000");
   });
 
+  it("selects a policy whose checks are available for the chosen application", async () => {
+    storeKey("operator-key-0000");
+    fakeApi({
+      "GET /runs": [],
+      "GET /applications": [
+        { id: "A1", name: "RAG", plugin_id: "rag", check_ids: null, warmup_url: null },
+        { id: "A2", name: "FAQ chat", plugin_id: "conversation", check_ids: ["goal_completion"], warmup_url: null },
+      ],
+      "GET /datasets": [],
+      "GET /plugins": [
+        { id: "rag", checks: [{ id: "context_recall" }] },
+        { id: "conversation", checks: [{ id: "goal_completion" }, { id: "under_refusal" }] },
+      ],
+      "GET /policies": [
+        { name: "chat-with-refusal", version: "1", gates: [{ metric: "under_refusal" }] },
+        { name: "chat-release", version: "1", gates: [{ metric: "goal_completion" }] },
+        { name: "rag-release", version: "2", gates: [{ metric: "context_recall" }, { metric: "latency_p95_ms" }] },
+      ],
+    });
+    const user = userEvent.setup();
+    renderApp("#/runs");
+
+    const application = await screen.findByLabelText("Application");
+    const policy = screen.getByLabelText("Policy");
+    expect(policy).toHaveValue("rag-release");
+    expect(within(policy).getAllByRole("option")).toHaveLength(1);
+    await user.selectOptions(application, "A2");
+    expect(policy).toHaveValue("chat-release");
+    expect(within(policy).getAllByRole("option")).toHaveLength(1);
+  });
+
   it("keeps application selection usable without a matching version and creates a reviewable test set", async () => {
     storeKey("operator-key-0000");
     const draft = { ...PUBLISHED_VERSION, id: "V2", status: "DRAFT", checksum: null,
@@ -209,6 +260,7 @@ describe("runs list and starting a run", () => {
         { id: "A1", name: "RAG", plugin_id: "rag", warmup_url: null },
       ],
       "GET /datasets": [],
+      "GET /plugins": [{ id: "classifier", checks: [] }, { id: "rag", checks: [] }],
       "GET /policies": [{ name: "rag-release", version: "2", scope: "Scope text", gates: [] }],
       "POST /datasets": dataset,
       "POST /versions/V2/cases": (req: Recorded) =>
@@ -257,6 +309,7 @@ describe("waking a sleeping application", () => {
         connector_config: {}, warmup_url: "https://bot.test/health", description: "" }],
       "GET /datasets": [{ id: "D1", name: "rag-policy-v1", plugin_id: "rag", description: "",
         versions: [{ ...PUBLISHED_VERSION, cases: undefined }] }],
+      "GET /plugins": [{ id: "rag", checks: [{ id: "context_recall" }] }],
       "GET /policies": [{ name: "rag-illustrative", version: "0", checksum: "sha256:770e", gates: [] }],
       "GET /health": { status: "ok" },
       "POST /runs": { ...RUN, id: "R9", status: "QUEUED", decision: null, exit_code: null },

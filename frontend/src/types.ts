@@ -157,8 +157,14 @@ export interface Application {
   plugin_id: string;
   connector_id: string;
   connector_config: Json;
+  check_ids: string[] | null;
   warmup_url: string | null;
   description: string;
+}
+
+export interface Plugin {
+  id: string;
+  checks: { id: string }[];
 }
 
 export interface Policy {

@@ -21,7 +21,7 @@ Application knowledge lives in plugins.
   ───────────────────────────── depends on ─────────────────────────────────────
   core/       contracts · registry · orchestrator · aggregation · certification · hashing
   ═══════════════════════ core ends here; plugins begin ═══════════════════════
-  plugins/    rag/ (Option A)   classifier/ (ADR 0004)   ...   each: connector + checks
+  plugins/    rag/ (A)   conversation/ (B)   classifier/ (C)   each: connector + checks
                  │
                  ▼  HTTP
   applications/  demo targets we evaluate (e.g. the RAG bot). Evaluated exactly like
@@ -307,49 +307,43 @@ and keeps only in the tab's `sessionStorage`.
 
 `frontend/src/test/pages.test.tsx` walks exactly this path.
 
-## The minimal second plugin: classifier (`backend/app/plugins/classifier`, ADR 0004)
+## Option B conversation plugin
 
-**Why it exists.** It proves R-02 with a pattern of the opposite shape to RAG:
-- metrics that need the whole run;
-- numeric payloads;
-- no LLM.
+The `conversation` plugin's `openai-chat` connector posts model and alternating
+messages to a configurable OpenAI-compatible chat-completions endpoint. A local
+PRNG selects a variant per turn from the case ID and configured simulator seed.
+Every history contains the target's actual assistant turns. Observations retain
+the transcript, standardized refusal text when present, reported model and first
+visible token timing per turn. The core still measures complete connector latency.
 
-It was added in commit `aa71020`, which changes nothing under `backend/app/core`. It is
-not an Option C implementation.
+Deterministic case checks compare replies with per-turn literal anchors and refusal
+expectations. They report goal completion, over-refusal and under-refusal with
+the implicated turns. Refusal uses standardized deltas and case-defined markers.
+The approach has limited detection of mixed replies that also answer an
+out-of-scope question. Run checks report TTFT p50 and p95 over all turns.
+The synthetic bank FAQ LLM is hosted in the application under test.
 
-**Contract.** Any endpoint that answers `POST {"features": {...}}` with
-`{"score": P(label = 1)}` in [0, 1] can be evaluated:
-- **cases:** `expected = {"label": 0 | 1}`;
-- **sensitive attribute:** a case may carry one in `metadata`, which is never sent to
-  the model;
-- **connector `http-prediction`:** it refuses unknown config keys (so `auth_token_env`
-  is refused), credentials in the URL, and non-finite numbers anywhere in the response.
+## Option C classifier plugin
 
-| Check | Scope | Score | Not applicable when |
-|---|---|---|---|
-| `accuracy` | case, pass rate (Wilson interval) | thresholded score = label (threshold 0.5) | never |
-| `auc` | run | ROC AUC with ties as half, seeded stratified bootstrap interval | the run has one class |
-| `selection_rate_ratio` | run | lowest group selection rate / highest | no `sensitive_attribute` declared in `check_config`, one group, or nothing selected |
+The `classifier` plugin extends the HTTP binary prediction contract introduced in
+ADR 0004. It POSTs `{"features": {...}}` and validates a finite probability
+`{"score": P(label = 1)}`. Additional target response fields are preserved.
+The evaluation uses public labels and metadata for scoring. The target receives
+features alone.
 
-**Rules:**
-- **Config.** Each check's `check_config` is validated, so a misspelt key is an ERROR
-  rather than a check silently switched off.
-- **Failed calls.** A failed call makes both run checks ERROR, because a metric over
-  the remaining cases would hide it. A run check has one result, so a policy's
-  `max_error_rate` cannot soften this, while accuracy is tolerated case by case.
-- **Bad data.** A declared attribute missing from a case, or group values of
-  different types that print alike (`1` and `"1"`), are ERRORs.
+| Check | Scope | Result |
+|---|---|---|
+| `accuracy` | Case | Compare the thresholded score with the true label. The pass rate retains its Wilson interval. |
+| `auc`, `f1`, `accuracy_bootstrap` | Run | ROC AUC, positive-class F1 and accuracy with seeded 95% bootstrap intervals. |
+| `brier_score` | Run | Mean squared probability error and reliability bins. |
+| `selection_rate_ratio` | Run | Lowest selection rate divided by highest among declared groups. |
+| `equal_opportunity_gap` | Run | Highest group true positive rate minus lowest. |
+| `psi` | Run | Stability of test probabilities against the same model's held-out validation reference. |
 
-**Not built:**
-- calibration, PSI, F1 and the equal-opportunity gap;
-- an interval on the selection-rate ratio, so its gate is borderline only when the
-  ratio sits exactly on the bound.
-
-**On the deployed service:**
-- `/plugins` lists the classifier;
-- there is no classifier target and no classifier policy, so it cannot be run there;
-- its tests use a seeded synthetic data set and an in-process fixture model
-  (`backend/tests/fixtures/classifier_target.py`).
+Without a declared sensitive attribute both fairness checks return N/A. Failed
+predictions, invalid labels and malformed configurations carry error evidence.
+The same policy applies to both fitted models. Each application registration
+carries its own validation scores for PSI.
 
 ## CLI (`backend/app/cli.py`, the `ai-eval` command)
 

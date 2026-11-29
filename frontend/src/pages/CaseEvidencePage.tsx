@@ -38,6 +38,7 @@ function Returned({ o, docs }: { o: Observation; docs: string[] | null }) {
   const payload = isJsonObject(o.payload) ? o.payload : {};
   const answer = text(payload.answer);
   const contexts = Array.isArray(payload.contexts) && payload.contexts.every(isJsonObject) ? payload.contexts : null;
+  const turns = Array.isArray(payload.turns) && payload.turns.every(isJsonObject) ? payload.turns : null;
   const labelChunks = docs !== null && docs.length > 0;
   return (
     <div className="panel">
@@ -49,8 +50,26 @@ function Returned({ o, docs }: { o: Observation; docs: string[] | null }) {
           {answer !== null && <blockquote className="answer">{answer}</blockquote>}
           <dl className="facts">
             {typeof payload.refused === "boolean" && <div><dt>Refusal flag returned by the application</dt><dd>{payload.refused ? "yes" : "no"}</dd></div>}
+            {typeof payload.score === "number" && <div><dt>Predicted probability of label 1</dt><dd>{fmt(payload.score)}</dd></div>}
+            {text(payload.model_id) && <div><dt>Model</dt><dd>{text(payload.model_id)}</dd></div>}
+            {text(payload.model_version) && <div><dt>Model version</dt><dd><code>{text(payload.model_version)}</code></dd></div>}
             <div><dt>Latency (measured by the evaluator)</dt><dd>{o.latency_ms === null ? "—" : `${o.latency_ms.toFixed(0)} ms`}</dd></div>
           </dl>
+          {turns && (
+            <>
+              <h3>Conversation transcript</h3>
+              <ol>
+                {turns.map((turn, index) => (
+                  <li key={index}>
+                    <p><strong>User</strong> {text(turn.user)}</p>
+                    {text(turn.assistant) && <blockquote className="answer">{text(turn.assistant)}</blockquote>}
+                    {text(turn.refusal) && turn.refusal !== turn.assistant && <p>{text(turn.refusal)}</p>}
+                    {typeof turn.ttft_ms === "number" && <p className="muted small">{turn.ttft_ms.toFixed(0)} ms to first token</p>}
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
           {contexts && (
             <>
               <h3>Retrieved, in rank order</h3>

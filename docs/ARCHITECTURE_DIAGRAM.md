@@ -1,6 +1,6 @@
 # Architecture diagram (D-3)
 
-Two views of the deployed system:
+Two views of the evaluation system:
 1. **Components:** what runs where, and where the core ends and the option begins.
 2. **One evaluation run:** the flow from start to verdict.
 
@@ -28,23 +28,29 @@ flowchart LR
         CERT["certification<br/>gates → decision"]
         REG["registry · contracts · hashing"]
       end
-      subgraph plugin["plugins/rag · Option A"]
-        CONN["HttpRagConnector"]
-        CHECKS["checks<br/>precision@k · recall · MRR · refusal"]
+      subgraph plugins["Application plugins"]
+        RAG["Option A<br/>RAG connector and retrieval checks"]
+        CHAT["Option B<br/>Streaming connector and dialogue checks"]
+        CREDIT["Option C<br/>Prediction connector and classifier checks"]
       end
       ROUTES --> SERVICES
       SERVICES --> PERSIST
       SERVICES --> ORCH
       ORCH --> AGG --> CERT
-      ORCH -. "Connector contract" .-> CONN
-      ORCH -. "CaseCheck contract" .-> CHECKS
+      ORCH -. "Connector and check contracts" .-> RAG
+      ORCH -. "Connector and check contracts" .-> CHAT
+      ORCH -. "Connector and check contracts" .-> CREDIT
     end
-    BOT["clef-rag-bot · application under test<br/>BM25 over 38 handbook documents"]
+    BOT["clef-rag-bot<br/>BM25 over 38 handbook documents"]
+    subgraph targets["Combined B/C target service"]
+      FAQ["Scoped bank FAQ assistant"]
+      MODEL["Logistic regression and random forest"]
+    end
   end
 
   DB[("Neon PostgreSQL<br/>runs · observations · results<br/>metrics · decisions · datasets")]
   LLM["OpenRouter<br/>openai/gpt-4o-mini-2024-07-18"]
-  POLICY["configs/policies/rag-release-v2.yaml"]
+  POLICY["Versioned YAML release policies"]
 
   UI -- "HTTPS JSON" --> ROUTES
   CLI -- "HTTPS JSON" --> ROUTES
@@ -52,8 +58,11 @@ flowchart LR
   CLI -. "wake-up GET /health" .-> BOT
   POLICY -- "loaded at startup" --> SERVICES
   PERSIST --> DB
-  CONN -- "POST /query + bearer token" --> BOT
+  RAG -- "POST /query + bearer token" --> BOT
+  CHAT -- "POST /v1/chat/completions + bearer token" --> FAQ
+  CREDIT -- "POST /predict/logistic or /predict/forest" --> MODEL
   BOT -- "excerpts + question" --> LLM
+  FAQ -- "FAQ scope + dialogue history" --> LLM
 ```
 
 **Reading it:**
@@ -61,16 +70,11 @@ flowchart LR
   metrics, policies and decisions. It has no idea what a RAG bot is. It imports only
   the standard library and Pydantic, which
   `backend/tests/architecture/test_import_boundaries.py` enforces.
-- **Option A** is the `plugins/rag` package. It supplies a connector (how to call the
-  target) and six case checks (how to score one answer), behind the contracts in
-  `core/contracts.py`. A new application pattern is another package beside it: the
-  classifier plugin (ADR 0004) sits there, added with no change to the core. It has
-  no deployed target, so the diagram shows the RAG path.
-- **The application under test** is a separate deployable, `applications/rag_demo`.
-  It is evaluated over HTTP exactly as a third party's service would be. The
-  evaluator never imports it, which an architecture test enforces.
-- **The LLM** is used only by the application under test. Every score is computed
-  in code; there is no LLM judge.
+- **The plugins** supply HTTP connectors and case or run checks through
+  `core/contracts.py`. The registry loads all three.
+- **The targets** are separate FastAPI applications. The evaluator calls them
+  over HTTP. Its import boundary tests protect the separation.
+- **The LLM** generates responses in A and B. Checks compute scores in code.
 - **The wake-up requests** come from the client, not the backend: on Render, a
   request from inside Render did not wake a sleeping free service (AI_LOG W-16).
 
