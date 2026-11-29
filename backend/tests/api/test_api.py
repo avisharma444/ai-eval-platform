@@ -118,7 +118,7 @@ def test_review_publish_run_and_certify_over_http(client):
     assert run["decision"]["status"] == "CERTIFIED"
     assert run["decision"]["exit_code"] == 0
     assert run["policy"] == {"name": "lookup-release", "version": "1",
-                             "checksum": POLICY.checksum}
+                             "checksum": POLICY.checksum, "scope": None}
     assert run["dataset"]["checksum"].startswith("sha256:")
     assert {m["metric_id"] for m in run["metrics"]} >= {"exact_match", "latency_p95_ms"}
 
