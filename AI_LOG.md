@@ -10,6 +10,7 @@ real mistakes are recorded.
 | ChatGPT | First drafts of the V1 system design and the agent-harness plan. |
 | Claude Code (Claude Opus 5.5, desktop app) | The rest of the build. It reviewed the drafts against the brief and wrote the harness (`AGENTS.md`, `CLAUDE.md`, rules, agents, skills, hooks) and the requirements traceability. It then wrote the code and tests of every phase (core, dataset lifecycle, RAG plugin and demo bot, runs and API, dashboard, CLI), the deployment, the draft question set and the docs. |
 | Claude Code subagent `independent-reviewer` | A read-only review of the stored-runs and API work, whose findings were fixed with tests (ADR 0009 §6). The `test-engineer` agent is defined but no use of it is recorded. |
+| Codex | Independent audit of the evaluator, review workflow, metrics and submission claims. After the A–C integration checkpoint, implemented the dashboard and demo-readiness work and rehearsed against the integrated local API. |
 | OpenRouter, `openai/gpt-4o-mini-2024-07-18` | Not a development tool: the LLM inside the application under test, which writes the bot's answers (ADR 0007). |
 
 ## Rules files written for the AI
@@ -20,6 +21,7 @@ real mistakes are recorded.
 - `.claude/agents/{independent-reviewer,test-engineer}.md`.
 - `.claude/skills/{implement-feature,review-architecture,verify-assignment}/SKILL.md`.
 - `.claude/hooks/{protect-files,post-edit-check}.sh`, wired in `.claude/settings.json`.
+- `.claude/settings.json`: the owner enabled `jmo-workflow@jmo-skills` project-wide on 29 November 2026 (`6c4d71c`).
 
 ## Places the AI was wrong
 
@@ -338,6 +340,21 @@ exactly 1.0, but at 600 of the sizes from 1 to 2,000 it gives 0.9999999999999999
 **Lesson.** A green suite says the tests pass, not that they test the right thing. The
 review read the code against the invariants, and the mutation check probed what the
 tests could see; the suite alone caught neither.
+
+### W-19 — Independent audit found gaps in behaviours Claude had marked verified
+
+The existing suite, mutation catalog and earlier Claude reviews did not surface
+four issues reproduced by the independent Codex audit:
+
+| Finding | What showed the gap | Correction |
+|---|---|---|
+| Stale approval (AUD-001) | An approval from an old case view applied to the edited row and enabled publication. | Review is conditional on the displayed content digest. The API returns 409 on changes and the dashboard shows both revisions (`338e7b6`, `8c27a99`). |
+| Publication race (AUD-002) | Concurrent edit and publish on PostgreSQL could leave a published version with an unreviewed row and a mismatched checksum. | Mutations and publication lock the version row before re-reading cases. The tests cover competing operations and JSONB reply digests (`338e7b6`). |
+| Blank non-refusal (AUD-003) | A target returned a blank answer with `refused: false` and could pass. | The RAG connector rejects blank non-refusals. The zero-error gate then fails the release (`b63b71a`). |
+| Evidence mutation (AUD-006) | A plugin changed nested case or observation data after hashing, affecting later checks and persisted output. | Each check receives its own copy and canonical observations are normalized at capture. A follow-up test caught and closed a custom-copy aliasing path (`0ba7d38`, `31ad57e`). |
+
+The integrated mutation catalog has 98 entries. The report distinguishes 97
+named test failures from one collection/import error.
 
 ## Final release owner decisions (29 November 2026)
 

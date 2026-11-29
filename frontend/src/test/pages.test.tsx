@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { createApi, storeKey } from "../api";
 import { App } from "../App";
-import type { Version } from "../types";
+import type { CheckResult, Report, Version } from "../types";
 import { BASE, fakeApi, type Recorded } from "./fakeApi";
 import { CASE_RESULTS, OBSERVATION, PUBLISHED_VERSION, REPORT, RUN, caseRecord } from "./fixtures";
 
@@ -34,9 +34,14 @@ describe("R-12: from the report to the failing case and its cause in two clicks"
     await user.click(failure);                                                      // click 2
     // the bot's answer, shown as the answer (the raw observation block repeats it by design)
     expect(await screen.findByText(/at least 7 days' notice/, { selector: "blockquote" })).toBeInTheDocument();
-    expect(screen.getByText(/How much notice must I give the team/)).toBeInTheDocument();
+    expect(await screen.findByText(/How much notice must I give the team/, { selector: ".question" })).toBeInTheDocument();
     expect(screen.getAllByText("Working Remotely").length).toBeGreaterThan(0);     // what it retrieved
     expect(screen.getByText(/vacation-and-sick-leave, working-remotely/)).toBeInTheDocument(); // what it should have
+    expect(screen.getByText("From a labelled document")).toBeInTheDocument();
+    expect(screen.getByText("sha256:digest-of-q23")).toBeInTheDocument();
+    expect(within(screen.getByRole("row", { name: /context_recall/ })).getByText("observation:q23")).toBeVisible();
+    await user.click(screen.getByText("Raw observation (exactly as stored)"));
+    expect(screen.getByText(/"case_key": "q23"/)).toBeVisible();
   });
 });
 
@@ -50,6 +55,69 @@ describe("run report", () => {
     expect(screen.getAllByText("latency_p95_ms = 3143 breaks the maximum 2000").length).toBeGreaterThan(0);
     expect(screen.getByText(/rag-illustrative v0/)).toBeInTheDocument();
     expect(screen.getByText(/HTTP 200 after 1 attempt/)).toBeInTheDocument();
+    expect(screen.getByText("Not stated (this policy predates scope statements)")).toBeInTheDocument();
+    expect(screen.getAllByText("Not recorded")).toHaveLength(2);
+    expect(within(screen.getByRole("table", { name: "Release gates" }))
+      .getByText("p95 of successful calls, after the warm-up")).toBeInTheDocument();
+  });
+
+  it("pairs frozen scope with the actual dataset and shows stored revisions and refusal subgroups", async () => {
+    const scope = "Document-label retrieval and pooled refusal on the reference benchmark.";
+    const report: Report = {
+      ...REPORT,
+      run: { ...RUN, dataset: { ...RUN.dataset, name: "reviewer-set", number: 2 },
+        policy: { ...RUN.policy, name: "rag-release", version: "2", scope } },
+      manifest: { evaluator_revision: "evaluator-abc123", target_revision: null },
+      metrics: [
+        ...REPORT.metrics,
+        ...[
+          { id: "refusal_correctness", n: 45, value: 43 / 45, low: 0.852, high: 0.988 },
+          { id: "refusal_on_answerable", n: 34, value: 1, low: 0.898, high: 1 },
+          { id: "refusal_on_unanswerable", n: 11, value: 9 / 11, low: 0.523, high: 0.949 },
+        ].map(({ id, n, value, low, high }) => ({
+          ...REPORT.metrics[0], metric_id: id, n, value,
+          interval: { low, high, method: "wilson", confidence: 0.95 },
+          counts: { PASS: Math.round(n * value), FAIL: n - Math.round(n * value), NOT_APPLICABLE: 45 - n, ERROR: 0 },
+        })),
+      ],
+    };
+    fakeApi({ "GET /runs/R1/report": report });
+    renderApp("#/runs/R1");
+
+    const coverage = await screen.findByRole("region", { name: "What this certification covers" });
+    expect(within(coverage).getByText(scope)).toBeVisible();
+    expect(within(coverage).getByText("rag-release v2")).toBeVisible();
+    expect(within(coverage).getByRole("link", { name: "reviewer-set v2" })).toBeVisible();
+    expect(screen.getByText("evaluator-abc123")).toBeVisible();
+    expect(screen.getByText("Not reported")).toBeVisible();
+    expect(screen.getByText("Pooled refusal correctness (answerable + unanswerable)")).toBeVisible();
+    const row = screen.getByRole("row", { name: /refusal_on_unanswerable/ });
+    expect(within(row).getByText("11")).toBeVisible();
+    expect(within(row).getByText("[0.523, 0.949]")).toBeVisible();
+    expect(within(row).getByText(/Wilson/)).toBeVisible();
+    expect(within(row).getByText("Ungated")).toBeVisible();
+    expect(screen.getByText("Non-refusal rate on answerable questions")).toBeVisible();
+  });
+
+  it("opens generic run-level evidence from the failure and lists all run checks on demand", async () => {
+    const failure: CheckResult = { check_id: "custom.check", case_key: null, verdict: "FAIL",
+      score: 0.4, interval: null, reason: "One cohort fell below the threshold.",
+      evidence: { cohorts: [{ label: "A", count: 3 }] }, observation_ref: "observations:*", observation_url: null };
+    const success = { ...failure, check_id: "custom.other", verdict: "PASS", reason: "Other cohort passed." };
+    const { requests } = fakeApi({
+      "GET /runs/R1/report": { ...REPORT, failures: [failure] },
+      "GET /runs/R1/results": [failure, success, CASE_RESULTS[0]],
+    });
+    const user = userEvent.setup();
+    renderApp("#/runs/R1");
+
+    await user.click(await screen.findByText("Run evidence for custom.check"));
+    expect(screen.getByText("observations:*")).toBeVisible();
+    expect(screen.getByText(/"cohorts":/)).toBeVisible();
+    expect(requests.some((r) => r.path === "/runs/R1/results")).toBe(false);
+    await user.click(screen.getByText("Run-level checks"));
+    expect(await screen.findByText("Other cohort passed.")).toBeVisible();
+    expect(screen.queryByText(/none from 'vacation-and-sick-leave'/)).toBeNull();
   });
 
   it("a run without a decision says so and why, and exits 1", async () => {
@@ -62,6 +130,28 @@ describe("run report", () => {
     expect(await screen.findByText("NO DECISION")).toBeInTheDocument();
     expect(screen.getByText(/the service stopped before this run finished/)).toBeInTheDocument();
     expect(screen.getByText("exit code 1")).toBeInTheDocument();
+  });
+
+  it("offers a retry when the report is temporarily unavailable", async () => {
+    let attempts = 0;
+    fakeApi({
+      "GET /runs/R1/report": () => ++attempts === 1
+        ? { status: 503, body: { detail: "Service unavailable" } }
+        : REPORT,
+    });
+    const user = userEvent.setup();
+    renderApp("#/runs/R1");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Service unavailable");
+    await user.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByText("NOT CERTIFIED")).toBeVisible();
+  });
+
+  it("shows observations and check evidence when the dataset version cannot load", async () => {
+    fakeApi({ ...EVIDENCE_ROUTES, "GET /versions/V1": { status: 404, body: { detail: "Unknown version" } } });
+    renderApp("#/runs/R1/cases/q23");
+    expect(await screen.findByText(/Unknown version/)).toBeVisible();
+    expect(screen.getByRole("heading", { name: "What the application returned" })).toBeVisible();
+    expect(screen.getByText("Evidence for context_recall")).toBeVisible();
   });
 
   it("flags borderline gates and low-confidence metrics instead of hiding them", async () => {
@@ -105,6 +195,50 @@ describe("runs list and starting a run", () => {
     const post = requests.find((r) => r.method === "POST")!;
     expect(post.body).toEqual({ application_id: "A1", dataset_version_id: "V1", policy: "rag-illustrative", seed: 7 });
     expect(post.headers["Authorization"]).toBe("Bearer operator-key-0000");
+  });
+
+  it("keeps application selection usable without a matching version and creates a reviewable test set", async () => {
+    storeKey("operator-key-0000");
+    const draft = { ...PUBLISHED_VERSION, id: "V2", status: "DRAFT", checksum: null,
+      case_count: 1, unreviewed: 1, cases: [caseRecord("custom")] };
+    const dataset = { id: "D2", name: "Reviewer set", plugin_id: "rag", description: "", versions: [draft] };
+    const { requests } = fakeApi({
+      "GET /runs": [],
+      "GET /applications": [
+        { id: "A0", name: "Classifier", plugin_id: "classifier", warmup_url: null },
+        { id: "A1", name: "RAG", plugin_id: "rag", warmup_url: null },
+      ],
+      "GET /datasets": [],
+      "GET /policies": [{ name: "rag-release", version: "2", scope: "Scope text", gates: [] }],
+      "POST /datasets": dataset,
+      "POST /versions/V2/cases": (req: Recorded) =>
+        requests.filter((previous) => previous.path === req.path).length === 1
+          ? { status: 503, body: { detail: "Could not save cases" } }
+          : [draft.cases[0]],
+      "GET /versions/V2": draft,
+    });
+    const user = userEvent.setup();
+    renderApp("#/runs");
+
+    const application = await screen.findByLabelText("Application");
+    expect(screen.getByRole("button", { name: "Start run" })).toBeDisabled();
+    await user.selectOptions(application, "A1");
+    await user.click(screen.getByText("Create test set"));
+    await user.type(screen.getByLabelText("Test-set name"), "Reviewer set");
+    await user.click(screen.getByLabelText("Cases (JSON)"));
+    await user.paste('[{"case_key":"custom","input":{}}]');
+    await user.click(screen.getByRole("button", { name: "Create draft for review" }));
+    expect(await screen.findByText("Could not save cases")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Open the saved draft" })).toHaveAttribute("href", "#/versions/V2");
+    await user.click(screen.getByRole("button", { name: "Retry adding cases" }));
+
+    expect(await screen.findByRole("heading", { name: "Version 1 DRAFT" })).toBeVisible();
+    expect(screen.getByText("sha256:digest-of-custom")).toBeInTheDocument();
+    expect(requests.filter((r) => r.method === "POST").map(({ path, body }) => ({ path, body }))).toEqual([
+      { path: "/datasets", body: { name: "Reviewer set", plugin_id: "rag" } },
+      { path: "/versions/V2/cases", body: { cases: [{ case_key: "custom", input: {} }] } },
+      { path: "/versions/V2/cases", body: { cases: [{ case_key: "custom", input: {} }] } },
+    ]);
   });
 });
 

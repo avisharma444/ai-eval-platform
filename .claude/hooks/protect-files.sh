@@ -15,7 +15,7 @@ is_protected() {
   case "$1" in
     *.env.example) return 1 ;;
     *.env|*.env.*|*/.env|*/.env.*) return 0 ;;
-    *data/datasets/published/*) return 0 ;;
+    *data/testsets/rag-policy-v1.jsonl) return 0 ;;
     *docs/REQUIREMENTS.md) return 0 ;;
   esac
   return 1
@@ -24,7 +24,7 @@ is_protected() {
 if [[ "$tool" == "Bash" ]]; then
   cmd="$(field command)"
   # Rough guard against writing to protected paths from the shell.
-  if grep -Eq '(data/datasets/published|docs/REQUIREMENTS\.md|(^|[ /])\.env([. ]|$))' <<<"$cmd" \
+  if grep -Eq '(data/testsets/rag-policy-v1\.jsonl|docs/REQUIREMENTS\.md|(^|[ /])\.env([. ]|$))' <<<"$cmd" \
      && grep -Eq '(>|sed -i|rm |mv |cp |tee |truncate)' <<<"$cmd"; then
     echo "Blocked: this command appears to write to a protected path (.env, published datasets, docs/REQUIREMENTS.md). Ask the human." >&2
     exit 2

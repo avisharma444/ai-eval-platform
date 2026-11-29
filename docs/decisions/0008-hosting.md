@@ -50,9 +50,9 @@ Anyone reviewing the project can read exactly what is deployed and how.
    "might restart a Free web service at any time".
    *For Phase 3:*
    - Run state lives in the database, never only in memory.
-   - On startup, any run left `running` is marked interrupted, and its unfinished
-     cases become `ERROR`. A run is never left silently "running", and never
-     reported as complete.
+   - The initial proposal turned unfinished cases into `ERROR`. ADR 0009
+     supersedes that proposal. Startup marks queued and running runs
+     `INTERRUPTED`. They retain no results or certification decision.
 2. **Cold start versus the connector timeout.** The first request after the bot has
    slept can take longer than the connector's 30 s timeout, and those cases would
    be recorded as `ERROR`. That is a hosting effect, not the bot's behaviour.

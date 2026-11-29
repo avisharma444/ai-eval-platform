@@ -7,7 +7,7 @@ export const RUN: RunSummary = {
   exit_code: 1,
   application: { id: "A1", name: "clef-rag-bot" },
   dataset: { version_id: "V1", dataset_id: "D1", name: "rag-policy-v1", number: 1, checksum: "sha256:21cd360e" },
-  policy: { name: "rag-illustrative", version: "0", checksum: "sha256:770e4868" },
+  policy: { name: "rag-illustrative", version: "0", checksum: "sha256:770e4868", scope: null },
   created_at: "2026-11-28T10:52:00Z",
   started_at: "2026-11-28T10:52:01Z",
   finished_at: "2026-11-28T10:52:33Z",

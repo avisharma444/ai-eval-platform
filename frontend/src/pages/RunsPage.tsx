@@ -1,8 +1,84 @@
 import { useMemo, useState } from "react";
 import type { Api } from "../api";
 import { href } from "../router";
-import type { Application, Dataset, Policy, RunSummary } from "../types";
-import { DecisionBadge, Link, Loading, Problem, StatusBadge, message, shortId, useLoad, when } from "../ui";
+import type { Application, Dataset, Json, Policy, RunSummary, VersionSummary } from "../types";
+import { DataTable, DecisionBadge, Link, Loading, Problem, StatusBadge, isJsonObject, message, shortId, useLoad, when } from "../ui";
+
+function parseCases(source: string): Json[] {
+  let rows: unknown;
+  try {
+    rows = JSON.parse(source);
+  } catch {
+    throw new Error("Enter cases as a valid JSON array.");
+  }
+  if (!Array.isArray(rows) || rows.length === 0) throw new Error("Add at least one case.");
+  const keys = new Set<string>();
+  for (const row of rows) {
+    if (!isJsonObject(row)
+      || typeof row.case_key !== "string" || !/^[A-Za-z0-9._-]{1,200}$/.test(row.case_key)
+      || !isJsonObject(row.input)
+      || (row.expected != null && !isJsonObject(row.expected))
+      || ("metadata" in row && !isJsonObject(row.metadata))
+      || Object.keys(row).some((key) => !["case_key", "input", "expected", "metadata"].includes(key))) {
+      throw new Error("Each case needs a case_key and an input object. Expected and metadata are optional objects.");
+    }
+    if (keys.has(row.case_key)) throw new Error(`Case key '${row.case_key}' is repeated.`);
+    keys.add(row.case_key);
+  }
+  return rows;
+}
+
+function CreateTestSet({ api, app }: { api: Api; app: Application }) {
+  const [name, setName] = useState("");
+  const [source, setSource] = useState("");
+  const [draft, setDraft] = useState<VersionSummary | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  async function create() {
+    if (saving) return;
+    setSaving(true);
+    setProblem(null);
+    try {
+      if (!name.trim()) throw new Error("Enter a test-set name.");
+      const cases = parseCases(source);
+      let version = draft;
+      if (!version) {
+        const dataset = await api.post<Dataset>("/datasets", { name: name.trim(), plugin_id: app.plugin_id });
+        version = dataset.versions.find((v) => v.status === "DRAFT") ?? null;
+        if (!version) throw new Error("The dataset was created without a draft. Check the dataset list.");
+        setDraft(version);
+      }
+      await api.post(`/versions/${encodeURIComponent(version.id)}/cases`, { cases });
+      window.location.hash = href.version(version.id).slice(1);
+    } catch (err) {
+      setProblem(message(err));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <details className="panel">
+      <summary>Create test set</summary>
+      <form className="test-set" onSubmit={(event) => { event.preventDefault(); void create(); }}>
+        <p className="small">Create an unreviewed draft for the <strong>{app.plugin_id}</strong> plugin. Saving requires the operator key.</p>
+        <label>Test-set name
+          <input required maxLength={200} value={name} disabled={saving || draft !== null} onChange={(event) => setName(event.target.value)} />
+        </label>
+        <label>Cases (JSON)
+          <textarea required rows={5} value={source} disabled={saving} aria-describedby="case-format"
+                    onChange={(event) => setSource(event.target.value)} />
+        </label>
+        <p id="case-format" className="muted small">Provide an array. Each case has a unique <code>case_key</code>, an
+          <code> input</code> object, and optional <code>expected</code> and <code>metadata</code> objects.</p>
+        <button type="submit" disabled={saving}>{saving ? "Saving draft…" : draft ? "Retry adding cases" : "Create draft for review"}</button>
+        <Problem text={problem} />
+        {draft && problem && <p className="small"><Link to={href.version(draft.id)}>Open the saved draft</Link></p>}
+      </form>
+    </details>
+  );
+}
 
 function StartRun({ api }: { api: Api }) {
   const options = useLoad(async () => {
@@ -24,32 +100,33 @@ function StartRun({ api }: { api: Api }) {
   const versions = useMemo(
     () =>
       (options.data?.datasets ?? [])
-        .filter((d) => !app || d.plugin_id === app.plugin_id)
+        .filter((d) => d.plugin_id === app?.plugin_id)
         .flatMap((d) => d.versions.filter((v) => v.status === "PUBLISHED").map((v) => ({ ...v, name: d.name }))),
     [options.data, app],
   );
   const version = versions.find((v) => v.id === versionId) ?? versions[0];
-  const chosenPolicy = policy || options.data?.policies[0]?.name || "";
+  const selectedPolicy = options.data?.policies.find((p) => p.name === policy) ?? options.data?.policies[0];
 
   if (options.loading) return <Loading what="applications, datasets and policies" />;
-  if (options.error) return <Problem text={`Cannot offer a new run: ${options.error}`} />;
-  if (!options.data!.apps.length || !versions.length)
-    return <p className="muted">A run needs a registered application and a published dataset version.</p>;
+  if (options.error) return <Problem text={`Cannot offer a new run: ${options.error}`} retry={options.reload} />;
+  if (!options.data || !app) return <p className="muted">Register an application to start a run.</p>;
+  const { apps, policies } = options.data;
 
   async function start() {
+    if (busy || !app || !version || !selectedPolicy) return;
     setProblem(null);
     setBusy(true);
     try {
-      if (app!.warmup_url) {
+      if (app.warmup_url) {
         // Wake a sleeping application from the browser: on Render, requests from the
         // evaluator (inside Render) did not wake a sleeping free service, while a request
         // from outside did. Fire and forget: the evaluator's own warm-up then waits for it
         // to come up. Plain GET, no credentials, opaque response.
-        void fetch(app!.warmup_url, { mode: "no-cors", cache: "no-store", credentials: "omit" })
+        void fetch(app.warmup_url, { mode: "no-cors", cache: "no-store", credentials: "omit" })
           .catch(() => undefined);
       }
       const run = await api.post<RunSummary>("/runs", {
-        application_id: app!.id, dataset_version_id: version!.id, policy: chosenPolicy, seed: Number(seed),
+        application_id: app.id, dataset_version_id: version.id, policy: selectedPolicy.name, seed: Number(seed),
       });
       window.location.hash = href.run(run.id).replace(/^#/, "");
     } catch (err) {
@@ -60,34 +137,41 @@ function StartRun({ api }: { api: Api }) {
   }
 
   return (
+    <>
     <form className="panel start-run" onSubmit={(e) => { e.preventDefault(); void start(); }}>
       <h2>Start a run</h2>
       <div className="fields">
         <label>Application
-          <select value={app?.id} onChange={(e) => setAppId(e.target.value)}>
-            {options.data!.apps.map((a) => <option key={a.id} value={a.id}>{a.name} ({a.plugin_id})</option>)}
+          <select value={app.id} disabled={busy} onChange={(e) => { setAppId(e.target.value); setVersionId(""); setProblem(null); }}>
+            {apps.map((a) => <option key={a.id} value={a.id}>{a.name} ({a.plugin_id})</option>)}
           </select>
         </label>
         <label>Published dataset version
-          <select value={version?.id} onChange={(e) => setVersionId(e.target.value)}>
+          <select value={version?.id ?? ""} disabled={busy || !version} onChange={(e) => setVersionId(e.target.value)}>
+            {!version && <option value="">No compatible published version</option>}
             {versions.map((v) => <option key={v.id} value={v.id}>{v.name} v{v.number} · {v.case_count} cases</option>)}
           </select>
         </label>
         <label>Policy
-          <select value={chosenPolicy} onChange={(e) => setPolicy(e.target.value)}>
-            {options.data!.policies.map((p) => <option key={p.name} value={p.name}>{p.name} v{p.version}</option>)}
+          <select value={selectedPolicy?.name ?? ""} disabled={busy || !selectedPolicy} onChange={(e) => setPolicy(e.target.value)}>
+            {!selectedPolicy && <option value="">No policies available</option>}
+            {policies.map((p) => <option key={p.name} value={p.name}>{p.name} v{p.version}</option>)}
           </select>
         </label>
         <label>Seed
-          <input type="number" min={0} value={seed} onChange={(e) => setSeed(e.target.value)} />
+          <input type="number" required min={0} max={2147483647} disabled={busy} value={seed} onChange={(e) => setSeed(e.target.value)} />
         </label>
       </div>
-      <button type="submit" disabled={busy}>Start run</button>
+      {!version && <p className="small">Publish a compatible version from <Link to={href.datasets()}>Datasets</Link> or create a test set below.</p>}
+      {selectedPolicy?.scope && <p className="small"><strong>Policy scope.</strong> {selectedPolicy.scope}</p>}
+      <button type="submit" disabled={busy || !version || !selectedPolicy}>{busy ? "Starting run…" : "Start run"}</button>
       <p className="muted small">The run executes in the background; its report opens and updates when it finishes.
         A sleeping application is woken first, which can add up to a minute. Calls to an LLM-backed bot cost a
         little each time.</p>
       <Problem text={problem} />
     </form>
+    <CreateTestSet key={app.plugin_id} api={api} app={app} />
+    </>
   );
 }
 
@@ -99,10 +183,10 @@ export function RunsPage({ api }: { api: Api }) {
       <p className="lead">Each run evaluates one published dataset version against one application, under one
         release policy. Open a run to see its decision, then any failing case and its cause.</p>
       {runs.loading && <Loading what="runs" />}
-      <Problem text={runs.error} />
+      <Problem text={runs.error} retry={runs.reload} />
       {runs.data && runs.data.length === 0 && <p className="muted">No runs yet.</p>}
       {runs.data && runs.data.length > 0 && (
-        <table className="grid">
+        <DataTable label="Runs">
           <thead>
             <tr><th>Run</th><th>Status</th><th>Decision</th><th>Exit</th><th>Application</th><th>Dataset</th><th>Policy</th><th>Started</th></tr>
           </thead>
@@ -115,12 +199,12 @@ export function RunsPage({ api }: { api: Api }) {
                 <td>{run.exit_code ?? "—"}</td>
                 <td>{run.application.name}</td>
                 <td>{run.dataset.name} v{run.dataset.number}</td>
-                <td>{run.policy.name}</td>
+                <td>{run.policy.name} v{run.policy.version}</td>
                 <td>{when(run.started_at ?? run.created_at)}</td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataTable>
       )}
       <StartRun api={api} />
     </section>

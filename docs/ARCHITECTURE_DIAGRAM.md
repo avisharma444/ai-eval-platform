@@ -44,7 +44,7 @@ flowchart LR
 
   DB[("Neon PostgreSQL<br/>runs · observations · results<br/>metrics · decisions · datasets")]
   LLM["OpenRouter<br/>openai/gpt-4o-mini-2024-07-18"]
-  POLICY["configs/policies/rag-release.yaml"]
+  POLICY["configs/policies/rag-release-v2.yaml"]
 
   UI -- "HTTPS JSON" --> ROUTES
   CLI -- "HTTPS JSON" --> ROUTES

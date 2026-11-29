@@ -298,6 +298,9 @@ MUTATIONS = [
 ]
 
 survivors = []
+collection_errors = []
+runner_errors = []
+test_failures = 0
 for name, filename, old, new in MUTATIONS:
     path = ROOT / filename if filename.startswith("applications/") else APP / filename
     original = path.read_text()
@@ -312,12 +315,28 @@ for name, filename, old, new in MUTATIONS:
                 break
     finally:
         path.write_text(original)
-    caught = proc.returncode != 0
-    first_fail = next((ln for ln in proc.stdout.splitlines() if ln.startswith("FAILED")), "")
-    print(f"{'CAUGHT ' if caught else 'MISSED '} {name:36s} {first_fail[:120]}")
-    if not caught:
+    output = f"{proc.stdout}\n{proc.stderr}"
+    first_fail = next((ln for ln in output.splitlines() if ln.startswith("FAILED")), "")
+    if proc.returncode in (2, 4, 5) or any(
+        marker in output for marker in ("ERROR collecting", "error during collection")
+    ):
+        collection_errors.append(name)
+        print(f"CAUGHT (collection/import) {name} (pytest exit {proc.returncode})", flush=True)
+    elif proc.returncode == 1 and first_fail:
+        test_failures += 1
+        print(f"CAUGHT (failing test) {name:36s} {first_fail[:120]}", flush=True)
+    elif proc.returncode == 0:
         survivors.append(name)
+        print(f"MISSED {name}", flush=True)
+    else:
+        runner_errors.append(name)
+        print(f"UNVERIFIED {name} (pytest exit {proc.returncode})", flush=True)
 
-print(f"\n{len(MUTATIONS) - len(survivors)}/{len(MUTATIONS)} caught; survivors:",
-      survivors or "none")
-sys.exit(1 if survivors else 0)
+print(f"\n{test_failures + len(collection_errors)}/{len(MUTATIONS)} caught "
+      f"({test_failures} by failing tests, {len(collection_errors)} by collection/import errors); "
+      f"survivors: {survivors or 'none'}")
+if collection_errors:
+    print("Collection/import errors:", ", ".join(collection_errors))
+if runner_errors:
+    print("Runner errors:", ", ".join(runner_errors))
+sys.exit(1 if survivors or runner_errors else 0)

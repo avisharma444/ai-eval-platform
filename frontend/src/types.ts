@@ -51,7 +51,7 @@ export interface RunSummary {
   exit_code: number | null;
   application: { id: string; name: string };
   dataset: { version_id: string; dataset_id: string; name: string; number: number; checksum: string };
-  policy: { name: string; version: string; checksum: string };
+  policy: { name: string; version: string; checksum: string; scope?: string | null };
   created_at: string;
   started_at: string | null;
   finished_at: string | null;
@@ -79,12 +79,18 @@ export interface CheckResult {
   observation_url: string | null;
 }
 
+export interface RunManifest extends Json {
+  core_version?: string;
+  evaluator_revision?: string | null;
+  target_revision?: string | null;
+}
+
 export interface Report {
   run: RunSummary;
   complete: boolean;
   decision: Decision | null;
   warmup: Warmup | null;
-  manifest: Json | null;
+  manifest: RunManifest | null;
   metrics: Metric[];
   verdict_counts: Record<Verdict, number>;
   failures: CheckResult[];
@@ -159,5 +165,6 @@ export interface Policy {
   name: string;
   version: string;
   checksum: string;
+  scope?: string | null;
   gates: { metric: string; min: number | null; max: number | null }[];
 }

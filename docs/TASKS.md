@@ -79,7 +79,7 @@ Phase 3 verification (2026-11-28):
 - [x] RAG demo application: BM25 retrieval, coverage-based refusal, `/query` returns answer + ranked chunks
 - [x] LLM answer generation: OpenRouter, pinned `openai/gpt-4o-mini-2024-07-18`; extractive generator kept as the no-LLM baseline (ADR 0007)
 - [x] RAG plugin: HTTP connector + precision@k, context recall, MRR, refusal correctness (zero `app/core` changes)
-- [x] Question set drafted: 45 questions, 11 unanswerable (3 near-miss), 3 multi-doc (`data/testsets/rag-policy-v1.jsonl`)
+- [x] Question set drafted: 45 questions, 11 unanswerable (3 near-miss), one multi-document case (q23) (`data/testsets/rag-policy-v1.jsonl`)
 - [x] Human review of all 45 questions, then publish: reviewed by Avi Sharma in chat and
   recorded through the deployed API (39 approved, 6 corrected then approved; AI_LOG W-14).
   Published v1, checksum `sha256:21cd360ef3b076d4…`, identical to the repo file (2026-11-28)
@@ -208,3 +208,25 @@ owner's Mac):
   - the mutation check, run in a disposable copy: 87/87 caught, 8 of them new.
 
   Open: owner decision OD-1 (ADR 0011).
+
+- [x] **Step 2, RAG semantics and policy scope, 2026-11-29:** reject blank
+  non-refusals and conflicting chunk IDs, credit each ID once, keep the raw
+  ranked list, show both refusal subgroups, refuse non-finite thresholds, and
+  freeze the scope under `rag-release` v2. The local oracle pass and
+  always-answering fail use the same policy and dataset.
+- [x] **Step 3, canonical evidence and provenance, 2026-11-29:** snapshot cases,
+  normalize connector output before retaining it, copy each check context,
+  and record the evaluator and warm-up target revisions in the run manifest.
+  The A–C integration checkpoint passed 518 backend tests with PostgreSQL,
+  58 bot tests and 31/31 contract probes.
+- [x] **Step 4, dashboard and submission evidence, 2026-11-29:** create and
+  review a test set in the browser, publish and evaluate it, show the frozen
+  scope beside the evaluated dataset, inspect gates and uncertainty, and
+  drill into both case and run-level evidence. Local Chromium used the
+  integrated API and synthetic RAG and classifier targets.
+- [x] **Harness and rehearsal, 2026-11-29:** 7/7 hook checks passed.
+  A disposable mutation run caught 98/98, with 97 named test failures and
+  one collection/import error. The [demo runbook](../.plans/demo-runbook.md)
+  records the local controls and planned deployed walkthrough.
+- [ ] **Stage 5, owner approval:** release the remediation, verify the revisions
+  in deployment, run the fresh live v2 example and record the walkthrough.
