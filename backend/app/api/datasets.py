@@ -2,6 +2,12 @@
 
 The rules live in `app.services.datasets`; these routes only translate. Every write
 needs the operator key.
+
+Every case in a reply carries `content_sha256`, the digest of its content as stored, and
+a review must send it back (ADR 0011). A reply after a write re-reads the case in the
+same transaction, before the commit and with the version lock still held, so the digest
+is that of exactly what is committed: PostgreSQL's JSONB can store a number differently
+from how it was sent (1e20 comes back as an integer).
 """
 
 from __future__ import annotations
@@ -11,6 +17,7 @@ from typing import Any, Literal
 from fastapi import APIRouter
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from app.api.main import OPERATOR, DbSession
 from app.persistence.models import (
@@ -74,10 +81,14 @@ class CaseUpdate(BaseModel):
 
 
 class ReviewIn(BaseModel):
+    """`content_sha256` is the digest of the case as shown to the reviewer. It is optional
+    here only so that leaving it out gives 428 from the service, not a generic 422."""
+
     model_config = STRICT
     reviewer: str = Field(min_length=1, max_length=200)
     decision: Literal["APPROVED", "REJECTED"]
     note: str | None = None
+    content_sha256: str | None = None
 
 
 class PublishIn(BaseModel):
@@ -88,9 +99,18 @@ class PublishIn(BaseModel):
 def case_json(case: TestCaseRecord) -> dict:
     return {"id": case.id, "case_key": case.case_key, "position": case.position,
             "input": case.input, "expected": case.expected, "metadata": case.meta,
+            "content_sha256": datasets.content_digest(case),
             "origin": case.origin, "generator": case.generator,
             "review": {"status": case.review_status, "by": case.reviewed_by,
                        "at": case.reviewed_at, "note": case.review_note}}
+
+
+def stored_case_json(session: Session, case: TestCaseRecord) -> dict:
+    """A case just written, as the database holds it. Call before the commit: the lock is
+    still held, so no other writer can change or delete the row in between."""
+    session.flush()
+    session.refresh(case)
+    return case_json(case)
 
 
 def version_json(version: DatasetVersion, *, with_cases: bool = False) -> dict:
@@ -154,8 +174,9 @@ def add_cases(version_id: str, body: CasesIn, session: DbSession
                                    metadata=r["metadata"], origin=body.origin,
                                    generator=body.generator)
                  for r in rows]
+    reply = [stored_case_json(session, c) for c in added]
     session.commit()
-    return [case_json(c) for c in added]
+    return reply
 
 
 @router.post("/versions/{version_id}/publish", dependencies=OPERATOR)
@@ -168,9 +189,9 @@ def publish(version_id: str, body: PublishIn, session: DbSession) -> dict:
 @router.patch("/cases/{case_id}", dependencies=OPERATOR)
 def update_case(case_id: str, body: CaseUpdate, session: DbSession) -> dict:
     changes = {field: getattr(body, field) for field in body.model_fields_set}
-    case = datasets.update_case(session, case_id, **changes)
+    reply = stored_case_json(session, datasets.update_case(session, case_id, **changes))
     session.commit()
-    return case_json(case)
+    return reply
 
 
 @router.delete("/cases/{case_id}", status_code=204, dependencies=OPERATOR)
@@ -182,6 +203,8 @@ def delete_case(case_id: str, session: DbSession) -> None:
 @router.post("/cases/{case_id}/review", dependencies=OPERATOR)
 def review_case(case_id: str, body: ReviewIn, session: DbSession) -> dict:
     case = datasets.review_case(session, case_id, reviewer=body.reviewer,
-                                decision=ReviewStatus(body.decision), note=body.note)
+                                decision=ReviewStatus(body.decision), note=body.note,
+                                content_sha256=body.content_sha256)
+    reply = stored_case_json(session, case)
     session.commit()
-    return case_json(case)
+    return reply

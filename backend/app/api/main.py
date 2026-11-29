@@ -45,11 +45,18 @@ from app.persistence.database import database_url, make_engine, make_session_fac
 from app.persistence.guards import ImmutableRecordError, install_guards
 from app.plugins import build_registry
 from app.services import runs
-from app.services.errors import ConflictError, InvalidInputError, NotFoundError
+from app.services.errors import (
+    ConflictError,
+    InvalidInputError,
+    NotFoundError,
+    PreconditionRequiredError,
+    StaleReviewError,
+)
 from app.services.policies import DEFAULT_POLICY_DIR, load_policies
 
 logger = logging.getLogger(__name__)
-API_VERSION = "0.1.0"
+# 0.2.0: a review must send the content_sha256 it reviewed (428 / 409; ADR 0011)
+API_VERSION = "0.2.0"
 
 
 def _api_key(explicit: str | None) -> str | None:
@@ -141,8 +148,10 @@ def create_app(
                            allow_headers=["Authorization", "Content-Type"])
 
     for error, status in [(NotFoundError, 404), (ConflictError, 409),
-                          (ImmutableRecordError, 409), (InvalidInputError, 422)]:
+                          (ImmutableRecordError, 409), (InvalidInputError, 422),
+                          (PreconditionRequiredError, 428)]:
         app.add_exception_handler(error, _handler(status))
+    app.add_exception_handler(StaleReviewError, _stale_review)
 
     @app.get("/health")
     def health() -> dict:
@@ -182,3 +191,9 @@ def _handler(status: int):
     async def handle(_request: Request, exc: Exception) -> JSONResponse:
         return JSONResponse(status_code=status, content={"detail": str(exc)})
     return handle
+
+
+async def _stale_review(_request: Request, exc: StaleReviewError) -> JSONResponse:
+    """409 with the current digest, so the dashboard can show what changed."""
+    return JSONResponse(status_code=409, content={"detail": str(exc),
+                                                  "content_sha256": exc.current_sha256})
