@@ -62,7 +62,7 @@ flowchart LR
   the standard library and Pydantic, which
   `backend/tests/architecture/test_import_boundaries.py` enforces.
 - **Option A** is the `plugins/rag` package. It supplies a connector (how to call the
-  target) and four case checks (how to score one answer), behind the contracts in
+  target) and six case checks (how to score one answer), behind the contracts in
   `core/contracts.py`. A new application pattern is another package beside it: the
   classifier plugin (ADR 0004) sits there, added with no change to the core. It has
   no deployed target, so the diagram shows the RAG path.
