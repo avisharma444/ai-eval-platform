@@ -13,6 +13,7 @@ from app.core.enums import (
     Verdict,
 )
 from app.core.exceptions import PolicyError
+from app.core.hashing import sha256_of
 
 
 def metric(metric_id, value, *, interval=None, errors=0, judged=30, low=False):
@@ -109,6 +110,27 @@ def test_policy_needs_at_least_one_gate_and_each_gate_a_bound():
         Gate(metric="x")
     with pytest.raises(ValidationError):
         CertificationPolicy(name="dup", gates=[Gate(metric="x", min=1), Gate(metric="x", max=2)])
+
+
+@pytest.mark.parametrize("bound", ["min", "max"])
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
+def test_gate_rejects_non_finite_bounds(bound, value):
+    with pytest.raises(ValidationError, match=f"deployment_metric.*{bound} must be finite"):
+        Gate.model_validate({"metric": "deployment_metric", bound: value})
+
+
+def test_finite_gate_keeps_its_serialized_bounds():
+    assert Gate(metric="score", min=0.4).model_dump() == {
+        "metric": "score", "min": 0.4, "max": None,
+    }
+
+
+def test_policy_checksum_includes_scope_only_when_set():
+    historical = {"name": "release", "version": "1", "max_error_rate": 0.0,
+                  "gates": [{"metric": "score", "min": 0.4, "max": None}]}
+    scoped = {**historical, "scope": "Certifies the reported score."}
+    assert CertificationPolicy.model_validate(historical).checksum == sha256_of(historical)
+    assert CertificationPolicy.model_validate(scoped).checksum == sha256_of(scoped)
 
 
 def test_gate_is_borderline_when_interval_straddles_threshold():

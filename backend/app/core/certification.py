@@ -7,6 +7,7 @@ this module decides whether that is acceptable.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterable, Mapping
 
 from pydantic import BaseModel, Field, model_validator
@@ -25,6 +26,9 @@ class Gate(BaseModel):
 
     @model_validator(mode="after")
     def _has_bound(self) -> Gate:
+        for name, value in (("min", self.min), ("max", self.max)):
+            if value is not None and not math.isfinite(value):
+                raise ValueError(f"gate on '{self.metric}': {name} must be finite")
         if self.min is None and self.max is None:
             raise ValueError(f"gate on '{self.metric}' needs a min or a max")
         if self.min is not None and self.max is not None and self.min > self.max:
@@ -45,6 +49,7 @@ class CertificationPolicy(BaseModel):
     version: str = "1"
     gates: list[Gate] = Field(min_length=1)
     max_error_rate: float = Field(default=0.0, ge=0.0, le=1.0)
+    scope: str | None = None
 
     @model_validator(mode="after")
     def _unique_metrics(self) -> CertificationPolicy:
@@ -55,7 +60,9 @@ class CertificationPolicy(BaseModel):
 
     @property
     def checksum(self) -> str:
-        return sha256_of(self.model_dump(mode="json"))
+        # Historical policy hashes include null gate bounds and predate the scope field.
+        excluded = {"scope"} if self.scope is None else None
+        return sha256_of(self.model_dump(mode="json", exclude=excluded))
 
 
 class GateResult(BaseModel):

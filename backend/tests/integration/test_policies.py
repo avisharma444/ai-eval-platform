@@ -34,6 +34,19 @@ def test_a_broken_policy_file_stops_startup_naming_the_file(tmp_path):
         load_policies(tmp_path)
 
 
+@pytest.mark.parametrize("bound", ["min", "max"])
+@pytest.mark.parametrize("value", [".nan", ".inf", "-.inf"])
+def test_non_finite_yaml_gate_names_the_file_and_metric(tmp_path, bound, value):
+    (tmp_path / "broken-bound.yaml").write_text(
+        f"name: broken\ngates:\n  - metric: first\n    min: 1\n"
+        f"  - metric: second\n    {bound}: {value}\n"
+    )
+
+    with pytest.raises(PolicyConfigError, match=r"broken-bound\.yaml") as exc:
+        load_policies(tmp_path)
+    assert f"gate on 'second': {bound} must be finite" in str(exc.value)
+
+
 def test_two_files_with_the_same_policy_name_are_refused(tmp_path):
     body = "name: same\ngates:\n  - metric: mrr\n    min: 0.5\n"
     (tmp_path / "a.yaml").write_text(body)
