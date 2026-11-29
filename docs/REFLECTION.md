@@ -1,115 +1,61 @@
 # Research and reflection (D-5)
 
-> **Draft for the owner.** It is written from the project record. Section 1 holds
-> three candidate concepts; the brief asks for one, so keep one and delete the
-> others. Edit the wording of sections 2 and 3 into your own.
+## 1. Report uncertainty alongside eval scores
 
-## 1. A recent concept that influenced the approach
+Evan Miller's 2024 paper treats eval questions as a sample from a larger set of
+possible questions and argues for reporting uncertainty alongside the score.
+That principle guided how we revised the release report. Our first
+implementation bootstrapped per-case scores and pass rates, so a live
+45/45 on pooled refusal correctness produced a point interval of
+`[1.000, 1.000]`. I approved switching pass rates to Wilson intervals. The
+historical live run `494a6424` still passed the 0.95 refusal gate, but its 95%
+interval of `[0.921, 1.000]` made the gate borderline. The core uses a seeded
+bootstrap for mean scores and flags degenerate intervals as low confidence.
+These intervals describe uncertainty under the metric's sampling assumptions.
+Our 45 hand-curated questions give limited evidence about future questions.
+[Adding Error Bars to Evals](https://arxiv.org/abs/2411.00640) ·
+[AI log, W-7 and P-12](../AI_LOG.md) · [Historical live runs](../README.md)
 
-### Candidate A: error bars on evals
+AI accelerated the first implementation, test scaffolding and benchmark
+drafting. During review, I asked for six benchmark corrections, including the
+scope of the first-year learning budget and a case that required two document
+labels when either would have answered the original question. Claude's source
+check had passed the draft. Later, Codex reproduced a stale approval of edited
+content and a PostgreSQL publication race despite the earlier green suite. I
+chose to bind reviews to the displayed content digest and serialize draft
+changes with publication. The audit also found that a plugin could mutate
+nested evidence after hashing. The repair gives each check its own copy and
+preserves the canonical observation. With fixed observations, deterministic
+checks and the same seed, the scores are replayable. Fresh hosted model calls
+and latency can still vary. [Benchmark review](../AI_LOG.md) ·
+[Independent audit](../.plans/audit/AUDIT.md) ·
+[Core evidence and provenance](decisions/0012-evidence-isolation-and-provenance.md)
 
-**The idea.** An eval score is an estimate from a sample of questions, so it should
-be reported with its uncertainty. Miller,
-[*Adding Error Bars to Evals*](https://arxiv.org/abs/2411.00640) (Anthropic, 2024),
-argues for this: treat the questions as draws from a larger population, report a
-standard error beside every score, and plan the eval's size with a power analysis.
+## 2. Leave semantic answer scoring out of the release gate
 
-**Where it shows here:**
-- Every score carries a seeded 95% interval and a low-confidence flag.
-- A release gate whose interval straddles its threshold is flagged borderline, not
-  silently passed.
-- Every metric shows its count of cases.
+I kept the RAG plugin focused on the brief's retrieval and refusal metrics.
+Document labels gave me deterministic scores and failure reasons within 72
+hours. A free-text correctness gate would have needed a scoring rubric and
+validation beyond the reference answers. On q23 the live bot retrieved five
+remote-work chunks and missed the vacation policy. Document recall caught the
+missing source, while the aggregate still certified. The bot borrowed the
+seven-day notice from the remote-work passage and omitted the vacation
+calendar step. Precision uses the returned slots up to k, and retrieval is
+N/A for unanswerable cases. The scores leave passage support and semantic
+correctness unmeasured. The dataset uses 38 public CC0 Clef
+handbook documents as a substitute for the assignment corpus. Recruiter
+confirmation is unrecorded. [Corpus and relevance](decisions/0006-option-a-corpus-and-relevance.md) ·
+[q23 evidence](TECHNICAL.md)
 
-**Where it pushes further than we went:**
-- **The paper prefers analytic standard errors to the bootstrap we used.** At the
-  extremes, both an analytic standard error and our percentile bootstrap claim
-  certainty: at 45/45, both give a zero-width interval. That was W-7. It is now
-  fixed with a Wilson interval, which gives 0.921–1.0.
-- **Power analysis would have told us** before the build that 45 questions cannot
-  separate a refusal rate of 0.95 from one of 1.0.
+## 3. Gate refusal on unanswerable questions separately
 
-### Candidate B: LLM judges are biased, so score in code where you can
-
-**The idea.** Zheng et al.,
-[*Judging LLM-as-a-Judge*](https://arxiv.org/abs/2306.05685) (NeurIPS 2023), found
-that LLM judges agree with people about as often as people agree with each other.
-They also documented position, verbosity and self-enhancement biases.
-[Ragas](https://arxiv.org/abs/2309.15217) (Es et al., EACL 2024) defines RAG metrics
-such as context precision and recall that an LLM computes, with no human-labelled
-ground truth.
-
-**Where it shows here.** We took the opposite trade:
-- each question is labelled with the documents that hold its answer;
-- precision@k, recall and MRR are arithmetic over those labels;
-- refusal is a flag compared with a label.
-
-The scores are reproducible, cost nothing per run, and explain themselves, as in
-"retrieved 5 chunks from 'Working Remotely' and none from 'vacation-and-sick-leave'".
-The price is that the answer text itself is never scored (section 2).
-
-### Candidate C: LLM-written test sets need human review
-
-**The idea.** Generating test cases with an LLM is now common: Ragas, for example,
-ships a test-set generator. A generated case reads well and can still be wrong in
-ways its author cannot see.
-
-**Where it shows here:**
-- **The rule.** Every case starts unreviewed, there is no "approve all", and
-  publishing is refused until a person has reviewed each one.
-- **The evidence.** The 45 questions were written by Claude Code, which had also
-  checked that each answer was supported by a quoted line. The human review still
-  found six expected answers that dropped a condition the handbook states (AI_LOG
-  W-14), such as a limit that applies only in a program's first year. The AI's own
-  check had passed all six.
-
-## 2. One thing deliberately not built, and why
-
-**A score for the answer itself:** correctness against the reference, or grounding in
-the cited chunk.
-
-- **Why not:**
-  - **The brief's Option A metrics are retrieval and refusal,** and both can be
-    computed in code.
-  - **Scoring free text needs either an LLM judge or brittle string rules.** A judge
-    would bring the biases above into the release decision, and it would have to be
-    pinned, versioned and itself evaluated (R-18).
-  - **The time went into making the scores that are required trustworthy instead:**
-    - N/A is never 0, and an error is a failure;
-    - the test set is frozen and reviewed;
-    - The hardening mutation catalog contains 98 entries. Named tests catch
-      97, and one triggers a collection/import error.
-- **What it costs.**
-  - **Case q23:** the bot told a user to give 7 days' notice before a vacation. It
-    took that number from the remote-work passage. The vacation passage was never
-    retrieved: it asks for a week's notice on the shared calendar.
-  - **Right by coincidence.** The answer matches only because a week is 7 days, and
-    it leaves out the calendar step.
-  - **No metric sees the answer at all.** Recall fails for that case, but nothing
-    scores whether the answer is grounded, and the release still certifies.
-- **The next step** would be a grounding check in the RAG plugin, not the core: does
-  each claim in the answer appear in the chunk it cites? It can be done in code for
-  numbers and dates before any judge is needed.
-
-## 3. One improvement given more time
-
-**Gate hallucination on its own.**
-
-- **The problem.** Refusal correctness pools two failure modes in one pass rate:
-  - refusing an answerable question, which is a nuisance;
-  - answering an unanswerable one, which is a likely hallucination.
-- **Why that matters.** At the release gate of 0.95, 2 of the 45 cases may fail, so
-  the bot could answer 2 of the 11 unanswerable questions and still be certified
-  (ADR 0010).
-- **The improvement.** Split it into two metrics in the RAG plugin, over-refusal and
-  answered-unanswerable, and gate the second strictly. No core change is needed: the
-  core already aggregates any pass rate with a Wilson interval.
-- **The catch.** 11 unanswerable cases make a wide interval: 11/11 gives about
-  0.74–1.0. So the honest version of this improvement also needs more unanswerable
-  questions, which means another round of human review.
-
-*(The improvement first drafted here, honest intervals at 100% (W-7), has since been
-built: core 0.2.0.)*
-
-*Status, 29 November 2026. The two refusal subgroups are now reported with
-Wilson intervals on applicable cases. The release gate still uses the pooled
-rate.*
+I kept the subgroup rates diagnostic in v2. A local controlled run illustrates
+why I would revisit that decision. Two missed refusals can leave the pooled
+score at 43/45, above the 0.95 gate, while only 9 of 11 unanswerable questions
+are refused. Even 11/11 gives a 95% Wilson lower bound of about 0.74. I would
+choose an evidence target before collecting cases, add and review a held-out
+set of near misses and other unanswerable questions, then use a versioned
+policy to gate the existing unanswerable-only metric. The RAG plugin already
+emits that rate, and the core can apply the new gate through configuration.
+[Release policy](decisions/0010-release-policy.md) ·
+[Local controlled examples](../backend/tests/integration/test_release_policy_examples.py)
