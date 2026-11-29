@@ -287,3 +287,8 @@ the exact packaged artifact and separated three assertions. A fresh export
 matches the local estimator, the served artifact matches the frozen validation
 reference, and rebuilding in the recorded training environment reproduces the
 original bytes. The artifact hashes on the live service were checked directly.
+
+After the Linux suite passed, CI reached four mutation definitions whose source
+anchors still pointed to the old classifier implementation. The coordinator
+updated the anchors, verified that each injected fault still fails its existing
+test, and added a preflight for all 98 anchors before any mutation is applied.

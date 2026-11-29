@@ -83,3 +83,6 @@ before the evaluator will execute them. The reviewer session remains pending.
   (`sha256:697f05bfec1f954a2713914679b750657f385221b8105401915f9ebf6031101d`)
   and `classifier-release` v1
   (`sha256:ebd8f263d685860a8ec3ffb0d79a06232f10e8479fd9c7bfea1659c01de401a9`).
+- Disposable local fixtures completed the entire evaluator API flow with the
+  real conversation stream and both exported model endpoints. All three reports
+  stored the expected metrics and checksums with zero execution errors.

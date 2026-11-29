@@ -268,7 +268,7 @@ MUTATIONS = [
     ("unsafe target revision is accepted", "services/runs.py",
      'revision != "unknown" and _BUILD_REVISION.fullmatch(revision):',
      'revision != "unknown":'),
-    # -- classifier plugin (ADR 0004) --------------------------------------------------
+    # -- classifier plugin -----------------------------------------------------
     ("AUC counts ties as wins", "plugins/classifier/checks.py",
      "mean_rank = (i + 1 + j) / 2", "mean_rank = j"),
     ("AUC over successful calls only", "plugins/classifier/checks.py",
@@ -276,16 +276,18 @@ MUTATIONS = [
      "        positives, negatives = [], []",
      "        positives, negatives = [], []"),
     ("fairness scored with nothing declared", "plugins/classifier/checks.py",
-     "        if attribute is None:\n", "        if attribute == \"never\":\n"),
+     "    attribute = config.sensitive_attribute\n    if attribute is None:\n",
+     "    attribute = config.sensitive_attribute\n    if False:\n"),
     ("misspelt check config ignored", "plugins/classifier/checks.py",
-     'model_config = ConfigDict(extra="forbid", allow_inf_nan=False)',
-     'model_config = ConfigDict(extra="ignore", allow_inf_nan=False)'),
+     'model_config = ConfigDict(extra="forbid", allow_inf_nan=False, hide_input_in_errors=True)',
+     'model_config = ConfigDict(extra="ignore", allow_inf_nan=False, hide_input_in_errors=True)'),
     ("groups that print alike merged", "plugins/classifier/checks.py",
-     "        if merged:\n", "        if False:\n"),
+     "        if group_types.setdefault(group, type(value)) is not type(value):\n",
+     "        if False:\n"),
     ("overflowing number accepted (classifier)", "plugins/classifier/connector.py",
      "parse_float=_finite_float)", "parse_float=float)"),
     ("missing sensitive attribute skipped", "plugins/classifier/checks.py",
-     "missing = [c.id for c in context.cases if c.metadata.get(attribute) is None]",
+     "missing = [case.id for case in context.cases if case.metadata.get(attribute) is None]",
      "missing = []"),
     ("accuracy ignores the configured threshold", "plugins/classifier/checks.py",
      "predicted = 1 if score >= threshold else 0", "predicted = 1 if score >= 0.5 else 0"),
@@ -297,15 +299,19 @@ MUTATIONS = [
      '    model_config = ConfigDict(extra="ignore")\n\n    url: str'),
 ]
 
-survivors = []
-collection_errors = []
-runner_errors = []
-test_failures = 0
+prepared = []
 for name, filename, old, new in MUTATIONS:
     path = ROOT / filename if filename.startswith("applications/") else APP / filename
     original = path.read_text()
     assert original.count(old) == 1, f"mutation anchor not unique/found: {name}"
-    path.write_text(original.replace(old, new))
+    prepared.append((name, path, original, original.replace(old, new)))
+
+survivors = []
+collection_errors = []
+runner_errors = []
+test_failures = 0
+for name, path, original, mutated in prepared:
+    path.write_text(mutated)
     try:
         python = str(ROOT / "backend/.venv/bin/python")
         for suite in ("backend", "applications/rag_demo"):
