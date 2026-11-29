@@ -5,6 +5,7 @@ from pydantic import ValidationError
 
 from app.core.contracts import CaseContext, Observation, TestCase
 from app.core.enums import Verdict
+from app.plugins import build_registry
 from app.plugins.rag.checks import (
     ContextPrecisionAtK,
     ContextRecall,
@@ -184,6 +185,7 @@ async def test_refusal_correctness_covers_all_four_outcomes(answerable, refused,
         context(answerable=answerable, refused=refused, contexts=chunks("other")))
 
     assert result.verdict is verdict
+    assert "pooled refusal correctness" in result.reason
     assert phrase in result.reason
     assert result.evidence["detection"] == "refused flag"
 
@@ -194,6 +196,42 @@ async def test_refusal_is_detected_from_the_answer_text_when_there_is_no_flag():
 
     assert result.verdict is Verdict.PASS
     assert result.evidence["detection"] == "refusal phrase"
+
+
+@pytest.mark.parametrize(("check_id", "answerable", "refused", "verdict", "phrase"), [
+    ("refusal_on_answerable", True, False, Verdict.PASS, "answered an answerable question"),
+    ("refusal_on_answerable", True, True, Verdict.FAIL, "over-refusal"),
+    ("refusal_on_answerable", False, True, Verdict.NOT_APPLICABLE, "question is unanswerable"),
+    ("refusal_on_unanswerable", False, True, Verdict.PASS, "refused an unanswerable question"),
+    ("refusal_on_unanswerable", False, False, Verdict.FAIL, "documents cannot answer"),
+    ("refusal_on_unanswerable", True, False, Verdict.NOT_APPLICABLE, "question is answerable"),
+])
+async def test_refusal_subgroups_measure_only_their_own_group(
+    check_id, answerable, refused, verdict, phrase,
+):
+    [check] = build_registry().checks("rag", [check_id])
+
+    result = await check.evaluate(context(answerable=answerable, refused=refused))
+
+    assert result.check_id == check_id
+    assert result.verdict is verdict
+    assert phrase in result.reason
+    if verdict is Verdict.NOT_APPLICABLE:
+        assert result.score is None
+    else:
+        assert result.evidence["refused"] is refused
+        assert result.evidence["answerable"] is answerable
+
+
+async def test_subgroups_and_pooled_refusal_use_phrase_detection_without_a_flag():
+    checks = build_registry().checks("rag", ["refusal_correctness", "refusal_on_unanswerable"])
+    ctx = context(answerable=False, answer="insufficient coverage",
+                  check_config={"refusal_patterns": [r"insufficient coverage"]})
+
+    for check in checks:
+        result = await check.evaluate(ctx)
+        assert result.verdict is Verdict.PASS
+        assert result.evidence["detection"] == "refusal phrase"
 
 
 async def test_malformed_expected_values_raise_so_the_core_records_an_error():

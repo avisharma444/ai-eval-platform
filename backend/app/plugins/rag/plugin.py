@@ -8,20 +8,22 @@ from app.plugins.rag.checks import (
     ContextRecall,
     MeanReciprocalRank,
     RefusalCorrectness,
+    RefusalOnAnswerable,
+    RefusalOnUnanswerable,
 )
 from app.plugins.rag.connector import HttpRagConnector
 
 
 class RagPlugin(ApplicationPlugin):
     id = "rag"
-    version = "1.0.0"
+    version = "1.1.0"
     name = "RAG chatbot"
-    description = "Retrieval precision@k, context recall, MRR and refusal correctness."
+    description = "Document-label retrieval and pooled and subgroup refusal behavior."
 
     def __init__(self, transport: httpx.AsyncBaseTransport | None = None) -> None:
         self._connector = HttpRagConnector(transport=transport)
         self._checks = [ContextPrecisionAtK(), ContextRecall(), MeanReciprocalRank(),
-                        RefusalCorrectness()]
+                        RefusalCorrectness(), RefusalOnAnswerable(), RefusalOnUnanswerable()]
 
     def connectors(self):
         return [self._connector]

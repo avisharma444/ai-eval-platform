@@ -71,7 +71,8 @@ async def test_conflicting_text_under_one_chunk_id_is_a_validation_error():
     chunk = VALID["contexts"][0]
     raw = {**VALID, "contexts": [chunk, {**chunk, "text": "untrusted target text"}]}
 
-    with pytest.raises(ValidationError, match="rank 2 repeats a chunk_id with different text") as exc:
+    reason = "rank 2 repeats a chunk_id with different text"
+    with pytest.raises(ValidationError, match=reason) as exc:
         await connector(lambda r: httpx.Response(200, json=raw)).execute(CASE, {"url": URL})
     assert "untrusted target text" not in str(exc.value)
 
@@ -94,15 +95,20 @@ async def test_connector_requires_a_url():
         await connector(lambda r: httpx.Response(200, json=VALID)).execute(CASE, {})
 
 
-def test_rag_plugin_is_registered_with_four_case_level_checks():
+def test_rag_plugin_lists_six_versioned_case_checks_in_order():
     [rag] = [p for p in build_registry().describe() if p["id"] == "rag"]
 
-    assert [c["id"] for c in rag["connectors"]] == ["http"]
+    assert rag["version"] == "1.1.0"
+    assert [(c["id"], c["version"]) for c in rag["connectors"]] == [("http", "1.1.0")]
     checks = {c["id"]: c for c in rag["checks"]}
-    assert list(checks) == ["context_precision_at_k", "context_recall", "mrr",
-                            "refusal_correctness"]
+    assert list(checks) == [
+        "context_precision_at_k", "context_recall", "mrr", "refusal_correctness",
+        "refusal_on_answerable", "refusal_on_unanswerable",
+    ]
+    assert [c["version"] for c in checks.values()] == ["1.1.0"] + ["1.0.0"] * 5
     assert all(c["scope"] == CheckScope.CASE for c in checks.values())
-    assert checks["refusal_correctness"]["aggregation"] == Aggregation.PASS_RATE
+    assert all(checks[name]["aggregation"] == Aggregation.PASS_RATE for name in
+               ("refusal_correctness", "refusal_on_answerable", "refusal_on_unanswerable"))
     assert checks["context_recall"]["aggregation"] == Aggregation.MEAN_SCORE
 
 

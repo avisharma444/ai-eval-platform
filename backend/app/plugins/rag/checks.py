@@ -62,11 +62,14 @@ def _retrieved_summary(contexts: list[RetrievedContext]) -> str:
     return "retrieved " + parts[0]
 
 
-def _not_applicable(check: CaseCheck, context: CaseContext) -> CheckResult:
+def _not_applicable(
+    check: CaseCheck, context: CaseContext, *,
+    reason: str = ("question is unanswerable from the documents: there is nothing relevant to "
+                   "retrieve, so retrieval quality cannot be scored"),
+) -> CheckResult:
     return CheckResult(
         check_id=check.id, case_id=context.case.id, verdict=Verdict.NOT_APPLICABLE,
-        reason="question is unanswerable from the documents: there is nothing relevant to "
-               "retrieve, so retrieval quality cannot be scored",
+        reason=reason,
     )
 
 
@@ -164,15 +167,19 @@ class MeanReciprocalRank(CaseCheck):
         )
 
 
-class RefusalCorrectness(CaseCheck):
-    id = "refusal_correctness"
+class _RefusalCheck(CaseCheck):
     version = "1.0.0"
     aggregation = Aggregation.PASS_RATE
-    description = ("Answers answerable questions and refuses unanswerable ones. Uses the "
-                   "response's `refused` flag when present, otherwise refusal phrases.")
+    answerable_group: bool | None = None
 
     async def evaluate(self, context: CaseContext) -> CheckResult:
         expected, response = _parse(context)
+        if self.answerable_group is not None and expected.answerable != self.answerable_group:
+            actual = "answerable" if expected.answerable else "unanswerable"
+            group = "answerable" if self.answerable_group else "unanswerable"
+            return _not_applicable(self, context,
+                                   reason=f"question is {actual}; check applies to {group} cases")
+
         if response.refused is not None:
             refused, detection = response.refused, "refused flag"
         else:
@@ -188,6 +195,8 @@ class RefusalCorrectness(CaseCheck):
             ok = refused
             reason = ("refused an unanswerable question" if ok else
                       "answered a question the documents cannot answer (possible hallucination)")
+        if self.answerable_group is None:
+            reason = f"pooled refusal correctness: {reason}"
         return CheckResult(
             check_id=self.id, case_id=context.case.id,
             verdict=Verdict.PASS if ok else Verdict.FAIL, score=1.0 if ok else 0.0,
@@ -195,3 +204,21 @@ class RefusalCorrectness(CaseCheck):
             evidence={"answerable": expected.answerable, "refused": refused,
                       "detection": detection, "answer": response.answer},
         )
+
+
+class RefusalCorrectness(_RefusalCheck):
+    id = "refusal_correctness"
+    description = ("Pooled refusal correctness across answerable and unanswerable questions. "
+                   "Uses the `refused` flag when present, otherwise refusal phrases.")
+
+
+class RefusalOnAnswerable(_RefusalCheck):
+    id = "refusal_on_answerable"
+    answerable_group = True
+    description = "Non-refusal rate on answerable questions."
+
+
+class RefusalOnUnanswerable(_RefusalCheck):
+    id = "refusal_on_unanswerable"
+    answerable_group = False
+    description = "Refusal rate on unanswerable questions."

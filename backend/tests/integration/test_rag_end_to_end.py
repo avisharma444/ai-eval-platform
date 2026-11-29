@@ -56,6 +56,8 @@ async def test_core_scores_the_rag_bot_with_honest_verdicts(registry, cases):
         assert result.metrics[check_id].n == answerable
         assert result.metrics[check_id].interval is not None
     assert result.metrics["refusal_correctness"].n == len(cases)
+    assert result.metrics["refusal_on_answerable"].n == answerable
+    assert result.metrics["refusal_on_unanswerable"].n == len(unanswerable)
     assert result.metrics["latency_p95_ms"].value is not None
 
 
