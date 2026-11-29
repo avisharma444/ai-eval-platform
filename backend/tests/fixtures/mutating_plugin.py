@@ -16,6 +16,13 @@ from app.core.contracts import (
 from app.core.enums import Aggregation, Verdict
 
 
+class RetainedList(list):
+    """A JSON-compatible container that keeps its identity when deep-copied."""
+
+    def __deepcopy__(self, memo):
+        return self
+
+
 class EvidenceConnector(Connector):
     id = "evidence"
     version = "1"
@@ -26,7 +33,10 @@ class EvidenceConnector(Connector):
     async def execute(self, case, config):
         if config.get("mutate_case"):
             case.input["steps"].append("changed")
-        output = ConnectorOutput(payload={"nested": {"values": [1]}},
+        values = RetainedList([1]) if config.get("aliased_output") else [1]
+        if config.get("invalid_output"):
+            values.append(object())
+        output = ConnectorOutput(payload={"nested": {"values": values}},
                                  metadata={"tags": ["original"]})
         self.outputs.append(output)
         if config.get("reuse_output"):

@@ -15,6 +15,7 @@ Certification is a separate step (`app.core.certification.certify`).
 from __future__ import annotations
 
 import asyncio
+import json
 import time
 from collections.abc import Sequence
 from copy import deepcopy
@@ -115,9 +116,15 @@ async def _observe(
             async with asyncio.timeout(timeout_s):
                 output = await connector.execute(connector_case, connector_config)
             latency_ms = (time.perf_counter() - start) * 1000
-            if isinstance(output, ConnectorOutput):
-                # Capture the data before another task can reuse the connector's buffers.
-                output = output.model_copy(deep=True)
+            if not isinstance(output, ConnectorOutput):
+                return Observation(case_id=case.id, payload=None, latency_ms=latency_ms,
+                                   error=f"ContractViolation: connector returned "
+                                         f"{type(output).__name__}, expected ConnectorOutput")
+            # Capture only JSON data, even if a connector returned custom containers.
+            encoded = json.dumps((output.payload, output.metadata), allow_nan=False)
+            payload, metadata = json.loads(encoded)
+            return Observation(case_id=case.id, payload=payload, latency_ms=latency_ms,
+                               metadata=metadata)
         except TimeoutError:
             return Observation(case_id=case.id, payload=None, latency_ms=None,
                                error=f"TimeoutError: no response within {timeout_s:g}s")
@@ -125,12 +132,6 @@ async def _observe(
             return Observation(case_id=case.id, payload=None,
                                latency_ms=(time.perf_counter() - start) * 1000,
                                error=_describe_exception(exc))
-    if not isinstance(output, ConnectorOutput):
-        return Observation(case_id=case.id, payload=None, latency_ms=latency_ms,
-                           error=f"ContractViolation: connector returned {type(output).__name__}, "
-                                 "expected ConnectorOutput")
-    return Observation(case_id=case.id, payload=output.payload, latency_ms=latency_ms,
-                       metadata=output.metadata)
 
 
 def _error(check: Check, case_id: str | None, reason: str, ref: str | None) -> CheckResult:
@@ -224,7 +225,8 @@ def _freeze(spec: RunSpec, registry: PluginRegistry) -> tuple[Connector, list[Ch
 
 async def run_evaluation(spec: RunSpec, registry: PluginRegistry) -> RunResult:
     """Execute a run. Raises only for invalid configuration, before any target call."""
-    spec = spec.model_copy(deep=True)
+    # Serialize the Pydantic containers before hashing to detach caller-owned data.
+    spec = RunSpec.model_validate(spec.model_dump())
     connector, checks, manifest = _freeze(spec, registry)
 
     gate = asyncio.Semaphore(spec.concurrency)

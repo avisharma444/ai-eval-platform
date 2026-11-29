@@ -7,7 +7,7 @@ from app.core.hashing import dataset_checksum
 from app.core.orchestrator import run_evaluation
 from app.core.registry import PluginRegistry
 from tests.fixtures.lookup_plugin import ANSWERS, make_cases, make_registry, make_spec
-from tests.fixtures.mutating_plugin import MutatingPlugin, evidence_case
+from tests.fixtures.mutating_plugin import MutatingPlugin, RetainedList, evidence_case
 
 
 def _config(**extra):
@@ -148,6 +148,39 @@ async def test_connector_cannot_mutate_hashed_case_or_keep_a_reference_to_raw_ev
     assert result.results[0].verdict is Verdict.PASS
     assert result.observations[0].payload == {"nested": {"values": [1]}}
     assert result.observations[0].metadata == {"tags": ["original"]}
+
+
+async def test_json_container_with_custom_copy_cannot_share_canonical_case_or_observation():
+    plugin = MutatingPlugin()
+    registry = PluginRegistry()
+    registry.register(plugin)
+    case = evidence_case("first")
+    labels = RetainedList(["original"])
+    case.metadata["labels"] = labels
+    spec = make_spec(plugin_id=plugin.id, connector_id=plugin.connector.id, cases=[case],
+                     connector_config={"aliased_output": True}, check_ids=None)
+
+    result = await run_evaluation(spec, registry)
+
+    assert labels == ["original"]
+    assert result.manifest.dataset_checksum == dataset_checksum([case])
+    assert result.observations[0].payload == {"nested": {"values": [1]}}
+    assert all(r.verdict is Verdict.PASS for r in result.results)
+
+
+async def test_connector_payload_that_cannot_be_stored_as_json_is_an_error():
+    plugin = MutatingPlugin()
+    registry = PluginRegistry()
+    registry.register(plugin)
+    spec = make_spec(plugin_id=plugin.id, connector_id=plugin.connector.id,
+                     cases=[evidence_case("first")], connector_config={"invalid_output": True},
+                     check_ids=["case_sentinel"])
+
+    result = await run_evaluation(spec, registry)
+
+    [observation] = result.observations
+    assert observation.payload is None and observation.error.startswith("TypeError:")
+    assert result.results[0].verdict is Verdict.ERROR
 
 
 async def test_mean_score_check_without_score_becomes_error():

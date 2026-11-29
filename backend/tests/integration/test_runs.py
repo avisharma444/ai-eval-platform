@@ -131,8 +131,10 @@ async def test_mutating_plugin_leaves_persisted_observations_and_cases_intact(db
     registry.register(plugin)
     version_id = published_version(db, plugin_id=plugin.id)
     with db() as s:
-        app = runs.register_application(s, registry, name="mutating-target", plugin_id=plugin.id,
-                                        connector_id=plugin.connector.id, connector_config={})
+        app = runs.register_application(
+            s, registry, name="mutating-target", plugin_id=plugin.id,
+            connector_id=plugin.connector.id, connector_config={"aliased_output": True},
+        )
         policy = CertificationPolicy(name="fixture", gates=[Gate(metric="case_sentinel", min=1)])
         run = runs.create_run(s, registry, application_id=app.id, dataset_version_id=version_id,
                               policy=policy)
