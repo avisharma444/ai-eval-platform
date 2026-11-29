@@ -3,21 +3,32 @@ from __future__ import annotations
 import httpx
 
 from app.core.contracts import ApplicationPlugin
-from app.plugins.classifier.checks import Accuracy, Auc, SelectionRateRatio
+from app.plugins.classifier.checks import (
+    F1,
+    Accuracy,
+    AccuracyBootstrap,
+    Auc,
+    BrierScore,
+    EqualOpportunityGap,
+    Psi,
+    SelectionRateRatio,
+)
 from app.plugins.classifier.connector import HttpPredictionConnector
 
 
 class ClassifierPlugin(ApplicationPlugin):
     id = "classifier"
-    version = "1.0.0"
+    version = "1.1.0"
     name = "Binary classifier"
-    description = ("Accuracy per case; AUC with an interval and a selection-rate ratio "
-                   "over the run. Fairness is not applicable without a declared sensitive "
-                   "attribute.")
+    description = ("Per-case accuracy and run-level discrimination, accuracy, calibration, "
+                   "fairness and score drift.")
 
     def __init__(self, transport: httpx.AsyncBaseTransport | None = None) -> None:
         self._connector = HttpPredictionConnector(transport=transport)
-        self._checks = [Accuracy(), Auc(), SelectionRateRatio()]
+        self._checks = [
+            Accuracy(), Auc(), SelectionRateRatio(), F1(), AccuracyBootstrap(), BrierScore(),
+            EqualOpportunityGap(), Psi(),
+        ]
 
     def connectors(self):
         return [self._connector]

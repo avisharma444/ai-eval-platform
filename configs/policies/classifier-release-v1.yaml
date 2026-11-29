@@ -1,0 +1,23 @@
+name: classifier-release
+version: "1"
+scope: >-
+  These predeclared bounds apply to the benchmark run on the configured dataset
+  at decision threshold 0.5. Fairness compares the declared age groups.
+  PSI compares prediction scores with the evaluated model's validation scores
+  supplied in check_config.psi.reference_scores.
+max_error_rate: 0.0
+gates:
+  - metric: auc
+    min: 0.65
+  - metric: f1
+    min: 0.72
+  - metric: accuracy_bootstrap
+    min: 0.64
+  - metric: brier_score
+    max: 0.24
+  - metric: selection_rate_ratio
+    min: 0.70
+  - metric: equal_opportunity_gap
+    max: 0.20
+  - metric: psi
+    max: 0.25

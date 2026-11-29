@@ -15,6 +15,7 @@ from app.core.registry import PluginRegistry
 from app.persistence.database import Base, make_engine
 from app.plugins import build_registry
 from app.plugins.classifier import ClassifierPlugin
+from app.services.policies import DEFAULT_POLICY_DIR, load_policies
 from tests.fixtures import classifier_target as target
 
 KEY = "operator-key-0000-not-a-real-secret"
@@ -31,14 +32,14 @@ TOLERANT = CertificationPolicy(name="classifier-tolerant", version="1", max_erro
 FIRST_CASE = target.cases()[0]["input"]["features"]
 
 
-def serve(monkeypatch, transport):
+def serve(monkeypatch, transport, *, policies=None):
     monkeypatch.setenv("EVAL_API_KEY", KEY)
     engine = make_engine("sqlite://")
     Base.metadata.create_all(engine)
     registry = PluginRegistry()
     registry.register(ClassifierPlugin(transport=transport))
     app = create_app(engine=engine, registry=registry, api_key=KEY,
-                     policies={p.name: p for p in (RELEASE, FAIR_RELEASE, TOLERANT)})
+                     policies=policies or {p.name: p for p in (RELEASE, FAIR_RELEASE, TOLERANT)})
     return engine, app
 
 
@@ -156,5 +157,62 @@ def test_one_failed_call_fails_the_run_checks_whatever_the_error_tolerance(flaky
     assert "errored" in gates["auc"]["reason"]
 
 
-def test_the_service_registry_offers_both_application_patterns():
-    assert [p["id"] for p in build_registry().describe()] == ["rag", "classifier"]
+def test_the_service_registry_offers_the_classifier_once():
+    assert [p["id"] for p in build_registry().describe()].count("classifier") == 1
+
+
+def test_the_classifier_release_policy_keeps_the_frozen_bounds():
+    policy = load_policies(DEFAULT_POLICY_DIR)["classifier-release"]
+
+    assert policy.version == "1" and policy.max_error_rate == 0.0
+    assert {g.metric: (g.min, g.max) for g in policy.gates} == {
+        "auc": (0.65, None), "f1": (0.72, None), "accuracy_bootstrap": (0.64, None),
+        "brier_score": (None, 0.24), "selection_rate_ratio": (0.70, None),
+        "equal_opportunity_gap": (None, 0.20), "psi": (None, 0.25),
+    }
+
+
+@pytest.mark.parametrize(("reference_scores", "psi_status", "exit_code"), [
+    ([0.2, 0.8], "PASS", 0), ([0.55, 0.65], "FAIL", 1),
+    (None, "INSUFFICIENT_EVIDENCE", 1), (["0.2"], "FAIL", 1),
+])
+def test_the_same_release_policy_uses_each_application_configured_psi_baseline(
+        monkeypatch, capsys, reference_scores, psi_status, exit_code):
+    policy = load_policies(DEFAULT_POLICY_DIR)["classifier-release"]
+    cases = [
+        {"case_key": f"{group}-{label}", "input": {"features": {"probability": probability}},
+         "expected": {"label": label}, "metadata": {"age_group": group}}
+        for group in ("under_30", "30_plus")
+        for label, probability in ((0, 0.2), (1, 0.8))
+    ]
+    engine, app = serve(monkeypatch, target.transport(lambda f: f["probability"]),
+                        policies={policy.name: policy})
+    fairness_config = {"sensitive_attribute": "age_group"}
+    config = {"selection_rate_ratio": fairness_config, "equal_opportunity_gap": fairness_config}
+    if reference_scores is not None:
+        config["psi"] = {"reference_scores": reference_scores}
+    try:
+        with TestClient(app) as client:
+            publish(client, cases)
+            register(client, config)
+            code, report = ai_eval(client, policy.name, capsys)
+    finally:
+        engine.dispose()
+
+    assert code == exit_code
+    gates = {gate["metric"]: gate for gate in report["decision"]["gates"]}
+    assert gates["psi"]["status"] == psi_status
+    assert {gate["status"] for metric, gate in gates.items() if metric != "psi"} == {"PASS"}
+    metrics = {metric["metric_id"]: metric for metric in report["metrics"]}
+    if reference_scores is None:
+        assert "insufficient evidence" in gates["psi"]["reason"]
+    elif reference_scores == ["0.2"]:
+        assert "errored" in gates["psi"]["reason"]
+        assert "reference_scores" in " ".join(metrics["psi"]["notes"])
+        failure = next(f for f in report["failures"] if f["check_id"] == "psi")
+        assert failure["verdict"] == "ERROR"
+        assert failure["observation_ref"] == "observations:*"
+    elif exit_code == 0:
+        assert gates["psi"]["observed"] == pytest.approx(0)
+    else:
+        assert gates["psi"]["observed"] > 0.25
