@@ -12,8 +12,17 @@ workstreams (A to D) that can run in separate workspaces.
 **State when this was written** (29 November 2026):
 - **Base commit:** `a9ea4c7` on `main`, which is also `origin/main`. Nothing has been
   pushed since.
+- **The integration branch is `submission/hardening`.** It is local, has no upstream, and
+  was created by the owner from `a9ea4c7`. It holds one commit, `6c4d71c` "docs: plan
+  submission hardening from independent audit", which adds:
+  - `.plans/`: the audit, handoff, spec, this plan and the workspace prompts;
+  - the `jmo-workflow@jmo-skills` plugin entry in `.claude/settings.json`. The owner
+    chose to commit it, which supersedes spec D26's move to `settings.local.json`.
+- **Every workstream merges back into `submission/hardening`,** and only the
+  coordinator does the merging (§5). `main` changes only in Stage 5.
 - **Workstream A is implemented, but uncommitted,** in the coordinator checkout
-  `~/Desktop/github_projects/ai-eval-platform`. The independent reviewer has reviewed it.
+  `~/Desktop/github_projects/ai-eval-platform`, on top of `submission/hardening`. The
+  independent reviewer has reviewed it.
   - **Backend:** 384 passed, 22 skipped.
   - **Dashboard:** 19 passed.
   - **The audit's `review.py` probe** passes in fixed mode.
@@ -79,10 +88,10 @@ guardrails.
 
 | WS | Name | Findings | Branch | Base | Depends on | Can run in parallel with |
 |---|---|---|---|---|---|---|
-| A | Review and publication integrity | AUD-001, AUD-002 (plus OD-1, a follow-up from the review) | `remediation/a-review-integrity` | `a9ea4c7` | nothing | nothing: it goes first |
-| B | RAG evaluation correctness and policy semantics | AUD-003, AUD-004, AUD-005, AUD-007, AUD-009, AUD-010, AUD-013 | `remediation/b-rag-semantics` | A's final commit | A committed; contracts C-2 to C-4 | C, D-early |
-| C | Core evidence isolation and deployment provenance | AUD-006, AUD-008, AUD-015 (docs only) | `remediation/c-evidence-provenance` | A's final commit | A committed; contracts C-5 to C-7 | B, D-early |
-| D | Dashboard usability and submission evidence | AUD-017 (local example), AUD-018, AUD-021, AUD-022 (facts only), AUD-024 (preparation), AUD-027 | `remediation/d-dashboard-evidence` | A's final commit, rebased onto integration for D-late | D-early: A. D-late: B and C integrated | D-early: with B and C. D-late: nothing |
+| A | Review and publication integrity | AUD-001, AUD-002 (plus OD-1, a follow-up from the review) | `remediation/a-review-integrity` | `submission/hardening` at `6c4d71c` | nothing | nothing: it goes first |
+| B | RAG evaluation correctness and policy semantics | AUD-003, AUD-004, AUD-005, AUD-007, AUD-009, AUD-010, AUD-013 | `remediation/b-rag-semantics` | `submission/hardening` after A is merged | A merged; contracts C-2 to C-4 | C, D-early |
+| C | Core evidence isolation and deployment provenance | AUD-006, AUD-008, AUD-015 (docs only) | `remediation/c-evidence-provenance` | `submission/hardening` after A is merged | A merged; contracts C-5 to C-7 | B, D-early |
+| D | Dashboard usability and submission evidence | AUD-017 (local example), AUD-018, AUD-021, AUD-022 (facts only), AUD-024 (preparation), AUD-027 | `remediation/d-dashboard-evidence` | `submission/hardening` after A is merged; rebased onto it again for D-late | D-early: A merged. D-late: B and C merged | D-early: with B and C. D-late: nothing |
 
 **Out of scope.** These stay disclosed limitations (spec §6):
 - AUD-011, AUD-012, AUD-014, AUD-015 (a code timeout), AUD-020 and AUD-023;
@@ -131,12 +140,13 @@ exceptions are listed under "Shared, by region" below.
 | `docs/decisions/0011-review-integrity.md` (new) | A | |
 | `docs/decisions/0006-*.md`, `0010-*.md` | B | |
 | `docs/decisions/0012-evidence-isolation-and-provenance.md` (new) | C | |
-| `README.md`, `docs/TECHNICAL.md`, `docs/ARCHITECTURE_DIAGRAM.md`, `docs/DEPLOYMENT.md`, `docs/OPEN_QUESTIONS.md`, `docs/decisions/0008-hosting.md`, `AI_LOG.md`, `docs/REFLECTION.md`, `CLAUDE.md`, `.claude/hooks/protect-files.sh` | D | AI_LOG and REFLECTION: facts only (spec D28) |
+| `README.md`, `docs/TECHNICAL.md`, `docs/ARCHITECTURE_DIAGRAM.md`, `docs/DEPLOYMENT.md`, `docs/OPEN_QUESTIONS.md`, `docs/decisions/0003-agent-harness-scope.md` (a dated factual note only), `docs/decisions/0008-hosting.md`, `AI_LOG.md`, `docs/REFLECTION.md`, `CLAUDE.md`, `.claude/hooks/protect-files.sh` | D | AI_LOG and REFLECTION: facts only (spec D28) |
 | `scripts/mutation_check.py` | Shared, by region (C-9) | |
 | `.plans/workspaces/notes/<WS>.md` | Each workstream writes its own | |
 | `.plans/recruiter-clarification-draft.md`, `.plans/demo-runbook.md` | D | |
 | `.plans/audit/**`, `.plans/PROJECT_HANDOFF.md`, `.plans/audit-remediation-spec.md`, `.plans/TASKS.md`, `.plans/workspaces/*.md` | Coordinator only | The audit probes are read-only. Adapt a probe only in a scratch copy |
 | `data/**`, `docs/REQUIREMENTS.md`, `.env*` | **nobody** | |
+| `.claude/settings.json`, `.claude/settings.local.json`, `.claude/agents/**` | **nobody** | The plugin entry was committed in `6c4d71c` |
 
 ## 4. Shared contracts
 
@@ -234,11 +244,17 @@ depends on it.
 ## 5. Execution plan
 
 ```
+integration branch: submission/hardening  (6c4d71c = the plan; main untouched until Stage 5)
+
 Stage 0  coordinator, sequential ──────────────────────────────────────────────┐
-  0.1 finish A: PostgreSQL suite + AUD-002 probe, full mutation run, OD-1, ADR 0011
-  0.2 move the jmo-workflow entry to .claude/settings.local.json (D26, local only)
-  0.3 OWNER OK → branch remediation/a-review-integrity; commit .plans/ + A1–A4(+A5)
-  0.4 coordinator creates worktrees for B, C, D from A's final commit
+  0.1 finish A: PostgreSQL suite + AUD-002 probe ✓, full mutation run ✓,
+      OD-1, ADR 0011
+  0.2 plugin entry: committed in 6c4d71c (owner's decision; supersedes D26) ✓
+  0.3 plan committed on submission/hardening (6c4d71c) ✓
+  0.4 OWNER OK → git switch -c remediation/a-review-integrity (from
+      submission/hardening, carrying A's uncommitted work); commit A1–A4 (+A5)
+  0.5 OWNER OK → coordinator merges A into submission/hardening; verify (§8)
+  0.6 coordinator creates worktrees for B, C, D from submission/hardening
                                                                                  │
 Stage 1  parallel ───────────────────────────────────────────────────────────── ┤
   B  remediation/b-rag-semantics          (core certification.py + RAG plugin)   │
@@ -246,25 +262,27 @@ Stage 1  parallel ────────────────────�
   D-early  remediation/d-dashboard-evidence  (harness, AUD-021 docs, drafts)     │
                                                                                  │
 Stage 2  coordinator, sequential (OWNER OK to merge locally) ────────────────── ┤
-  remediation/integration = A head
+  into submission/hardening:
     merge B  → verify (§8)
-    merge C  → verify (§8)   (C rebased on integration first if needed)          │
+    merge C  → verify (§8)   (C rebased onto submission/hardening first if needed)
                                                                                  │
-Stage 3  D-late, alone: rebase D onto integration; dashboard + shared docs ──── ┤
-  merge D  → verify (§8)                                                         │
+Stage 3  D-late, alone: rebase D onto submission/hardening; dashboard + docs ── ┤
+  merge D into submission/hardening → verify (§8)                                │
                                                                                  │
 Stage 4  whole-remediation verification (§8, full) + Codex re-audit (owner) ─── ┤
                                                                                  │
 Stage 5  OWNER-GATED release (not a workstream) ─────────────────────────────── ┘
-  merge to main, push (redeploys), check /health build.revision, register
-  clef-rag-bot-v2, one live run under rag-release v2, the one-off dataset
-  description update (spec §3.9), record the run in README/TASKS, CI green
+  merge submission/hardening into main, push (redeploys), check /health
+  build.revision, register clef-rag-bot-v2, one live run under rag-release v2,
+  the one-off dataset description update (spec §3.9), record the run in
+  README/TASKS, CI green
 ```
 
 **Why this order.**
 1. **A goes first.** It is nearly done, and it changes `api/main.py`, `types.ts`,
    `styles.css`, `pages.test.tsx`, `test_runs.py` and `test_cli.py`, which C, D and B
-   then edit. Basing everyone on A's commit removes those overlaps.
+   then edit. Merging A into `submission/hardening` before the other worktrees are cut
+   removes those overlaps.
 2. **B and C can run in parallel.** Their files are disjoint (§3), and contracts
    C-2 to C-7 fix every name they share.
    - Both change `backend/app/core`, in different files.
@@ -283,9 +301,9 @@ Stage 5  OWNER-GATED release (not a workstream) ──────────�
    happen only in Stage 5, each with the owner's explicit approval.
 
 **Gates between stages:**
-- **Stage 0 to Stage 1:** A committed; §8 green on A's head; the PostgreSQL suite
-  green; OD-1 answered; worktrees created.
-- **Stage 2, each merge:** §8 green on the integration head, before the next merge.
+- **Stage 0 to Stage 1:** OD-1 answered; A committed and merged into
+  `submission/hardening`; §8 green there, with the PostgreSQL suite; worktrees created.
+- **Stage 2, each merge:** §8 green on `submission/hardening`, before the next merge.
 - **Stage 3 to Stage 4:** D merged; §8 green; the docs reconciled with the notes.
 - **Stage 4 to Stage 5:**
   - the full §8 green, including the PostgreSQL suite, all audit probes in fixed mode,
@@ -300,32 +318,55 @@ Stage 5  OWNER-GATED release (not a workstream) ──────────�
 | OD-1 | Today, a stale approval of **unchanged** content silently overwrites a concurrent rejection, and its note is lost (an independent-review finding). Either bind the review state the reviewer saw (a second precondition field, `review_status`), or record it under AUD-011's "latest decision wins" model. | Finishing A (Stage 0) | Bind the state: a small change inside A's files |
 | OD-2 | The `rag-release` v2 scope wording (spec §3.5 has a proposal) | B's commit B5 | Approve the proposal or edit it |
 | OD-3 | The new dataset description text, and the one production `UPDATE` (spec §3.9) | Stage 5 only | — |
-| OD-4 | Approval to commit on the A branch, including `.plans/` (spec D25), and to merge locally into `remediation/integration` | Stage 0.3 and Stage 2 | — |
-| OD-5 | Stage 5 as a whole: push, deploy, register `clef-rag-bot-v2`, and one paid live run | Stage 5 | — |
+| OD-4 | Approval to create `remediation/a-review-integrity` and commit A1–A4 (+A5), and to merge each workstream locally into `submission/hardening` | Stage 0.4–0.5 and Stages 2–3 | — |
+| OD-5 | Stage 5 as a whole: merge into `main`, push, deploy, register `clef-rag-bot-v2`, and one paid live run | Stage 5 | — |
+
+**Decided since the spec:**
+- **The `jmo-workflow@jmo-skills` plugin entry stays in the committed
+  `.claude/settings.json`** (commit `6c4d71c`, the owner's choice, 29 November 2026).
+  This supersedes spec D26. D records it as a fact in AI_LOG's rules-files list and in
+  ADR 0003.
+- **The integration branch is `submission/hardening`,** not the `remediation/integration`
+  an earlier draft of this plan named.
 
 ## 7. Local environment recipes
 
-### 7.1 Create a workspace (coordinator, Stage 0.4)
+### 7.1 Create a workspace (coordinator, Stage 0.6)
+
+Run this only after A is merged into `submission/hardening` (Stage 0.5):
 
 ```bash
 cd ~/Desktop/github_projects/ai-eval-platform
 ```
 
 ```bash
-git worktree add ../ai-eval-ws-b -b remediation/b-rag-semantics remediation/a-review-integrity
+git worktree add ../ai-eval-ws-b -b remediation/b-rag-semantics submission/hardening
 ```
 
 ```bash
-git worktree add ../ai-eval-ws-c -b remediation/c-evidence-provenance remediation/a-review-integrity
+git worktree add ../ai-eval-ws-c -b remediation/c-evidence-provenance submission/hardening
 ```
 
 ```bash
-git worktree add ../ai-eval-ws-d -b remediation/d-dashboard-evidence remediation/a-review-integrity
+git worktree add ../ai-eval-ws-d -b remediation/d-dashboard-evidence submission/hardening
 ```
 
 Each worktree gets its own venv: run `make setup` in it, and for D also
-`cd frontend && npm ci`. `.plans/` is present only if it was committed in Stage 0.3.
-Otherwise copy it into the worktree, untracked.
+`cd frontend && npm ci`. `.plans/` is committed (`6c4d71c`), so every worktree has it.
+
+### 7.1a Merge a workstream (coordinator only, with the owner's OK)
+
+Use one `--no-ff` merge per workstream, so each stays visible in the history:
+
+```bash
+git switch submission/hardening
+```
+
+```bash
+git merge --no-ff remediation/b-rag-semantics
+```
+
+Then run §8 before the next merge. Never merge into `main` outside Stage 5.
 
 ### 7.2 Environment hygiene, in every shell
 
@@ -411,7 +452,7 @@ Then the audit probes, from the repo root, with `backend/.venv/bin/python -W ign
   errors reported separately;
 - `/review-architecture`;
 - `/verify-assignment`;
-- the `independent-reviewer` agent on `git diff a9ea4c7..remediation/integration`;
+- the `independent-reviewer` agent on `git diff 6c4d71c..submission/hardening` (the code since the plan commit);
 - the owner's Codex re-audit of the same diff.
 
 **Pinned values that must hold at every merge:**
@@ -437,11 +478,15 @@ Then the audit probes, from the repo root, with `backend/.venv/bin/python -W ign
     - All 5 new A entries were caught by named tests.
   - [ ] OD-1;
   - [ ] ADR 0011.
-- [ ] Stage 0.2: `jmo-workflow` moved to `.claude/settings.local.json`.
-- [ ] Stage 0.3: A committed (OD-4).
-- [ ] Stage 0.4: worktrees B, C and D created.
+- [x] Stage 0.2: the plugin entry is kept in the committed `.claude/settings.json`
+  (`6c4d71c`; the owner's choice, superseding D26).
+- [x] Stage 0.3: the plan committed on `submission/hardening` (`6c4d71c`).
+- [ ] Stage 0.4: `remediation/a-review-integrity` created and A1–A4 (+A5) committed (OD-4).
+- [ ] Stage 0.5: A merged into `submission/hardening` and verified (OD-4).
+- [ ] Stage 0.6: worktrees B, C and D created from `submission/hardening`.
 - [ ] Stage 1: B done, C done, D-early done.
-- [ ] Stage 2: B merged and verified; C merged and verified.
-- [ ] Stage 3: D-late done, merged and verified.
+- [ ] Stage 2: B, then C, merged into `submission/hardening` and verified.
+- [ ] Stage 3: D-late done, merged into `submission/hardening` and verified.
 - [ ] Stage 4: full verification, independent review, and the Codex re-audit.
-- [ ] Stage 5: the owner-gated release (OD-3, OD-5).
+- [ ] Stage 5: the owner-gated release: `submission/hardening` into `main`, push, live
+  steps (OD-3, OD-5).

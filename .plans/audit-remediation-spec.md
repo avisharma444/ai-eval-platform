@@ -48,7 +48,7 @@ default stands unless the owner vetoes it.
 | D23 | Live service afterwards | **Push, redeploy, register `clef-rag-bot-v2`,** and make **one live run under `rag-release` v2** for a fresh certified example with provenance. The same-policy not-certified example comes from the local stress fixtures. No live failing run. | owner |
 | D24 | Recording this in AI_LOG | **One consolidated entry, W-19,** and Codex is added to the Tools table. | owner |
 | D25 | `.plans/` | **Committed together with the remediation,** when the owner says so. | owner |
-| D26 | The `jmo-workflow` plugin entry | **Moved to `.claude/settings.local.json`** (already git-ignored), so the committed `.claude/settings.json` matches ADR 0003. | owner |
+| D26 | The `jmo-workflow` plugin entry | ~~Moved to `.claude/settings.local.json`~~. **Superseded on 29 November 2026:** the owner committed the entry in `.claude/settings.json` (commit `6c4d71c`); D records it as a fact in AI_LOG and ADR 0003 (`.plans/TASKS.md` §6). | owner |
 | D27 | Recruiter clarification | **Claude drafts a short note; the owner decides whether to send it.** The documented assumptions stay either way. | owner |
 | D28 | The owner's drafts (REFLECTION, AI_LOG) | **Facts only.** Claude corrects numbers and statuses and adds W-19. It never chooses the D-5 concept, rewrites the owner's wording, or fills a "Human review" line. | owner |
 | D29 | Demo preparation | **A rehearsal runbook in `.plans/`** (§3.11). | owner |
@@ -328,8 +328,8 @@ The audit script asserts the old baseline, so compare by hand, or add a
     collection error") from one caught by a named failing test;
   - add mutation anchors for every fix in §3.1 to §3.6;
   - keep the existing 79, updating any anchor the fixes move.
-- **Settings (D26):** move the `jmo-workflow` entry from `.claude/settings.json` to
-  `.claude/settings.local.json`.
+- **Settings (D26, superseded):** the `jmo-workflow` entry stays committed in
+  `.claude/settings.json` (`6c4d71c`), by the owner's choice.
 
 ### 3.8 Documentation corrections: AUD-005, 009, 010, 013, 018 and 021
 

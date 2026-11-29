@@ -29,16 +29,22 @@ version with an UNREVIEWED case and a mismatched checksum.
 ## Where you work and the branch
 
 **The implementation already exists, uncommitted,** in the coordinator checkout
-`~/Desktop/github_projects/ai-eval-platform` on `main` at `a9ea4c7`. Work there, not in
-a new worktree, or the uncommitted changes are lost.
+`~/Desktop/github_projects/ai-eval-platform`. That checkout is on the integration branch
+`submission/hardening`, whose head `6c4d71c` holds the plan (`.plans/`) and the committed
+plugin entry in `.claude/settings.json`. Work there, not in a new worktree, or the
+uncommitted changes are lost.
 
-1. `git status` must show the A files listed below as modified. Also expected:
-   `.claude/settings.json` modified, and `.plans/` untracked.
-2. **Before committing anything,** move the `"enabledPlugins": {"jmo-workflow@jmo-skills":
-   true}` entry out of `.claude/settings.json` into `.claude/settings.local.json`, which
-   is git-ignored (spec D26). Then confirm `git diff .claude/settings.json` is empty.
+1. **Check the starting point.**
+   - `git branch --show-current` prints `submission/hardening`.
+   - `git log --oneline -1` shows `6c4d71c`.
+   - `git status --short` shows only the A files listed below as modified. Nothing under
+     `.plans/` or `.claude/` should appear.
+2. **Leave the plugin entry alone.** The `jmo-workflow@jmo-skills` entry in
+   `.claude/settings.json` was committed in `6c4d71c` by the owner's choice, which
+   supersedes spec D26. Do not move it or edit the file.
 3. **Only with the owner's explicit approval (OD-4),** run
-   `git switch -c remediation/a-review-integrity`. This keeps the working-tree changes.
+   `git switch -c remediation/a-review-integrity`. This branches from
+   `submission/hardening` and keeps the working-tree changes.
 
 ## What is already implemented (verify it; don't rewrite it)
 
@@ -178,8 +184,7 @@ block, 84 in total.
 - in `docs/TASKS.md`: the Phase 6 "Step 1" bullet;
 - `docs/decisions/0011-review-integrity.md` (new);
 - in `scripts/mutation_check.py`: entries inside the "dataset lifecycle" block;
-- `.plans/workspaces/notes/A.md`;
-- `.claude/settings.local.json` (local, never committed).
+- `.plans/workspaces/notes/A.md`.
 
 **Must remain untouched:**
 - everything under `backend/app/core/`, `backend/app/plugins/` and
@@ -192,6 +197,8 @@ block, 84 in total.
 - `.claude/hooks/`;
 - `docs/REQUIREMENTS.md`, `.env*`;
 - `.plans/audit/**`. The probes are read-only; adapt them only in scratch copies.
+- `.claude/settings.json` and `.claude/settings.local.json`. The plugin entry was
+  committed in `6c4d71c`.
 
 ## Contracts
 
@@ -246,25 +253,25 @@ mutation check in a disposable copy as §7.4 describes.
 Only after the owner approves (OD-4). Stage by path; each commit must pass
 `make test`.
 
-1. **A0, "Plans: the independent audit, handoff, spec and workstream plan":** `.plans/`
-   only, if the owner approves committing it now (spec D25). Otherwise the coordinator
-   copies `.plans/` into each worktree.
-2. **A1, "Reviews name the content they reviewed; publication is serialised (AUD-001,
+The plan itself is already committed: `6c4d71c` on `submission/hardening`.
+
+1. **A1, "Reviews name the content they reviewed; publication is serialised (AUD-001,
    AUD-002)":** the backend files and backend tests above.
-3. **A2, "Dashboard: stale reviews reload and show what changed":** the frontend files
+2. **A2, "Dashboard: stale reviews reload and show what changed":** the frontend files
    above.
-4. **A3, "Mutation check: review integrity":** `scripts/mutation_check.py`.
-5. **A4, "Docs: review integrity (ADR 0011, acceptance 43–44)":** the docs above.
-6. **A5 (only if OD-1 binds the state), "Reviews also name the review state they
+3. **A3, "Mutation check: review integrity":** `scripts/mutation_check.py`.
+4. **A4, "Docs: review integrity (ADR 0011, acceptance 43–44)":** the docs above.
+5. **A5 (only if OD-1 binds the state), "Reviews also name the review state they
    saw":** its backend, frontend and tests together, plus the matching docs touch-up.
 
-**Never push or merge.** The coordinator merges locally, and the owner decides on
-`main`.
+**Never push or merge.** The coordinator merges A into `submission/hardening` locally,
+with the owner's OK. The owner decides on `main` (Stage 5).
 
 ## Integration
 
-**A is merged first, and it is the base of everything else.** B, C and D branch from
-A's final commit. When you finish, report:
+**A is merged first, and it is the base of everything else.** The coordinator merges
+`remediation/a-review-integrity` into `submission/hardening` with `--no-ff`, and then
+cuts B, C and D from `submission/hardening`. When you finish, report:
 - the final commit hash;
 - the test summary lines;
 - the PostgreSQL and probe outcomes;

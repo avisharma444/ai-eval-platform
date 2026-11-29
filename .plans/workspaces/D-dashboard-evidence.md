@@ -8,7 +8,8 @@ a deployed, pattern-agnostic AI evaluation and release-certification service:
 **You work in two phases:**
 - **D-early** runs in parallel with workstreams B and C, and touches only files nobody
   else owns.
-- **D-late** runs alone, after B and C are merged into `remediation/integration`.
+- **D-late** runs alone, after B and C are merged into the integration branch
+  `submission/hardening`.
 
 You start without earlier context. Read these first:
 1. `.plans/TASKS.md`: the rules (§1), ownership (§3), contracts (§4) and plan (§5).
@@ -39,8 +40,8 @@ You start without earlier context. Read these first:
 - **Setup:** run `make setup`, then `cd frontend && npm ci`, plus the hygiene in
   `.plans/TASKS.md` §7.2.
 - **D-late:** when the coordinator says B and C are merged, rebase onto
-  `remediation/integration` only on the coordinator's instruction:
-  `git rebase remediation/integration`. Then re-run the verification.
+  `submission/hardening` only on the coordinator's instruction:
+  `git rebase submission/hardening`. Then re-run the verification.
 
 ## File ownership
 
@@ -52,6 +53,7 @@ You start without earlier context. Read these first:
 - `docs/ARCHITECTURE.md`: only the warm-up paragraph in "Option A: RAG plugin and demo
   bot";
 - `docs/decisions/0008-hosting.md`: the "unfinished cases become ERROR" passage;
+- `docs/decisions/0003-agent-harness-scope.md`: one dated factual note only (item 3a);
 - `docs/DEPLOYMENT.md`, `docs/OPEN_QUESTIONS.md`;
 - new `.plans/recruiter-clarification-draft.md` and `.plans/demo-runbook.md`;
 - `.plans/workspaces/notes/D.md`.
@@ -138,6 +140,14 @@ wording and the commands for the docs come from.
    - In ADR 0008, mark the "unfinished cases become `ERROR`" passage as superseded: an
      interrupted run keeps no results and no decision (ADR 0009).
    - Keep the historical rationale, labelled as historical.
+3a. **ADR 0003, a factual note.** Add one dated note to
+    `docs/decisions/0003-agent-harness-scope.md`. On 29 November 2026 the owner enabled
+    the third-party `jmo-workflow@jmo-skills` plugin project-wide in the committed
+    `.claude/settings.json` (commit `6c4d71c`). The remediation spec was produced by
+    following that plugin's `interview` skill instructions by hand: the command itself was
+    not loaded in that session. Do not edit the settings file, and do not re-argue the
+    ADR's decision. Record the fact, and that it differs from the ADR's original "nothing
+    installed" stance.
 4. **`docs/DEPLOYMENT.md`.** Add a "Releasing the remediation" section describing,
    without executing:
    - the dashboard and API must deploy from the same push, because API 0.2.0 refuses
@@ -221,6 +231,9 @@ These run after B and C are integrated.
       missed. That covers the stale approval, the publish race, blank answers and
       evidence mutation. Then how each was fixed, with commit hashes;
     - add Codex (the independent audit) to the Tools table;
+    - add `.claude/settings.json`'s committed `jmo-workflow@jmo-skills` plugin entry to
+      the "Rules files written for the AI" list, as a fact: enabled project-wide by the
+      owner on 29 November 2026, in commit `6c4d71c`;
     - correct stale counts.
     - **Do not** fill any "Human review" line, choose anything, or rewrite the owner's
       words.
@@ -282,7 +295,7 @@ On your branch only. Each commit must pass the suites.
      mutation runner.
   2. **D2, "Docs: correct the multi-document count, warm-up storage and interruption
      (AUD-021)":** `docs/TASKS.md` (Phase 4 line), the ARCHITECTURE warm-up paragraph,
-     ADR 0008.
+     ADR 0008, and the ADR 0003 note (item 3a).
   3. **D3, "Docs: release steps, open questions, recruiter draft and demo runbook":**
      `DEPLOYMENT.md`, `OPEN_QUESTIONS.md`, and the two `.plans/` drafts.
 - **D-late, after the rebase:**
@@ -298,7 +311,7 @@ On your branch only. Each commit must pass the suites.
 
 ## Integration
 
-- **D-early's commits** are rebased with D-late's onto `remediation/integration`.
+- **D-early's commits** are rebased with D-late's onto `submission/hardening`.
 - **The coordinator merges D last,** then runs Stage 4 (`.plans/TASKS.md` §8, the full
   set).
 - **The live-run line in the README** is filled in Stage 5, by the owner or the

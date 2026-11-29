@@ -31,10 +31,11 @@ without earlier context. Read these first:
 ## Branch and worktree
 
 - **Worktree:** the coordinator creates `../ai-eval-ws-b` on branch
-  `remediation/b-rag-semantics`, from A's final commit
-  (`remediation/a-review-integrity`).
+  `remediation/b-rag-semantics`, from the integration branch `submission/hardening`,
+  after A is merged into it (`.plans/TASKS.md` §5, Stage 0.6).
 - **Setup:** run `make setup` inside it, plus the hygiene in `.plans/TASKS.md` §7.2.
-- **Check before starting:** `git log --oneline -3` shows A's commits, and
+- **Check before starting:** `git log --oneline -5` shows A's merge into
+  `submission/hardening` above `6c4d71c` (the plan commit), and
   `backend/app/api/main.py` contains `API_VERSION = "0.2.0"`.
 
 ## File ownership
@@ -255,7 +256,7 @@ On your branch only, in this order. Each commit must pass `make test`.
 
 ## Integration
 
-The coordinator merges B into `remediation/integration` first, then C. Your notes file
+The coordinator merges B into `submission/hardening` first (`--no-ff`), then C. Your notes file
 must give D:
 - the new and changed test names, for the acceptance rows;
 - the README and TECHNICAL wording for the metrics, the scope and the subgroups;

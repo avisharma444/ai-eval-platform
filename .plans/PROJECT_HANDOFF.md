@@ -1,5 +1,14 @@
 # Project handoff: ai-eval-platform
 
+> **A snapshot from the morning of 29 November 2026.** For the live plan and status,
+> read `.plans/TASKS.md`. Since this was written:
+> - this file and the rest of `.plans/` are committed (`6c4d71c`) on the integration
+>   branch `submission/hardening`;
+> - the `jmo-workflow` plugin entry in `.claude/settings.json` is committed, by the
+>   owner's choice;
+> - workstream A (AUD-001, AUD-002) is implemented and verified, but not yet
+>   committed.
+
 **Purpose.** This document lets a new Claude Code or Codex session continue the project
 without the earlier conversation. It reconciles the project's own record (docs, ADRs,
 `AI_LOG.md`, tests) with the independent Codex audit in `.plans/audit/`. Where the two

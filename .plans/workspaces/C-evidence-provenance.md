@@ -28,10 +28,11 @@ without earlier context. Read these first:
 ## Branch and worktree
 
 - **Worktree:** the coordinator creates `../ai-eval-ws-c` on branch
-  `remediation/c-evidence-provenance`, from A's final commit
-  (`remediation/a-review-integrity`).
+  `remediation/c-evidence-provenance`, from the integration branch `submission/hardening`,
+  after A is merged into it (`.plans/TASKS.md` §5, Stage 0.6).
 - **Setup:** run `make setup` inside it, plus the hygiene in `.plans/TASKS.md` §7.2.
-- **Check before starting:** `git log --oneline -3` shows A's commits, and
+- **Check before starting:** `git log --oneline -5` shows A's merge into
+  `submission/hardening` above `6c4d71c` (the plan commit), and
   `backend/app/api/main.py` has `API_VERSION = "0.2.0"`.
 
 ## File ownership
@@ -225,8 +226,9 @@ On your branch only. Each commit must pass `make test`.
 
 ## Integration
 
-The coordinator merges B first, then C. If B is already merged when you finish, the
-coordinator may ask you to rebase onto `remediation/integration` and re-run the
+The coordinator merges B into `submission/hardening` first, then C (`--no-ff`). If B
+is already merged when you finish, the coordinator may ask you to rebase onto
+`submission/hardening` and re-run the
 verification. Do not rebase on your own.
 
 Your notes must give D:
