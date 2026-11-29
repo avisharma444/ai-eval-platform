@@ -50,6 +50,28 @@ MUTATIONS = [
     ("drafts can be run", "services/datasets.py",
      "if version.status is not VersionStatus.PUBLISHED or version.checksum is None:",
      "if False:"),
+    # review and publication integrity (AUD-001, AUD-002, ADR 0011)
+    ("review ignores the content digest", "services/datasets.py",
+     "    if content_sha256 != current:\n", "    if False:\n"),
+    ("review accepts a missing digest", "services/datasets.py",
+     "    if content_sha256 is None or not content_sha256.strip():\n", "    if False:\n"),
+    ("stale review hides the current digest", "api/main.py",
+     '"content_sha256": exc.current_sha256}', "}"),
+    ("draft changes take no version lock", "services/datasets.py",
+     ".with_for_update()", ""),
+    ("a change trusts a cached draft status", "services/datasets.py",
+     ".with_for_update()\n        .execution_options(populate_existing=True)",
+     ".with_for_update()"),
+    ("publish trusts its session's cached cases", "services/datasets.py",
+     "        .order_by(TestCaseRecord.position, TestCaseRecord.case_key)\n"
+     "        .execution_options(populate_existing=True)",
+     "        .order_by(TestCaseRecord.position, TestCaseRecord.case_key)"),
+    ("review trusts its session's cached case", "services/datasets.py",
+     "select(TestCaseRecord).where(TestCaseRecord.id == case_id)\n"
+     "        .execution_options(populate_existing=True)",
+     "select(TestCaseRecord).where(TestCaseRecord.id == case_id)"),
+    ("cases accept NaN and infinity", "services/datasets.py",
+     "    _require_finite(input=input, expected=expected, metadata=metadata)\n", ""),
     # the original (buggy) guard: committed status read from in-memory attribute history,
     # which is empty once the object has been expired, e.g. after a rollback
     ("guard trusts attribute history", "persistence/guards.py",
