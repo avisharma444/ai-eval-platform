@@ -24,6 +24,7 @@ from app.persistence.models import (
 from app.services import datasets, runs
 from app.services.errors import ConflictError, InvalidInputError
 from tests.fixtures.lookup_plugin import ANSWERS, QA, WELL_BEHAVED, LookupPlugin
+from tests.fixtures.mutating_plugin import MutatingPlugin
 
 POLICY = CertificationPolicy(name="lookup-release", version="1",
                              gates=[Gate(metric="exact_match", min=0.9),
@@ -121,6 +122,43 @@ async def test_every_stored_result_has_a_reason_and_points_at_its_observation(db
             if result.case_key is not None:
                 assert result.observation_ref == f"observation:{result.case_key}"
                 assert result.case_key in observed
+
+
+async def test_mutating_plugin_leaves_persisted_observations_and_cases_intact(db, registry):
+    plugin = MutatingPlugin()
+    registry.register(plugin)
+    version_id = published_version(db, plugin_id=plugin.id)
+    with db() as s:
+        app = runs.register_application(s, registry, name="mutating-target", plugin_id=plugin.id,
+                                        connector_id=plugin.connector.id, connector_config={})
+        policy = CertificationPolicy(name="fixture", gates=[Gate(metric="case_sentinel", min=1)])
+        run = runs.create_run(s, registry, application_id=app.id, dataset_version_id=version_id,
+                              policy=policy)
+        run_id = run.id
+        s.commit()
+
+    await runs.execute_run(db, registry, run_id)
+
+    with db() as s:
+        run = runs.get_run(s, run_id)
+        assert run.decision.status is CertificationStatus.CERTIFIED
+        assert run.manifest["dataset_checksum"] == run.dataset_version.checksum
+        cases, _ = datasets.cases_for_run(s, version_id)
+        assert [case.expected for case in cases] == [{"answer": answer} for _, answer in QA]
+        assert all(o.payload == {"nested": {"values": [1]}} for o in run.observations)
+        assert all(o.meta == {"tags": ["original"]} for o in run.observations)
+
+
+async def test_lookup_observation_keeps_its_existing_stored_json(db, registry):
+    run_id = queued_run(db, registry)
+    await runs.execute_run(db, registry, run_id)
+
+    with db() as s:
+        payload, metadata = s.execute(text(
+            "SELECT payload, metadata FROM observations WHERE run_id = :run_id AND position = 0"
+        ), {"run_id": run_id}).one()
+        assert payload.encode() == b'{"answer": "answer number 0"}'
+        assert metadata.encode() == b"{}"
 
 
 async def test_the_stored_decision_can_be_recomputed_from_stored_metrics_and_policy(db, registry):

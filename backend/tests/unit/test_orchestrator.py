@@ -5,7 +5,9 @@ from app.core.enums import Verdict
 from app.core.exceptions import RegistryError, RunConfigurationError
 from app.core.hashing import dataset_checksum
 from app.core.orchestrator import run_evaluation
+from app.core.registry import PluginRegistry
 from tests.fixtures.lookup_plugin import ANSWERS, make_cases, make_registry, make_spec
+from tests.fixtures.mutating_plugin import MutatingPlugin, evidence_case
 
 
 def _config(**extra):
@@ -96,6 +98,56 @@ async def test_contract_violating_check_result_becomes_error():
 
     assert all(r.verdict is Verdict.ERROR and "broke its contract" in r.reason
                for r in result.results)
+
+
+@pytest.mark.parametrize("mutators", [["case_mutator"], ["run_mutator"],
+                                      ["case_mutator", "run_mutator"]])
+async def test_nested_check_mutations_do_not_reach_other_checks_or_canonical_evidence(mutators):
+    plugin = MutatingPlugin()
+    registry = PluginRegistry()
+    registry.register(plugin)
+    cases = [evidence_case("first"), evidence_case("second")]
+    checksum = dataset_checksum(cases)
+    sentinels = ["case_sentinel", "run_sentinel"]
+    shared_config = {"steps": ["original"]}
+    spec = make_spec(plugin_id=plugin.id, connector_id=plugin.connector.id, cases=cases,
+                     check_ids=[*mutators, *sentinels], dataset_checksum=checksum,
+                     check_config=dict.fromkeys([*mutators, *sentinels], shared_config))
+    control = await run_evaluation(spec.model_copy(update={
+        "check_ids": sentinels, "check_config": {},
+    }), registry)
+
+    result = await run_evaluation(spec, registry)
+
+    assert [r for r in result.results if r.check_id in sentinels] == control.results
+    assert all(r.verdict is Verdict.PASS for r in result.results)
+    for observation, output in zip(result.observations, plugin.connector.outputs[-2:], strict=True):
+        assert observation.payload == output.payload == {"nested": {"values": [1]}}
+        assert observation.metadata == output.metadata == {"tags": ["original"]}
+    assert result.manifest.dataset_checksum == dataset_checksum(cases) == checksum
+    assert spec.cases == cases == [evidence_case("first"), evidence_case("second")]
+    assert shared_config == {"steps": ["original"]}
+
+
+async def test_connector_cannot_mutate_hashed_case_or_keep_a_reference_to_raw_evidence():
+    plugin = MutatingPlugin()
+    registry = PluginRegistry()
+    registry.register(plugin)
+    case = evidence_case("first")
+    spec = make_spec(plugin_id=plugin.id, connector_id=plugin.connector.id, cases=[case],
+                     connector_config={"mutate_case": True, "reuse_output": True},
+                     check_ids=["case_sentinel"])
+
+    result = await run_evaluation(spec, registry)
+    [output] = plugin.connector.outputs
+    assert output.payload["nested"]["values"] == [1, 2]
+    output.metadata["tags"].append("changed")
+
+    assert case == spec.cases[0] == evidence_case("first")
+    assert result.manifest.dataset_checksum == dataset_checksum([case])
+    assert result.results[0].verdict is Verdict.PASS
+    assert result.observations[0].payload == {"nested": {"values": [1]}}
+    assert result.observations[0].metadata == {"tags": ["original"]}
 
 
 async def test_mean_score_check_without_score_becomes_error():

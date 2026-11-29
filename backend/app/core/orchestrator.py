@@ -17,6 +17,7 @@ from __future__ import annotations
 import asyncio
 import time
 from collections.abc import Sequence
+from copy import deepcopy
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -101,9 +102,16 @@ async def _observe(
     gate: asyncio.Semaphore,
 ) -> Observation:
     async with gate:
+        connector_case = case.model_copy(deep=True)
+        connector_config = deepcopy(config)
         start = time.perf_counter()
         try:
-            output = await asyncio.wait_for(connector.execute(case, config), timeout=timeout_s)
+            async with asyncio.timeout(timeout_s):
+                output = await connector.execute(connector_case, connector_config)
+            latency_ms = (time.perf_counter() - start) * 1000
+            if isinstance(output, ConnectorOutput):
+                # Capture the data before another task can reuse the connector's buffers.
+                output = output.model_copy(deep=True)
         except TimeoutError:
             return Observation(case_id=case.id, payload=None, latency_ms=None,
                                error=f"TimeoutError: no response within {timeout_s:g}s")
@@ -111,7 +119,6 @@ async def _observe(
             return Observation(case_id=case.id, payload=None,
                                latency_ms=(time.perf_counter() - start) * 1000,
                                error=_describe_exception(exc))
-        latency_ms = (time.perf_counter() - start) * 1000
     if not isinstance(output, ConnectorOutput):
         return Observation(case_id=case.id, payload=None, latency_ms=latency_ms,
                            error=f"ContractViolation: connector returned {type(output).__name__}, "
@@ -144,7 +151,8 @@ async def _evaluate_case(check: CaseCheck, case: TestCase, obs: Observation,
     if not obs.ok:
         return _error(check, case.id, f"not evaluated: the connector failed ({obs.error})", ref)
     try:
-        result = await check.evaluate(CaseContext(case=case, observation=obs, check_config=config))
+        context = CaseContext(case=case, observation=obs, check_config=config)
+        result = await check.evaluate(context.model_copy(deep=True))
     except Exception as exc:
         return _error(check, case.id, f"check raised {_describe_exception(exc)}", ref)
     problem = _contract_problem(check, result, case.id)
@@ -156,7 +164,7 @@ async def _evaluate_case(check: CaseCheck, case: TestCase, obs: Observation,
 async def _evaluate_run(check: Check, context: RunContext) -> CheckResult:
     ref = "observations:*"
     try:
-        result = await check.evaluate(context)  # type: ignore[arg-type]
+        result = await check.evaluate(context.model_copy(deep=True))  # type: ignore[arg-type]
     except Exception as exc:
         return _error(check, None, f"check raised {_describe_exception(exc)}", ref)
     problem = _contract_problem(check, result, None)
@@ -208,6 +216,7 @@ def _freeze(spec: RunSpec, registry: PluginRegistry) -> tuple[Connector, list[Ch
 
 async def run_evaluation(spec: RunSpec, registry: PluginRegistry) -> RunResult:
     """Execute a run. Raises only for invalid configuration, before any target call."""
+    spec = spec.model_copy(deep=True)
     connector, checks, manifest = _freeze(spec, registry)
 
     gate = asyncio.Semaphore(spec.concurrency)
