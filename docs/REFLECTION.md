@@ -76,7 +76,8 @@ the cited chunk.
   - **The time went into making the scores that are required trustworthy instead:**
     - N/A is never 0, and an error is a failure;
     - the test set is frozen and reviewed;
-    - 63 planted bugs are each caught by the tests.
+    - The hardening mutation catalog contains 98 entries. Named tests catch
+      97, and one triggers a collection/import error.
 - **What it costs.**
   - **Case q23:** the bot told a user to give 7 days' notice before a vacation. It
     took that number from the remote-work passage. The vacation passage was never
@@ -108,3 +109,7 @@ the cited chunk.
 
 *(The improvement first drafted here, honest intervals at 100% (W-7), has since been
 built: core 0.2.0.)*
+
+*Status, 29 November 2026. The two refusal subgroups are now reported with
+Wilson intervals on applicable cases. The release gate still uses the pooled
+rate.*
