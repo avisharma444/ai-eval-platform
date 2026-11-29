@@ -45,9 +45,8 @@ def test_run_and_report_read_scope_from_the_frozen_policy_snapshot(policy_client
     ]})
     assert added.status_code == 201
     [case] = added.json()
-    review = {"reviewer": "Fixture", "decision": "APPROVED"}
-    if "content_sha256" in case:  # Review API 0.2.0 after workstream A lands.
-        review["content_sha256"] = case["content_sha256"]
+    review = {"reviewer": "Fixture", "decision": "APPROVED",
+              "content_sha256": case["content_sha256"]}  # review API 0.2.0 (C-1)
     reviewed = policy_client.post(f"/cases/{case['id']}/review", json=review)
     assert reviewed.status_code == 200
     published = policy_client.post(f"/versions/{version_id}/publish", json={"publisher": "Fixture"})
