@@ -1,5 +1,29 @@
 # Deployment
 
+## Releasing the remediation
+
+This section describes the owner-approved release sequence. The local
+verification uses synthetic targets and a disposable database.
+
+1. Deploy the API and dashboard from the same commit. API 0.2.0 requires
+   `content_sha256` for reviews and returns 428 to a dashboard that omits it.
+   Deploy the target from the same push.
+2. Check `build.revision` on both API and target `/health` responses against the
+   deployed commit. Check that the API advertises `rag-release` v2.
+3. Register `clef-rag-bot-v2` through `POST /applications` using the existing
+   target URL, warm-up URL and token reference. Select `context_precision_at_k`,
+   `context_recall`, `mrr`, `refusal_correctness`, `refusal_on_answerable` and
+   `refusal_on_unanswerable`. Preserve the historical registration.
+4. Run the published `rag-policy-v1` v1 dataset once under `rag-release` v2 after
+   the owner approves the live call. Record the report URL, decision, dataset and
+   policy checksums, both revisions and the subgroup counts. Record observations
+   from the actual run, including any failed gate.
+5. Apply the single dataset-description correction from the approved
+   specification only after approval of its wording and the database operation.
+   The published cases and version checksum are immutable.
+6. Rehearse the live two-click path and update the Stage 5 entry in the README.
+   Use the [demo runbook](../.plans/demo-runbook.md).
+
 Hosting decision and reasons: `docs/decisions/0008-hosting.md`. Everything is on
 free plans. The only cost is the bot's OpenRouter calls: about $0.008 per run of
 the 45-question set, under a key capped at $3.
