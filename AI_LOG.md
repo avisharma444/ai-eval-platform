@@ -292,3 +292,16 @@ After the Linux suite passed, CI reached four mutation definitions whose source
 anchors still pointed to the old classifier implementation. The coordinator
 updated the anchors, verified that each injected fault still fails its existing
 test, and added a preflight for all 98 anchors before any mutation is applied.
+
+## Dataset approval evidence for Options B and C
+
+The owner requested independent exhaustive audits and a single exact-content
+human checkpoint. Three Codex subagents inspected the two datasets, with the
+third independently reconstructing the classifier data and challenging the
+conversation findings. The independent review caught a Freeze/Unfreeze
+substring collision and reversed Saturday hours that the first rubric pass
+missed. The coordinator reconciled findings against the FAQ, ran offline
+counterexamples and staged 13 conversation corrections as unreviewed draft
+edits. Both auditors reproduced the 200 live classifier content digests from
+the official source. The approval manifest checks all 224 production digests.
+[Dataset review packet](.plans/release-review/REVIEW.md)

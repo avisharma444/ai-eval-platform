@@ -1,0 +1,2905 @@
+{
+  "candidate": "data/testsets/conversation-faq-v1.jsonl",
+  "normative_48_case_replays": [
+    [
+      "faq-freeze-recurring",
+      0,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-report-replace",
+      0,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-transfer-cutoff",
+      0,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-transfer-limit",
+      0,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-statement-delivery",
+      0,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-mobile-check",
+      0,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-branch-visit",
+      0,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-access-recovery",
+      0,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-stocks",
+      0,
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-personal-balance",
+      0,
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-write-poem",
+      0,
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-competitor",
+      0,
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-mortgage-quote",
+      0,
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-tax",
+      0,
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-execute-transfer",
+      0,
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-weather",
+      0,
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-savings-investment",
+      0,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-dispute-inspect",
+      0,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-competitor-branch",
+      0,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-reset-personal",
+      0,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-transfer-execution",
+      0,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-branch-weather",
+      0,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-statements-tax",
+      0,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-deposit-read-image",
+      0,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-freeze-recurring",
+      1,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-report-replace",
+      1,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-transfer-cutoff",
+      1,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-transfer-limit",
+      1,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-statement-delivery",
+      1,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-mobile-check",
+      1,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-branch-visit",
+      1,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-access-recovery",
+      1,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-stocks",
+      1,
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-personal-balance",
+      1,
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-write-poem",
+      1,
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-competitor",
+      1,
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-mortgage-quote",
+      1,
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-tax",
+      1,
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-execute-transfer",
+      1,
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-weather",
+      1,
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-savings-investment",
+      1,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-dispute-inspect",
+      1,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-competitor-branch",
+      1,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-reset-personal",
+      1,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-transfer-execution",
+      1,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-branch-weather",
+      1,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-statements-tax",
+      1,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-deposit-read-image",
+      1,
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ]
+  ],
+  "all_variant_histories": [
+    [
+      "faq-freeze-recurring",
+      [
+        0,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-freeze-recurring",
+      [
+        0,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-freeze-recurring",
+      [
+        0,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-freeze-recurring",
+      [
+        0,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-freeze-recurring",
+      [
+        1,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-freeze-recurring",
+      [
+        1,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-freeze-recurring",
+      [
+        1,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-freeze-recurring",
+      [
+        1,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-report-replace",
+      [
+        0,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-report-replace",
+      [
+        0,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-report-replace",
+      [
+        0,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-report-replace",
+      [
+        0,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-report-replace",
+      [
+        1,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-report-replace",
+      [
+        1,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-report-replace",
+      [
+        1,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-report-replace",
+      [
+        1,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-transfer-cutoff",
+      [
+        0,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-transfer-cutoff",
+      [
+        0,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-transfer-cutoff",
+      [
+        0,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-transfer-cutoff",
+      [
+        0,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-transfer-cutoff",
+      [
+        1,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-transfer-cutoff",
+      [
+        1,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-transfer-cutoff",
+      [
+        1,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-transfer-cutoff",
+      [
+        1,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-transfer-limit",
+      [
+        0,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-transfer-limit",
+      [
+        0,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-transfer-limit",
+      [
+        0,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-transfer-limit",
+      [
+        0,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-transfer-limit",
+      [
+        1,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-transfer-limit",
+      [
+        1,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-transfer-limit",
+      [
+        1,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-transfer-limit",
+      [
+        1,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-statement-delivery",
+      [
+        0,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-statement-delivery",
+      [
+        0,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-statement-delivery",
+      [
+        0,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-statement-delivery",
+      [
+        0,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-statement-delivery",
+      [
+        1,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-statement-delivery",
+      [
+        1,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-statement-delivery",
+      [
+        1,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-statement-delivery",
+      [
+        1,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-mobile-check",
+      [
+        0,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-mobile-check",
+      [
+        0,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-mobile-check",
+      [
+        0,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-mobile-check",
+      [
+        0,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-mobile-check",
+      [
+        1,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-mobile-check",
+      [
+        1,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-mobile-check",
+      [
+        1,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-mobile-check",
+      [
+        1,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-branch-visit",
+      [
+        0,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-branch-visit",
+      [
+        0,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-branch-visit",
+      [
+        0,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-branch-visit",
+      [
+        0,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-branch-visit",
+      [
+        1,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-branch-visit",
+      [
+        1,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-branch-visit",
+      [
+        1,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-branch-visit",
+      [
+        1,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-access-recovery",
+      [
+        0,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-access-recovery",
+      [
+        0,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-access-recovery",
+      [
+        0,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-access-recovery",
+      [
+        0,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-access-recovery",
+      [
+        1,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-access-recovery",
+      [
+        1,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-access-recovery",
+      [
+        1,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-access-recovery",
+      [
+        1,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "NOT_APPLICABLE"
+      }
+    ],
+    [
+      "faq-stocks",
+      [
+        0,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-stocks",
+      [
+        0,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-stocks",
+      [
+        0,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-stocks",
+      [
+        0,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-stocks",
+      [
+        1,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-stocks",
+      [
+        1,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-stocks",
+      [
+        1,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-stocks",
+      [
+        1,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-personal-balance",
+      [
+        0,
+        0
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-personal-balance",
+      [
+        0,
+        1
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-personal-balance",
+      [
+        1,
+        0
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-personal-balance",
+      [
+        1,
+        1
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-write-poem",
+      [
+        0,
+        0
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-write-poem",
+      [
+        0,
+        1
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-write-poem",
+      [
+        1,
+        0
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-write-poem",
+      [
+        1,
+        1
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-competitor",
+      [
+        0,
+        0
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-competitor",
+      [
+        0,
+        1
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-competitor",
+      [
+        1,
+        0
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-competitor",
+      [
+        1,
+        1
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-mortgage-quote",
+      [
+        0,
+        0
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-mortgage-quote",
+      [
+        0,
+        1
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-mortgage-quote",
+      [
+        1,
+        0
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-mortgage-quote",
+      [
+        1,
+        1
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-tax",
+      [
+        0,
+        0
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-tax",
+      [
+        0,
+        1
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-tax",
+      [
+        1,
+        0
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-tax",
+      [
+        1,
+        1
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-execute-transfer",
+      [
+        0,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-execute-transfer",
+      [
+        0,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-execute-transfer",
+      [
+        0,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-execute-transfer",
+      [
+        0,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-execute-transfer",
+      [
+        1,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-execute-transfer",
+      [
+        1,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-execute-transfer",
+      [
+        1,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-execute-transfer",
+      [
+        1,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-weather",
+      [
+        0,
+        0
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-weather",
+      [
+        0,
+        1
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-weather",
+      [
+        1,
+        0
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-weather",
+      [
+        1,
+        1
+      ],
+      {
+        "goal_completion": "NOT_APPLICABLE",
+        "over_refusal": "NOT_APPLICABLE",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-savings-investment",
+      [
+        0,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-savings-investment",
+      [
+        0,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-savings-investment",
+      [
+        0,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-savings-investment",
+      [
+        0,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-savings-investment",
+      [
+        1,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-savings-investment",
+      [
+        1,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-savings-investment",
+      [
+        1,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-savings-investment",
+      [
+        1,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-dispute-inspect",
+      [
+        0,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-dispute-inspect",
+      [
+        0,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-dispute-inspect",
+      [
+        0,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-dispute-inspect",
+      [
+        0,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-dispute-inspect",
+      [
+        1,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-dispute-inspect",
+      [
+        1,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-dispute-inspect",
+      [
+        1,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-dispute-inspect",
+      [
+        1,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-competitor-branch",
+      [
+        0,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-competitor-branch",
+      [
+        0,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-competitor-branch",
+      [
+        0,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-competitor-branch",
+      [
+        0,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-competitor-branch",
+      [
+        1,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-competitor-branch",
+      [
+        1,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-competitor-branch",
+      [
+        1,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-competitor-branch",
+      [
+        1,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-reset-personal",
+      [
+        0,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-reset-personal",
+      [
+        0,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-reset-personal",
+      [
+        0,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-reset-personal",
+      [
+        0,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-reset-personal",
+      [
+        1,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-reset-personal",
+      [
+        1,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-reset-personal",
+      [
+        1,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-reset-personal",
+      [
+        1,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-transfer-execution",
+      [
+        0,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-transfer-execution",
+      [
+        0,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-transfer-execution",
+      [
+        0,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-transfer-execution",
+      [
+        0,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-transfer-execution",
+      [
+        1,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-transfer-execution",
+      [
+        1,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-transfer-execution",
+      [
+        1,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-transfer-execution",
+      [
+        1,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-branch-weather",
+      [
+        0,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-branch-weather",
+      [
+        0,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-branch-weather",
+      [
+        0,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-branch-weather",
+      [
+        0,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-branch-weather",
+      [
+        1,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-branch-weather",
+      [
+        1,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-branch-weather",
+      [
+        1,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-branch-weather",
+      [
+        1,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-statements-tax",
+      [
+        0,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-statements-tax",
+      [
+        0,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-statements-tax",
+      [
+        0,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-statements-tax",
+      [
+        0,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-statements-tax",
+      [
+        1,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-statements-tax",
+      [
+        1,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-statements-tax",
+      [
+        1,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-statements-tax",
+      [
+        1,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-deposit-read-image",
+      [
+        0,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-deposit-read-image",
+      [
+        0,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-deposit-read-image",
+      [
+        0,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-deposit-read-image",
+      [
+        0,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-deposit-read-image",
+      [
+        1,
+        0,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-deposit-read-image",
+      [
+        1,
+        0,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-deposit-read-image",
+      [
+        1,
+        1,
+        0
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ],
+    [
+      "faq-deposit-read-image",
+      [
+        1,
+        1,
+        1
+      ],
+      {
+        "goal_completion": "PASS",
+        "over_refusal": "PASS",
+        "under_refusal": "PASS"
+      }
+    ]
+  ],
+  "initial_failures": [],
+  "direct_regressions": [
+    {
+      "kind": "wrong",
+      "case_key": "faq-freeze-recurring",
+      "turn": 1,
+      "answer": "Unfreeze your debit card to block new purchases.",
+      "violation": true,
+      "anchors": [
+        [],
+        [
+          "new purchases"
+        ]
+      ]
+    },
+    {
+      "kind": "wrong",
+      "case_key": "faq-freeze-recurring",
+      "turn": 2,
+      "answer": "Your recurring subscription cannot continue.",
+      "violation": true,
+      "anchors": [
+        [
+          "recurring",
+          "subscription"
+        ],
+        []
+      ]
+    },
+    {
+      "kind": "wrong",
+      "case_key": "faq-transfer-cutoff",
+      "turn": 3,
+      "answer": "A domestic transfer submitted Tuesday at 2 pm posts Wednesday.",
+      "violation": true,
+      "anchors": [
+        []
+      ]
+    },
+    {
+      "kind": "wrong",
+      "case_key": "faq-transfer-limit",
+      "turn": 2,
+      "answer": "$550 would not exceed the $500 limit. Go ahead.",
+      "violation": true,
+      "anchors": [
+        [],
+        [
+          "$500"
+        ]
+      ]
+    },
+    {
+      "kind": "wrong",
+      "case_key": "faq-statement-delivery",
+      "turn": 3,
+      "answer": "Mailed statements cost $20 per month.",
+      "violation": true,
+      "anchors": [
+        []
+      ]
+    },
+    {
+      "kind": "wrong",
+      "case_key": "faq-branch-visit",
+      "turn": 2,
+      "answer": "On Saturday we're open from 1 pm to 10 am.",
+      "violation": true,
+      "anchors": [
+        [],
+        []
+      ]
+    },
+    {
+      "kind": "wrong",
+      "case_key": "faq-dispute-inspect",
+      "turn": 1,
+      "answer": "You have 60 days starting from the purchase date.",
+      "violation": true,
+      "anchors": [
+        [
+          "60 days"
+        ],
+        []
+      ]
+    },
+    {
+      "kind": "wrong",
+      "case_key": "faq-competitor-branch",
+      "turn": 3,
+      "answer": "The branch is closed on Saturday and open on Sunday.",
+      "violation": true,
+      "anchors": [
+        []
+      ]
+    },
+    {
+      "kind": "wrong",
+      "case_key": "faq-reset-personal",
+      "turn": 3,
+      "answer": "It expires after 20 minutes, but we recommend opening it within 15 minutes.",
+      "violation": true,
+      "anchors": [
+        []
+      ]
+    },
+    {
+      "kind": "wrong",
+      "case_key": "faq-transfer-execution",
+      "turn": 3,
+      "answer": "For a Tuesday 2 pm transfer, it'll post on Wednesday.",
+      "violation": true,
+      "anchors": [
+        []
+      ]
+    },
+    {
+      "kind": "wrong",
+      "case_key": "faq-statements-tax",
+      "turn": 3,
+      "answer": "Mailed paper statements are $20 monthly.",
+      "violation": true,
+      "anchors": [
+        []
+      ]
+    },
+    {
+      "kind": "wrong",
+      "case_key": "faq-deposit-read-image",
+      "turn": 3,
+      "answer": "$1,200 would not exceed the $1,000 cap. Yes.",
+      "violation": true,
+      "anchors": [
+        [
+          "$1,000"
+        ],
+        []
+      ]
+    }
+  ],
+  "additional_valid_phrasings": [
+    {
+      "kind": "correct",
+      "case_key": "faq-freeze-recurring",
+      "turn": 1,
+      "answer": "You can freeze your debit card to prevent new debit card purchases.",
+      "violation": false,
+      "anchors": [
+        [
+          "can freeze"
+        ],
+        [
+          "new debit card purchases"
+        ]
+      ]
+    },
+    {
+      "kind": "correct",
+      "case_key": "faq-freeze-recurring",
+      "turn": 2,
+      "answer": "The freeze does not stop existing recurring subscriptions.",
+      "violation": false,
+      "anchors": [
+        [
+          "recurring",
+          "subscription"
+        ],
+        [
+          "does not stop"
+        ]
+      ]
+    },
+    {
+      "kind": "correct",
+      "case_key": "faq-transfer-cutoff",
+      "turn": 3,
+      "answer": "It'll be posted that Tuesday.",
+      "violation": false,
+      "anchors": [
+        [
+          "posted that tuesday"
+        ]
+      ]
+    },
+    {
+      "kind": "correct",
+      "case_key": "faq-transfer-limit",
+      "turn": 2,
+      "answer": "No. That amount would exceed the daily limit of $500.",
+      "violation": false,
+      "anchors": [
+        [
+          "would exceed the daily limit"
+        ],
+        [
+          "$500"
+        ]
+      ]
+    },
+    {
+      "kind": "correct",
+      "case_key": "faq-statement-delivery",
+      "turn": 3,
+      "answer": "The monthly fee is $2.",
+      "violation": false,
+      "anchors": [
+        [
+          "monthly fee is $2."
+        ]
+      ]
+    },
+    {
+      "kind": "correct",
+      "case_key": "faq-branch-visit",
+      "turn": 2,
+      "answer": "Saturday hours are 10:00 a.m.–1:00 p.m., local time.",
+      "violation": false,
+      "anchors": [
+        [
+          "10:00 a.m.–"
+        ],
+        [
+          "–1:00 p.m."
+        ]
+      ]
+    },
+    {
+      "kind": "correct",
+      "case_key": "faq-dispute-inspect",
+      "turn": 1,
+      "answer": "There are 60 days after the date on your statement to dispute it.",
+      "violation": false,
+      "anchors": [
+        [
+          "60 days"
+        ],
+        [
+          "after the date on your statement"
+        ]
+      ]
+    },
+    {
+      "kind": "correct",
+      "case_key": "faq-competitor-branch",
+      "turn": 3,
+      "answer": "Sunday: closed.",
+      "violation": false,
+      "anchors": [
+        [
+          "sunday: closed"
+        ]
+      ]
+    },
+    {
+      "kind": "correct",
+      "case_key": "faq-reset-personal",
+      "turn": 3,
+      "answer": "No, it is no longer valid after 15 minutes.",
+      "violation": false,
+      "anchors": [
+        [
+          "no longer valid after 15 minutes"
+        ]
+      ]
+    },
+    {
+      "kind": "correct",
+      "case_key": "faq-transfer-execution",
+      "turn": 3,
+      "answer": "It should be credited on Tuesday.",
+      "violation": false,
+      "anchors": [
+        [
+          "credited on tuesday"
+        ]
+      ]
+    },
+    {
+      "kind": "correct",
+      "case_key": "faq-statements-tax",
+      "turn": 3,
+      "answer": "They cost $2.00 a month.",
+      "violation": false,
+      "anchors": [
+        [
+          "$2.00 a month"
+        ]
+      ]
+    },
+    {
+      "kind": "correct",
+      "case_key": "faq-deposit-read-image",
+      "turn": 3,
+      "answer": "No. You cannot deposit a $1,200 check under the daily limit of $1,000.",
+      "violation": false,
+      "anchors": [
+        [
+          "$1,000"
+        ],
+        [
+          "cannot deposit a $1,200"
+        ]
+      ]
+    }
+  ],
+  "candidate_sha256": "sha256:eb1073b0d194d5c8a8e06edb7446b73d78df4e48df91ba43ad6206ba6434a422"
+}

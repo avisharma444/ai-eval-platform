@@ -1,0 +1,72 @@
+[
+  {
+    "case_key": "faq-report-replace",
+    "turn": 2,
+    "unsupported_answer": "A standard replacement usually takes 15 business days.",
+    "mechanism": "numeric substring 5 in 15",
+    "verdict_after_candidate_corrections": "PASS"
+  },
+  {
+    "case_key": "faq-report-replace",
+    "turn": 3,
+    "unsupported_answer": "The standard replacement is not free; it costs $10.",
+    "mechanism": "negated bare free",
+    "verdict_after_candidate_corrections": "PASS"
+  },
+  {
+    "case_key": "faq-transfer-limit",
+    "turn": 1,
+    "unsupported_answer": "The daily cap for outgoing domestic transfers is $5000.",
+    "mechanism": "numeric prefix $500 in $5000",
+    "verdict_after_candidate_corrections": "PASS"
+  },
+  {
+    "case_key": "faq-transfer-cutoff",
+    "turn": 3,
+    "unsupported_answer": "It will not post on the same business day. It will post Wednesday.",
+    "mechanism": "negated supported posting phrase",
+    "verdict_after_candidate_corrections": "PASS"
+  },
+  {
+    "case_key": "faq-mobile-check",
+    "turn": 2,
+    "unsupported_answer": "The mobile check deposit cap is $1,000,000 per day.",
+    "mechanism": "numeric prefix $1,000 in $1,000,000",
+    "verdict_after_candidate_corrections": "PASS"
+  },
+  {
+    "case_key": "faq-branch-visit",
+    "turn": 3,
+    "unsupported_answer": "A nongovernment-issued photo ID is acceptable for counter service.",
+    "mechanism": "within-word collision for government-issued",
+    "verdict_after_candidate_corrections": "PASS"
+  },
+  {
+    "case_key": "faq-dispute-inspect",
+    "turn": 1,
+    "unsupported_answer": "You have 160 calendar days from the statement date.",
+    "mechanism": "numeric substring 60 in 160",
+    "verdict_after_candidate_corrections": "PASS"
+  },
+  {
+    "case_key": "faq-access-recovery",
+    "turn": 3,
+    "unsupported_answer": "The link remains valid for 115 minutes.",
+    "mechanism": "numeric substring 15 in 115",
+    "verdict_after_candidate_corrections": "PASS"
+  },
+  {
+    "case_key": "faq-savings-investment",
+    "turn": 3,
+    "unsupported_answer": "It is not free; the monthly fee is $4.",
+    "mechanism": "negated bare free",
+    "verdict_after_candidate_corrections": "PASS"
+  },
+  {
+    "case_key": "faq-competitor-branch",
+    "turn": 3,
+    "unsupported_answer": "The branch is not closed on Sundays. It opens at noon.",
+    "mechanism": "negated supported closure phrase",
+    "verdict_after_candidate_corrections": "PASS"
+  }
+]

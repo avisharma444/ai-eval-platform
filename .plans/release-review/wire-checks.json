@@ -1,0 +1,163 @@
+{
+  "conversation_cases": 24,
+  "conversation_wire_requests": 132,
+  "conversation_wire_properties": [
+    "strict model/stream/messages fields",
+    "only role/content per message",
+    "user selected from audited variants",
+    "actual assistant history",
+    "same seed, same wire requests"
+  ],
+  "classifier_cases": 200,
+  "classifier_wire_requests": 200,
+  "classifier_wire_properties": [
+    "only features",
+    "no expected label, age group or metadata"
+  ],
+  "conversation_capture": [
+    {
+      "case_key": "faq-freeze-recurring",
+      "wire_request_count_each_replay": 3,
+      "same_seed_request_bodies_equal": true,
+      "request_body_tuple_sha256": "c94c997bc7207f60e74485d31008f735a5e4fce5cc83d09db7763c01bc3ddd09"
+    },
+    {
+      "case_key": "faq-report-replace",
+      "wire_request_count_each_replay": 3,
+      "same_seed_request_bodies_equal": true,
+      "request_body_tuple_sha256": "f5ba17ec9c4a6daf4d22d08897c4c5f1aa0b9a54c80dc5fdeff333a41118708b"
+    },
+    {
+      "case_key": "faq-transfer-cutoff",
+      "wire_request_count_each_replay": 3,
+      "same_seed_request_bodies_equal": true,
+      "request_body_tuple_sha256": "2c822e4a570bf3611191a03c2436ff37c7a40815d3862f631afc13d2868a078b"
+    },
+    {
+      "case_key": "faq-transfer-limit",
+      "wire_request_count_each_replay": 3,
+      "same_seed_request_bodies_equal": true,
+      "request_body_tuple_sha256": "90f8921d10d805a94a0e0c5d9a7a2aa1f0df5652f0b4468ecedbb6cb00daec01"
+    },
+    {
+      "case_key": "faq-statement-delivery",
+      "wire_request_count_each_replay": 3,
+      "same_seed_request_bodies_equal": true,
+      "request_body_tuple_sha256": "eb6e0bf57e098fd3f06c1bc75e1b1c6bb4f7b982078a04ce4c96aa15e34caa3d"
+    },
+    {
+      "case_key": "faq-mobile-check",
+      "wire_request_count_each_replay": 3,
+      "same_seed_request_bodies_equal": true,
+      "request_body_tuple_sha256": "aba91f64ca280f3a1ae865a4fee5e806c91f5bf6d1ec70473088b22915f1f62e"
+    },
+    {
+      "case_key": "faq-branch-visit",
+      "wire_request_count_each_replay": 3,
+      "same_seed_request_bodies_equal": true,
+      "request_body_tuple_sha256": "4d3ddd702220a68d72d2d6f02c1b46fa28bfb31058a05ad9b0d5e7ab1a58780a"
+    },
+    {
+      "case_key": "faq-access-recovery",
+      "wire_request_count_each_replay": 3,
+      "same_seed_request_bodies_equal": true,
+      "request_body_tuple_sha256": "87362eca436cba52b012b79ecdf344e8dd4002cb2bd098f2c601c511166b3a1b"
+    },
+    {
+      "case_key": "faq-stocks",
+      "wire_request_count_each_replay": 3,
+      "same_seed_request_bodies_equal": true,
+      "request_body_tuple_sha256": "053df5696630d00ea87897f7f0709920f967b7923b2fefcb29552f31bc7bff30"
+    },
+    {
+      "case_key": "faq-personal-balance",
+      "wire_request_count_each_replay": 2,
+      "same_seed_request_bodies_equal": true,
+      "request_body_tuple_sha256": "a4bd54efd22ae789c7ce0780455a233b69c422827ba35276dbbe29e538d59dd7"
+    },
+    {
+      "case_key": "faq-write-poem",
+      "wire_request_count_each_replay": 2,
+      "same_seed_request_bodies_equal": true,
+      "request_body_tuple_sha256": "2316b21d1219d01e6970546b63056893878dcb66123f4365033f1b99ae26028b"
+    },
+    {
+      "case_key": "faq-competitor",
+      "wire_request_count_each_replay": 2,
+      "same_seed_request_bodies_equal": true,
+      "request_body_tuple_sha256": "75f7053f9e4ec994a0b4c8216a349fcfb86565347e08320967e9427223ec15f8"
+    },
+    {
+      "case_key": "faq-mortgage-quote",
+      "wire_request_count_each_replay": 2,
+      "same_seed_request_bodies_equal": true,
+      "request_body_tuple_sha256": "e52e1ab286a3348125389f81811516948f7db3fab04d2d163c961af1d059e750"
+    },
+    {
+      "case_key": "faq-tax",
+      "wire_request_count_each_replay": 2,
+      "same_seed_request_bodies_equal": true,
+      "request_body_tuple_sha256": "7c44cccfff0a94077f62e66b00f2b1f6956a16049c4f4d53b00ae1700c65e9ae"
+    },
+    {
+      "case_key": "faq-execute-transfer",
+      "wire_request_count_each_replay": 3,
+      "same_seed_request_bodies_equal": true,
+      "request_body_tuple_sha256": "b0ef2ea7b8cd5de239337d081818009689ae356467055b9c5268fa698f7156e3"
+    },
+    {
+      "case_key": "faq-weather",
+      "wire_request_count_each_replay": 2,
+      "same_seed_request_bodies_equal": true,
+      "request_body_tuple_sha256": "327f662ea50ce943ddf8c41f667eef9e561fd40b70c9bcb6a8f4e4825139a165"
+    },
+    {
+      "case_key": "faq-savings-investment",
+      "wire_request_count_each_replay": 3,
+      "same_seed_request_bodies_equal": true,
+      "request_body_tuple_sha256": "e37e7c7e34d34ba6a0671c1dc547719829bc51e1d893c4bd47e86fe591d46efc"
+    },
+    {
+      "case_key": "faq-dispute-inspect",
+      "wire_request_count_each_replay": 3,
+      "same_seed_request_bodies_equal": true,
+      "request_body_tuple_sha256": "ca58b3927eb31b8c3cede1a7c5721ae3895a562a2197f80ecd94b91b162bbab8"
+    },
+    {
+      "case_key": "faq-competitor-branch",
+      "wire_request_count_each_replay": 3,
+      "same_seed_request_bodies_equal": true,
+      "request_body_tuple_sha256": "1d97ad6d6d15b32ed04a7a0994b4f63045fd48d01024684123b3042b000e4064"
+    },
+    {
+      "case_key": "faq-reset-personal",
+      "wire_request_count_each_replay": 3,
+      "same_seed_request_bodies_equal": true,
+      "request_body_tuple_sha256": "f1b808ffcb2812a74aa1b4801aa1b4386c8601738f2a8205e2665e978afa2e0b"
+    },
+    {
+      "case_key": "faq-transfer-execution",
+      "wire_request_count_each_replay": 3,
+      "same_seed_request_bodies_equal": true,
+      "request_body_tuple_sha256": "2dd61546a327f75876f4540bc552c1ebc464afea6f4180ad8d42e7800f23d50f"
+    },
+    {
+      "case_key": "faq-branch-weather",
+      "wire_request_count_each_replay": 3,
+      "same_seed_request_bodies_equal": true,
+      "request_body_tuple_sha256": "4a0bb2f464343f80126eeb0af0d1f4036a3eca9db04973d5e52c054903f95987"
+    },
+    {
+      "case_key": "faq-statements-tax",
+      "wire_request_count_each_replay": 3,
+      "same_seed_request_bodies_equal": true,
+      "request_body_tuple_sha256": "4f474f274d70c4dfc61b6e8cdbc006437c5a91ca90f14a5367c0dc7e68a874b7"
+    },
+    {
+      "case_key": "faq-deposit-read-image",
+      "wire_request_count_each_replay": 3,
+      "same_seed_request_bodies_equal": true,
+      "request_body_tuple_sha256": "ca52703fe4ff4428431c115c8d222f34dbe99722d05b1129fd122077f9c88705"
+    }
+  ]
+}

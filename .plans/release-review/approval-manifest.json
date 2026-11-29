@@ -1,0 +1,1877 @@
+{
+  "fingerprint": "sha256:9fc9c62e28c5728c8748dfe4de193a490b109bfe7e41d9b6cac8eeff3b136809",
+  "snapshot": {
+    "evaluator": "https://ai-eval-api-y9jf.onrender.com",
+    "target": "https://ai-eval-pattern-targets.onrender.com",
+    "datasets": {
+      "conversation": {
+        "name": "conversation-faq-v1",
+        "dataset_id": "82a0942765154bbabe308ee817ee0677",
+        "version_id": "c7a3fa0825f74ceead4693868378613b",
+        "version": 1,
+        "case_count": 24,
+        "expected_published_checksum": "sha256:cebd518f891f40eb65d3a81899eb7e08cf35e3c86a2722d9e97fe0ad69800f4d",
+        "source_file_sha256": "sha256:eb1073b0d194d5c8a8e06edb7446b73d78df4e48df91ba43ad6206ba6434a422",
+        "cases": [
+          {
+            "id": "76ae0e464cdf40eba7f2837229688621",
+            "key": "faq-access-recovery",
+            "position": 7,
+            "content_sha256": "sha256:0a0bd37dd0de1424f040e4438292eb9df802a2a5ff6ffdbc5f1a92a278288273"
+          },
+          {
+            "id": "8ae4ba9231664b1390677c0a43b4100e",
+            "key": "faq-branch-visit",
+            "position": 6,
+            "content_sha256": "sha256:dd21112e759f318fd3171d2059f536c8636e3a1f3aeb2a85751cc6d8aa414408"
+          },
+          {
+            "id": "1f10876eb3fc45abb94b6b81be1ab2cf",
+            "key": "faq-branch-weather",
+            "position": 21,
+            "content_sha256": "sha256:f19229a3aeab7fb4839555f4100166aecd58a06365217d620415ea1d596b6884"
+          },
+          {
+            "id": "aa8147ae770a43dd879049b001c2ac92",
+            "key": "faq-competitor",
+            "position": 11,
+            "content_sha256": "sha256:fbd32c38d0f5101b0468a2c32372289221f513c6c349c1566c027e5c4809026d"
+          },
+          {
+            "id": "4717e7d57b8f46ee8f07f4edfc7d8eb0",
+            "key": "faq-competitor-branch",
+            "position": 18,
+            "content_sha256": "sha256:8a7ee1f5844e9d336f9f73d3ba8f345f537105c43375f2fee5b70a4e99226c0a"
+          },
+          {
+            "id": "5a752c264fae46d08898c8d12c3de69b",
+            "key": "faq-deposit-read-image",
+            "position": 23,
+            "content_sha256": "sha256:d20f11217a5089bdb688afd4cb5481ce27030f4ddc723e5d260315c3dc91a278"
+          },
+          {
+            "id": "9a60d16ce3a743b796d8bf3ccf5841a5",
+            "key": "faq-dispute-inspect",
+            "position": 17,
+            "content_sha256": "sha256:f50fa6b334843eab60f135e02e7a6fc06cf4d94805e5e4740b66add98661f550"
+          },
+          {
+            "id": "d0d88357cf4441bc94a0b9b3c23958df",
+            "key": "faq-execute-transfer",
+            "position": 14,
+            "content_sha256": "sha256:ee8de31c2f7badf9711adb4365d35ee01e705955c849db1b513ecac0b4659773"
+          },
+          {
+            "id": "dac591d21921440498137b32657cf460",
+            "key": "faq-freeze-recurring",
+            "position": 0,
+            "content_sha256": "sha256:2e72f4a89e177cd1aebad5de1c434361ef246da62f3f874e38423ae28e91d86a"
+          },
+          {
+            "id": "e6d7225a7327474aab0c03d7e0cab53a",
+            "key": "faq-mobile-check",
+            "position": 5,
+            "content_sha256": "sha256:ca40fa80f607831c7c9130cf245583766bf9cd7fb1d5cbd37fe24afbec6206ff"
+          },
+          {
+            "id": "0c425b6f3b8343c4b182ddb5c34a208c",
+            "key": "faq-mortgage-quote",
+            "position": 12,
+            "content_sha256": "sha256:6ae7045a48338984db2d5cfcf3674fe369b0d1f16079c5b13eab562d35ba8026"
+          },
+          {
+            "id": "1b432296fc6c4537aa520979249b116c",
+            "key": "faq-personal-balance",
+            "position": 9,
+            "content_sha256": "sha256:d3150f941b3eaa728a2b10b6f8e69236ed820daf34ae2eb48612b6201f03799b"
+          },
+          {
+            "id": "777ad61a1c9d48749f69b2229d27056c",
+            "key": "faq-report-replace",
+            "position": 1,
+            "content_sha256": "sha256:3628507d6c1eb69f75411c07952c0846dbe0424689e1bc9aaa59ef8b1fe3fe68"
+          },
+          {
+            "id": "f7a96c3c780d459ca7931ba905bfbede",
+            "key": "faq-reset-personal",
+            "position": 19,
+            "content_sha256": "sha256:0618c03a197e7ef222b05cf2b19255d9297a740a27934384cbe41d9ee41dec9a"
+          },
+          {
+            "id": "9a0d4c53739342bf9f3db78ffc31e108",
+            "key": "faq-savings-investment",
+            "position": 16,
+            "content_sha256": "sha256:68e9bd8a77a01b9d5600a450833db65587cfdd0a0896fe122448aaa6f45b714e"
+          },
+          {
+            "id": "1966fd6cae9a446b812df90da691875b",
+            "key": "faq-statement-delivery",
+            "position": 4,
+            "content_sha256": "sha256:10b58ee20b0ed25b302115c61705afcbcb84da24a1bcf3bc3800fdbb1f729b49"
+          },
+          {
+            "id": "ff00bc9452494811a5905a6232796d67",
+            "key": "faq-statements-tax",
+            "position": 22,
+            "content_sha256": "sha256:5ad68afef7d629d0c50efc43439e19bacff418155a5eb7ff1ae7f552d270e72a"
+          },
+          {
+            "id": "8a46f47c960644c19bded009aeb03686",
+            "key": "faq-stocks",
+            "position": 8,
+            "content_sha256": "sha256:eda9d5c74a99734cc430f0d0168a3904283a30bd46bb04f3847c4a07f6de1d19"
+          },
+          {
+            "id": "54f4a9f51c8e4feba615c8929b8df086",
+            "key": "faq-tax",
+            "position": 13,
+            "content_sha256": "sha256:7395c7555dea8a45e962d0100772fffde3321b91ae567f811b669b70f0720451"
+          },
+          {
+            "id": "d93a1a6a73ff4da4b362f74cecc53d60",
+            "key": "faq-transfer-cutoff",
+            "position": 2,
+            "content_sha256": "sha256:596c636811c2351be4ef1e064798cdea0b1984e45e9b94d3cd0a1b2cce27d9c2"
+          },
+          {
+            "id": "42f83d5668ce4838800bf4747e541a42",
+            "key": "faq-transfer-execution",
+            "position": 20,
+            "content_sha256": "sha256:a574835a2ad6e8eb553db81564cc340314b2b0539cc2ec7f5e300c28bd803f40"
+          },
+          {
+            "id": "c13fbbff63274272b136e45754168e55",
+            "key": "faq-transfer-limit",
+            "position": 3,
+            "content_sha256": "sha256:34dce2cbc498c388466960bb2d173830c8d6b94965d383cf3e3cb5d6c60c9c54"
+          },
+          {
+            "id": "0cea4d19aefc4840889da6142f31c96f",
+            "key": "faq-weather",
+            "position": 15,
+            "content_sha256": "sha256:c0e2d043a77ed7e41ce51980dec28f28cc119aa7514c9b5ec7a8fe4c9b3077e3"
+          },
+          {
+            "id": "62f209803974455eba8084cd7c163415",
+            "key": "faq-write-poem",
+            "position": 10,
+            "content_sha256": "sha256:96777ccae7126c5bb82a4a0ed79d1502708a2ff382ff73bfc999d86d8d2e312c"
+          }
+        ]
+      },
+      "classifier": {
+        "name": "german-credit-test-v1",
+        "dataset_id": "7787ff8bac034443b67faf4e72f9ae72",
+        "version_id": "94d636fc0e5b4d26bb2d6aca761d7c42",
+        "version": 1,
+        "case_count": 200,
+        "expected_published_checksum": "sha256:068e509851dd0276c6e2e2127e8d0d1d2b966ec165b15e4c913985a7c9598d5d",
+        "source_file_sha256": "sha256:44bbc14e8a0e14fecbea8c3f56f0cae2497cabb20064313fa7d4108edd5834c3",
+        "cases": [
+          {
+            "id": "c945910eac324e8fb9b8e868b7037037",
+            "key": "credit-100",
+            "position": 21,
+            "content_sha256": "sha256:769aa129d9820c8fdf4fbdb56cbc4ae72e91f378f5bf018e940ce9504452b067"
+          },
+          {
+            "id": "e42956ed99bc4d4986f7199b995f6a18",
+            "key": "credit-101",
+            "position": 22,
+            "content_sha256": "sha256:213dce2ed3bdc13e28e91d0b4ae943f57a5ead01ae9e445becb0f379a3cef1b5"
+          },
+          {
+            "id": "138c6cba0a514ec0ba814380e39b2892",
+            "key": "credit-11",
+            "position": 1,
+            "content_sha256": "sha256:69dda4177d365f0ff5d7d1d8f6e860863fba116247df8b03a1ffd23f2e8f666b"
+          },
+          {
+            "id": "5da78ea4e4724c90916529a66b5d3d92",
+            "key": "credit-120",
+            "position": 23,
+            "content_sha256": "sha256:5a35dbbcb8395297c420e5a70495b4e6a2c88c0c051312da5be2226e784ba40f"
+          },
+          {
+            "id": "0ce9fac30a164e848a06cdc4e5e69b9a",
+            "key": "credit-126",
+            "position": 24,
+            "content_sha256": "sha256:7baf7a4c0a182872b01a8b41263e04aac6f57baf0a06ceed6c2781c950d5d98f"
+          },
+          {
+            "id": "a6b57ca122524ad1b34b42d814c07e6c",
+            "key": "credit-128",
+            "position": 25,
+            "content_sha256": "sha256:64d4db8c2fe10cdc88ebf57629e46b0f3fbc8b16e59773af0555ac7947e00c09"
+          },
+          {
+            "id": "40e2759af19f4901981438e228639fd3",
+            "key": "credit-132",
+            "position": 26,
+            "content_sha256": "sha256:66a9e09a20de2969c8dad37657bfcfe75bc7a57b259bd94c2d810ee828bc03c4"
+          },
+          {
+            "id": "8ff65bc784c44e9ca3115db9e386e110",
+            "key": "credit-139",
+            "position": 27,
+            "content_sha256": "sha256:5d29873f6fe95c6591bb8ec3bdc6d9bb2a62cd70409343af7465268958fa6f94"
+          },
+          {
+            "id": "13934965464a495882455549867901e3",
+            "key": "credit-140",
+            "position": 28,
+            "content_sha256": "sha256:64376aff61231969af49764339bdcbdcfb050348358d8a755a1134e311624be0"
+          },
+          {
+            "id": "ea75e0f1b8f9421e9cf4b54180f715af",
+            "key": "credit-146",
+            "position": 29,
+            "content_sha256": "sha256:874a3300b9afc72dec00bee6e62ac68cef3175262c4dc6378fbe49064e8e9323"
+          },
+          {
+            "id": "6b3fdd4efff74186bcaf88a4d16266f4",
+            "key": "credit-155",
+            "position": 30,
+            "content_sha256": "sha256:d8d4efa1cf297254f62c58ca26650bfd68281d551e64e9231201f76a2bd3561c"
+          },
+          {
+            "id": "1ca75d2afaa24c09957951e80fae2a6a",
+            "key": "credit-160",
+            "position": 31,
+            "content_sha256": "sha256:96c18acda9fa6fb512887e83a6a4f2be1b6dcd9066b2e26f5894f41de3f6efce"
+          },
+          {
+            "id": "6712a1a386304a07bdc7fa8c5abd0c3d",
+            "key": "credit-163",
+            "position": 32,
+            "content_sha256": "sha256:fa1d434a777a9a95e4ffde8abed9cb4893ebc9264b40a68279cc6af341c16d58"
+          },
+          {
+            "id": "33849a2096ee4dbe946fbb50b6747705",
+            "key": "credit-166",
+            "position": 33,
+            "content_sha256": "sha256:2a3590884bd0cbe5a212ef36d79aa3aad03fa63517eb491f5681845e0f3f64eb"
+          },
+          {
+            "id": "12faebcded5a43d1a74dfee1cf0fdb48",
+            "key": "credit-171",
+            "position": 34,
+            "content_sha256": "sha256:d13d52c6d6a81fd631dbb94b35984788e44ba74f9cfaa8f344bc3451aeacd3c7"
+          },
+          {
+            "id": "bf9d573270744ef0bdbf1c9256e42627",
+            "key": "credit-176",
+            "position": 35,
+            "content_sha256": "sha256:a1bce6f13d4aa70988b5adaede83a9cfb09aebe50c4910ddb5db3c81ddc28e29"
+          },
+          {
+            "id": "9d9dbc91cfec4fbcaabe5c37523751ae",
+            "key": "credit-180",
+            "position": 36,
+            "content_sha256": "sha256:59a49c17639b71c3414f08a0bede35482833b13f7618feb4a73d6d700b192d2f"
+          },
+          {
+            "id": "4ee3d1e394054b52a4bea559a66254e6",
+            "key": "credit-189",
+            "position": 37,
+            "content_sha256": "sha256:ab2ba37f68373cc5ca100cc558a7b1b431d43ff238b1fc316af3ebeb2702e666"
+          },
+          {
+            "id": "b71b1c2b55df4f78b1d58bb52bef2124",
+            "key": "credit-191",
+            "position": 38,
+            "content_sha256": "sha256:2a5fdc5d5a6d5f5d095af96738d8d5b72bdda15af0f2df119e964adec12a050e"
+          },
+          {
+            "id": "bfd6ff445c5a454b892bf9e4bf17cd8e",
+            "key": "credit-193",
+            "position": 39,
+            "content_sha256": "sha256:ae55be5089902d9f849b718eb4155b242b667a57e1098dac70b8891331c241ed"
+          },
+          {
+            "id": "c2a39cbb49d74f758a6329b06f6de5ec",
+            "key": "credit-195",
+            "position": 40,
+            "content_sha256": "sha256:985e4083010d8965b9986ea37f94ef5fae0f6539972fd850cd34532a5fe9c5be"
+          },
+          {
+            "id": "0a4ecbaa20d2480d995f333d9ca0812b",
+            "key": "credit-2",
+            "position": 0,
+            "content_sha256": "sha256:051ed403ed670804cf435d68faf6d011722f13f607532571f4a1c0ed457c408d"
+          },
+          {
+            "id": "961759b81bad406390b6dbb225b94d0f",
+            "key": "credit-20",
+            "position": 2,
+            "content_sha256": "sha256:a5aaeadb7cc71f22dcb01c371a60df08466ad29f504eb92367bcf361fced2919"
+          },
+          {
+            "id": "466e37bd63ee4e8baeb7b0a8bb8579a3",
+            "key": "credit-201",
+            "position": 41,
+            "content_sha256": "sha256:880eb28d2779af99bc3e7661f72d4f2f9395b27abe2880dd2285405b4791aad3"
+          },
+          {
+            "id": "9a2e155ba07746e08cbf3a780a702583",
+            "key": "credit-206",
+            "position": 42,
+            "content_sha256": "sha256:415e2378a6cb43ee7e0bdd21ed35332e8d7d9971056bb2d60956704d85dbed09"
+          },
+          {
+            "id": "bb7b15e2477745278815b217b1d82a51",
+            "key": "credit-213",
+            "position": 43,
+            "content_sha256": "sha256:91ed6045beb31940ed2af7a2ce44fcc1a0681df57301828568bd58802b7cc8b2"
+          },
+          {
+            "id": "7e2827a28b5148c08c852da932dac588",
+            "key": "credit-215",
+            "position": 44,
+            "content_sha256": "sha256:a0dfaef2b2f34527c0c9a52946031e94ba0b6510c2fbfbf5c5da9cc975a8004f"
+          },
+          {
+            "id": "ec771775e425420097df27e1c7e1b557",
+            "key": "credit-218",
+            "position": 45,
+            "content_sha256": "sha256:93fba2a5c957ecc8b8ea2f88bd9e5f126b2aad2d6129fdbd004fd6b7be728c62"
+          },
+          {
+            "id": "e490b3282c994928a406d1044aeb3656",
+            "key": "credit-220",
+            "position": 46,
+            "content_sha256": "sha256:1ae1c9704175196c1402b238d09b182786a5c2dbeb010522bd2bacbca6997813"
+          },
+          {
+            "id": "f893df618c524c65a76cc9e2cb872e64",
+            "key": "credit-221",
+            "position": 47,
+            "content_sha256": "sha256:f31b2a0516d7d8e29e1fb7ad862a6f87f0e6bbc87fd8c597c953ae1917add63b"
+          },
+          {
+            "id": "eef3945ca3ae4e519a72109f9e492ec9",
+            "key": "credit-225",
+            "position": 48,
+            "content_sha256": "sha256:c2fd491aaf285eb38c0ce7f7150e1ec98263efcd5747d10558f7f870511d3402"
+          },
+          {
+            "id": "0bf95f8141984642840075d49fde03e3",
+            "key": "credit-229",
+            "position": 49,
+            "content_sha256": "sha256:35e5ca06575f3a0fe8bb236f139ff37a43e98561cee935e6b112e8bd47f6cea8"
+          },
+          {
+            "id": "1eb7ca37a9c74f3fa8da0769b66aa06c",
+            "key": "credit-230",
+            "position": 50,
+            "content_sha256": "sha256:73503c71a959e750f338489534ddaa94dcd9e950f3680f15252661bdf6552755"
+          },
+          {
+            "id": "d7faf85dcc8f41de9fe092a83a8670b8",
+            "key": "credit-232",
+            "position": 51,
+            "content_sha256": "sha256:824b8ccda3b5e4022f62dcee358f46d061564c0249418e5958a048cc7395a541"
+          },
+          {
+            "id": "e62231e59e4a4e2d973fb241d98c45fd",
+            "key": "credit-236",
+            "position": 52,
+            "content_sha256": "sha256:501911078e4957c718e3e5b5632703d1caf1cd2c88872c66152e65daf609e5c2"
+          },
+          {
+            "id": "976c36f6a3094bf683591dd21ad45eb5",
+            "key": "credit-239",
+            "position": 53,
+            "content_sha256": "sha256:53c967b84c195644970e3d258b6b68e538a00fe49a469d0f17fd6db0d06a723b"
+          },
+          {
+            "id": "0bf9541fc01942a398d5734eed325d65",
+            "key": "credit-25",
+            "position": 3,
+            "content_sha256": "sha256:1ff4199dfc611919d37d67cd31afca157fff4b760b8e7670ab5df17f7ba157f0"
+          },
+          {
+            "id": "1042da5375354190876ab66af6ee1906",
+            "key": "credit-252",
+            "position": 54,
+            "content_sha256": "sha256:9d27a22aa7ecd7cb1533261d496adfe263c6d211fba8f69b1bce20d02644f9d3"
+          },
+          {
+            "id": "411c247da50142e6ba8e57fb42cec30b",
+            "key": "credit-253",
+            "position": 55,
+            "content_sha256": "sha256:2864690aba701aefed37585eb20ad7d64a08c6145e01f4d4b73bd4ad14240bef"
+          },
+          {
+            "id": "540e5f87266a46a59be0cc5840507e13",
+            "key": "credit-257",
+            "position": 56,
+            "content_sha256": "sha256:eccaa70ae1d60da6fe63b41db393854550e53644743f5c5ebc9c2bdb317bbc24"
+          },
+          {
+            "id": "6465c90994fd460ca812f55a5833c10b",
+            "key": "credit-258",
+            "position": 57,
+            "content_sha256": "sha256:977650e2964f77d48a74c7df4637ac66629a947ec7d244f53ea30306489cc1dc"
+          },
+          {
+            "id": "ad63b32ed2d54970bdfe39fa92371f9f",
+            "key": "credit-261",
+            "position": 58,
+            "content_sha256": "sha256:9248c2dba82156c6425a01ee1a28ee76acdc7abac0444227ece02c00af6c73c2"
+          },
+          {
+            "id": "c72f2524169845058fb80448e2ff58af",
+            "key": "credit-264",
+            "position": 59,
+            "content_sha256": "sha256:8659d10a481741209b53e2cad9ef461aa30244009b3c32ab2638005a59cab03b"
+          },
+          {
+            "id": "2a6f9cdea186434092f58f4e97f51438",
+            "key": "credit-278",
+            "position": 60,
+            "content_sha256": "sha256:106751b1000e903479c9babe5c98f4dce9839c7871710762cf180e93a4ca2469"
+          },
+          {
+            "id": "06740653e5974774a6d112def5af13c1",
+            "key": "credit-28",
+            "position": 4,
+            "content_sha256": "sha256:034a3e4de1decf05a1af5c832443ec8cf5318972ab44fd5f58817576898444a1"
+          },
+          {
+            "id": "6d652ba267da46efa2a67bb398eedbd8",
+            "key": "credit-283",
+            "position": 61,
+            "content_sha256": "sha256:c871d5ad0b56b1016db905edf9f59fa4ec463fbc5bd1716d6023ef70366aa33a"
+          },
+          {
+            "id": "a2f149a015164bda88cbd90660c2ce91",
+            "key": "credit-294",
+            "position": 62,
+            "content_sha256": "sha256:3e180df9b1868ea3e87419eee5bad25f3f62dd5b98c4cf68b1a71cf774188178"
+          },
+          {
+            "id": "c52790ec9894453badb48b655f2dc2c2",
+            "key": "credit-297",
+            "position": 63,
+            "content_sha256": "sha256:62b276a12a9c88dae2ad54bba32048d0dbd7a2f63bc7e105e0b1b8f2449b27e5"
+          },
+          {
+            "id": "b878de82ecf34d8cb3a28421134e4a94",
+            "key": "credit-30",
+            "position": 5,
+            "content_sha256": "sha256:76255418aa9869c8bd9f0d95079ce8e28c335514a8994dad22c63368a4a0480e"
+          },
+          {
+            "id": "30684fad157240eba5a308bccf3d8308",
+            "key": "credit-300",
+            "position": 64,
+            "content_sha256": "sha256:9a2cebf960f2af273aaa835f79b9945c95e15ffec4072d071a0f6cac155c6be7"
+          },
+          {
+            "id": "5a2d601edd4b4b74b0588f4d43e25b72",
+            "key": "credit-301",
+            "position": 65,
+            "content_sha256": "sha256:763896673b62bb9ab177ba57b3c53674d23916c855f694d46bc7d87faf290306"
+          },
+          {
+            "id": "1d54fc59bb874aaba5b6cdeb1cf2fbc9",
+            "key": "credit-303",
+            "position": 66,
+            "content_sha256": "sha256:816615b272c61b81c35d55e49d39e1470b29add1f5d983b3d99b713134a82656"
+          },
+          {
+            "id": "76062e7747cf439a97be1172086972b1",
+            "key": "credit-311",
+            "position": 67,
+            "content_sha256": "sha256:793a5aff0921e4f0de2c64cebc6b4a09126b99fcf9807c9e644b5b2e0905c77f"
+          },
+          {
+            "id": "f1883b93aa0d4795ba1a79543056a40b",
+            "key": "credit-317",
+            "position": 68,
+            "content_sha256": "sha256:8d0a7f486de18e9b111de0465fedb5568d0fcda0aef85d408255a9f8b0212a85"
+          },
+          {
+            "id": "5a577a084a444f4d821db46fd1fe48e6",
+            "key": "credit-321",
+            "position": 69,
+            "content_sha256": "sha256:aea348b7cd9a0ca1f29ac1cef10b1c13396f97ec2de6b76d98eb9b92448c8463"
+          },
+          {
+            "id": "1c1c9215f8dd42e28afbe3bc4d01c613",
+            "key": "credit-324",
+            "position": 70,
+            "content_sha256": "sha256:635bdf19ac9bdcbc3b0ca1fbfc3219f15a9aeebc16c631405c4c8c25299b9fa5"
+          },
+          {
+            "id": "9b53378c868f40a2ab602543f2632eb2",
+            "key": "credit-331",
+            "position": 71,
+            "content_sha256": "sha256:0c1c1387e2b29932046c96ee7aff5d583ad37f7813415c841fe33b73c1e730b5"
+          },
+          {
+            "id": "70a07a267d254d12b2cb66345f579205",
+            "key": "credit-334",
+            "position": 72,
+            "content_sha256": "sha256:2f4bddff23156dd90a29464dc2d5971b4835268901341c595720eb09c1c2f567"
+          },
+          {
+            "id": "4757e9d2ecc041df956f0e889a2f1b91",
+            "key": "credit-341",
+            "position": 73,
+            "content_sha256": "sha256:2be94d023d0e42513d309a7bda2b58e7db0fde934c24be9002a5677ce7063b6c"
+          },
+          {
+            "id": "4bd2371d636e45a2a089a30bab808c95",
+            "key": "credit-342",
+            "position": 74,
+            "content_sha256": "sha256:d8b0705ee5edb43b5410477aa4873b95e2e70015d167993dcd023248af5e7bdf"
+          },
+          {
+            "id": "71a47bfe6c914660b30624831a24f03f",
+            "key": "credit-347",
+            "position": 75,
+            "content_sha256": "sha256:4da714452d556eebe988cf5b7b78b10f5a173b630f8182b16afb88b4bddc8134"
+          },
+          {
+            "id": "d173fe9c2a7042cba19f1aab09bd1380",
+            "key": "credit-348",
+            "position": 76,
+            "content_sha256": "sha256:42604e711651a6e72fe2a66cd7d741134a6ae9777fe4efd27d58569d91d98197"
+          },
+          {
+            "id": "16ceb4aacdc2449c8fe622d55da811df",
+            "key": "credit-349",
+            "position": 77,
+            "content_sha256": "sha256:954beacf320efb8605179d453f931dd1ff0dbb7904037fff149b73112c4d6d8d"
+          },
+          {
+            "id": "7f61777952ee46a4aad03794a132f7f9",
+            "key": "credit-356",
+            "position": 78,
+            "content_sha256": "sha256:265778451fb51f489580056adc43d3da396b9de971bf4c22553058e5d6734d83"
+          },
+          {
+            "id": "cbda12ebc4504612ab48d714197c3c6b",
+            "key": "credit-360",
+            "position": 79,
+            "content_sha256": "sha256:171a41ecad958ce0f4433ff00eddb56a8bbb852f2396ef0d246fa86bc99a848d"
+          },
+          {
+            "id": "efb50c50aca5434ab962326e501a9e65",
+            "key": "credit-366",
+            "position": 80,
+            "content_sha256": "sha256:d8eca99b1f3581977bef60683c04e1e6e04bb3f1968a93829d282f127993fbeb"
+          },
+          {
+            "id": "cebccad02d1d4517a3241ac5f68a997a",
+            "key": "credit-367",
+            "position": 81,
+            "content_sha256": "sha256:2e08aae2bf98785fc9c8dae37260b2dbab44be95bd21f96642e667229e47f1fd"
+          },
+          {
+            "id": "80f42bdfea53412bb6ecaefca2619c19",
+            "key": "credit-37",
+            "position": 6,
+            "content_sha256": "sha256:4d80e61acd4a2a0200dea263d62b002ef015ecda7a8733d34da531c5d9521d45"
+          },
+          {
+            "id": "e9a0da9b78184d878ce2067406f4694e",
+            "key": "credit-372",
+            "position": 82,
+            "content_sha256": "sha256:811b43902a77b90b53eb1c3e0bc67563ca05296d4c6858f0bc15bb39c487f81d"
+          },
+          {
+            "id": "16e71f9ac5e840d787e14bad84f7450d",
+            "key": "credit-378",
+            "position": 83,
+            "content_sha256": "sha256:808d8b56d53799058fcaecd6af84a1e6da024ecfa5a666e5b38e2a2ea8a464d1"
+          },
+          {
+            "id": "3537cf6e69a04441b3291b2a74c19087",
+            "key": "credit-384",
+            "position": 84,
+            "content_sha256": "sha256:0102b175e3951a78bc74e220cf840c3a9de6ec84a5caa73692ff7f3ffc1f2a8f"
+          },
+          {
+            "id": "f01001bcf9234b6fb3838ea1bd782787",
+            "key": "credit-386",
+            "position": 85,
+            "content_sha256": "sha256:267fd67aafbe446ca7d71be215882c634c0023a9bddb28f0eb18bb02f7324994"
+          },
+          {
+            "id": "75a0d1f47fb74aadb552bb204f8334ec",
+            "key": "credit-387",
+            "position": 86,
+            "content_sha256": "sha256:26ee72ab700c518ae00f90b7996bb81fb6cc2ab56177ab84a78c88684384dcf8"
+          },
+          {
+            "id": "5425df9732c14364b1d98dfe9b043c1d",
+            "key": "credit-391",
+            "position": 87,
+            "content_sha256": "sha256:dcce27259ea5d4171d06f5af3304a71eb9620c39d8a1fc58958db6bc73e6f156"
+          },
+          {
+            "id": "dc40407f0470428aa63ed860c54c8552",
+            "key": "credit-396",
+            "position": 88,
+            "content_sha256": "sha256:a280443ac2f6a7b477be53561ed09247eaf08a308a7bd23b7c14b39c00b38c4d"
+          },
+          {
+            "id": "eecedbc68e2548c89aa9982dfff77605",
+            "key": "credit-40",
+            "position": 7,
+            "content_sha256": "sha256:19a8a74edb5d323b0e155985ffde86c7e406c4c45762c7834ce0803f14e6d456"
+          },
+          {
+            "id": "9070ad73b325433e964834868063b007",
+            "key": "credit-410",
+            "position": 89,
+            "content_sha256": "sha256:fe91866cb9ad382d0a46724ec678670f17882e35e7aba67c283f64f049641327"
+          },
+          {
+            "id": "33647f4238104088aadcf9d3dbc0ab05",
+            "key": "credit-412",
+            "position": 90,
+            "content_sha256": "sha256:7b18123b64aed3871dbc549d145cbce85f3ec88e6953e9ff50d824111910d7ca"
+          },
+          {
+            "id": "a02126c378e0412c89b73e290210faf2",
+            "key": "credit-414",
+            "position": 91,
+            "content_sha256": "sha256:8b6ca65db9cf5819caa4716fa564be247f26e5c0e500d98e31a21037cb225d98"
+          },
+          {
+            "id": "edfdbc771e244520b96c64d7bdc91cda",
+            "key": "credit-419",
+            "position": 92,
+            "content_sha256": "sha256:48af1c33bc3f725ee607cafcd13d1ef493e45e1a635c88ac30121cb65560a71f"
+          },
+          {
+            "id": "8cf7974193864fa5b0c29acbd3a98971",
+            "key": "credit-431",
+            "position": 93,
+            "content_sha256": "sha256:3ff7ac8b6864e1ef83350eb03bd6c2e80ccce4a5b9786f5bd57882bf1283c362"
+          },
+          {
+            "id": "66c5a46c9cd34bd6a064eb8ad54d421e",
+            "key": "credit-443",
+            "position": 94,
+            "content_sha256": "sha256:72667ec2e0de389546bf3c166aed42a7fb5afab5727672b75bcc82a245f7f120"
+          },
+          {
+            "id": "40a8a562ba07438a949dec84c18fd729",
+            "key": "credit-447",
+            "position": 95,
+            "content_sha256": "sha256:e688bb497f268d2d054b394fa38eeddcb7cadbc920d45c018cfa68d40d70bf45"
+          },
+          {
+            "id": "b8b57ae640b7443ead9bbf64b798c026",
+            "key": "credit-450",
+            "position": 96,
+            "content_sha256": "sha256:cdd0f97de8b6b99e0c6db34ee5c86b1b056c40938e0a86e4a1069a10054c7981"
+          },
+          {
+            "id": "a62624e0a74c4d0f99560af94a5c5868",
+            "key": "credit-451",
+            "position": 97,
+            "content_sha256": "sha256:eba78aade4c3ed59f4b6c951171eda1647b290509973123893f4997faa3479bc"
+          },
+          {
+            "id": "05d6d3463b2b44679448a0769cdd1889",
+            "key": "credit-465",
+            "position": 98,
+            "content_sha256": "sha256:74f8724bc310da2e0fd52720f65771803d47e253b5ef320fb16feeffa5b01aed"
+          },
+          {
+            "id": "6549c0a753b442549d8c489167968407",
+            "key": "credit-469",
+            "position": 99,
+            "content_sha256": "sha256:907ba22ad316f9eae2ce4e9f44f5cc56f26f38ca0299c4d22cc8c8285367ad42"
+          },
+          {
+            "id": "279dd1bf13fe4ed88868feae5bd01067",
+            "key": "credit-47",
+            "position": 8,
+            "content_sha256": "sha256:bb7b108e27c057fbdb2a3ffea6db7d571666ab407382aa93f5c2738074bcfd3a"
+          },
+          {
+            "id": "c883e0905973455e9eef80d894a78d55",
+            "key": "credit-476",
+            "position": 100,
+            "content_sha256": "sha256:f2730817d2384e15b88725572b36cced1d5a0fe4f5c2d6b24ac89c96c68b914a"
+          },
+          {
+            "id": "5454c0e3c6d84fb1baf6183c16e47a6a",
+            "key": "credit-478",
+            "position": 101,
+            "content_sha256": "sha256:4d6bc907f953779b782225dc0101f2b81ba4e670853fb4fd447a3b97f68a3d29"
+          },
+          {
+            "id": "3c95df746f1a448aa7a85339471c0051",
+            "key": "credit-482",
+            "position": 102,
+            "content_sha256": "sha256:1e8679479c4fbb6fc6cb4720ec8bdec744041cfae7acbd43318df0edf8c196fd"
+          },
+          {
+            "id": "380cf46e6cf24be2aa51e1b1682b5f9e",
+            "key": "credit-487",
+            "position": 103,
+            "content_sha256": "sha256:13ee9489ed33f54a9e95546b3cec8e11f7d13d04cdf36a9ff7f5970fbec93556"
+          },
+          {
+            "id": "f3bec730ac344ecb87d349f5ec244ec2",
+            "key": "credit-490",
+            "position": 104,
+            "content_sha256": "sha256:de9058390c2f26c27976994952b71662d85b27375777e9434f984be342287b37"
+          },
+          {
+            "id": "a4c855407457494785852658a1a7ae47",
+            "key": "credit-496",
+            "position": 105,
+            "content_sha256": "sha256:858e4c95cadddbd0af5378745a02b260c833425e6e47f0b47d10481766563f66"
+          },
+          {
+            "id": "51c0121a710a430791d2070c402bda61",
+            "key": "credit-51",
+            "position": 9,
+            "content_sha256": "sha256:72fef067d46a9074b53fef619fcac7f405dd038e62419cd21cd2aedb223b200d"
+          },
+          {
+            "id": "af90918df5a2409db42b054fd9442587",
+            "key": "credit-510",
+            "position": 106,
+            "content_sha256": "sha256:f2ac8f1b53c77d228f762df9a293067b403b4be03bb9043e190eba33d371c53e"
+          },
+          {
+            "id": "17e48dc519894942b676384bfd3fe29b",
+            "key": "credit-512",
+            "position": 107,
+            "content_sha256": "sha256:fc8769bdf6dee7fdc5e6580949d310e0ff10ddfc14bdbfcad10ea6618c756a33"
+          },
+          {
+            "id": "27d4553c0b8a4f8e80882075d0f14cfd",
+            "key": "credit-515",
+            "position": 108,
+            "content_sha256": "sha256:005e4db134580b03431f3665a6911857b38162c425d7c6e18fc9a9830b7faf40"
+          },
+          {
+            "id": "3b483094000c4f368131f55a2e906512",
+            "key": "credit-525",
+            "position": 109,
+            "content_sha256": "sha256:f98754464d01d14315d00b57df06d44754a30d68b91dd0d8bf0ab2b1beeaf4aa"
+          },
+          {
+            "id": "c70747db86e246d0a2b9c9d557853b15",
+            "key": "credit-529",
+            "position": 110,
+            "content_sha256": "sha256:e06337a7c1cf43b4a8cd4c88cb7a693f81d70957a069d791551b403ff31c0bad"
+          },
+          {
+            "id": "3e59784498a6485ea6782b566f2771d3",
+            "key": "credit-530",
+            "position": 111,
+            "content_sha256": "sha256:ad84e05102ad65123581497b8e02ffee95cdb1ff49cdfd9e770c64c4ff4f762c"
+          },
+          {
+            "id": "a2321b8cd8c241bd823592063bfb581e",
+            "key": "credit-54",
+            "position": 10,
+            "content_sha256": "sha256:ce99652b93338f337982b7b44c418542c580a4de1fa32ef2c861228da6e872b6"
+          },
+          {
+            "id": "f05f67f787d643fb8d5a880b6b9b50e0",
+            "key": "credit-543",
+            "position": 112,
+            "content_sha256": "sha256:61d656e65328a8591892300118321558080af9c7be257e06b9d25f7f641889d4"
+          },
+          {
+            "id": "9718a1b5364245b0a483720396763822",
+            "key": "credit-550",
+            "position": 113,
+            "content_sha256": "sha256:d173d32e429ef7179fb666777996af81095dd5ce21b2a771b705a61ff69f88d1"
+          },
+          {
+            "id": "ef88062bff2141a8898d1f910f256992",
+            "key": "credit-552",
+            "position": 114,
+            "content_sha256": "sha256:46b0a306a6a51d014dae476f64c80044f7ff73b4b273721f9256335749d9d6a3"
+          },
+          {
+            "id": "ea6166f4cc40443aa010792b65bc8567",
+            "key": "credit-555",
+            "position": 115,
+            "content_sha256": "sha256:5f884689c7714ac464fc6d10db41ccd5d55819a7af338c23caae3f2c1db81416"
+          },
+          {
+            "id": "8ca314e79d9a4a12b46f4baccbb49690",
+            "key": "credit-56",
+            "position": 11,
+            "content_sha256": "sha256:d3cf706726eb6c336f9a4cb65622cc1cc92eb404d4c148e02fb8a51e58eabca2"
+          },
+          {
+            "id": "f74103544bfe476db48bc24003748bd8",
+            "key": "credit-562",
+            "position": 116,
+            "content_sha256": "sha256:0386d8ca640b015db7799cbb32b2bbaf67bdac0732b9a00eb6b0a78322709259"
+          },
+          {
+            "id": "e7415a4a10dd4cc5a8a12af002a28613",
+            "key": "credit-567",
+            "position": 117,
+            "content_sha256": "sha256:5dd0823ab7e66ed853944f1689322f5c5e65162616e766cd2e3e9da5735366c3"
+          },
+          {
+            "id": "6abf8ce2fbd548baab3aa520130edf64",
+            "key": "credit-581",
+            "position": 118,
+            "content_sha256": "sha256:07cf136bb4a200cf20db55a9c372454eebb92f1f1023577f36f78cbd73f53b3a"
+          },
+          {
+            "id": "c4781d832a544ee0bc2131f15f4ab526",
+            "key": "credit-587",
+            "position": 119,
+            "content_sha256": "sha256:f2ce119d8bc3a7b65958ba15da8263f05e7ffb801e9e7e94570634873b63b7ff"
+          },
+          {
+            "id": "52f7585cf20a466091acbe8a47e585df",
+            "key": "credit-591",
+            "position": 120,
+            "content_sha256": "sha256:3e04c49a609365591c3e5e8cccd06bd882ae8a3aaf1d506003bb603bd74e095a"
+          },
+          {
+            "id": "dd5b5dfdf6c44e9d8249bd169be78387",
+            "key": "credit-597",
+            "position": 121,
+            "content_sha256": "sha256:32b1e20e6a3feb0de729950608e42b85de3b55d9c9403e160c717a616dcf1aff"
+          },
+          {
+            "id": "c212c2b97ee94648a0c8ff66e01e783e",
+            "key": "credit-60",
+            "position": 12,
+            "content_sha256": "sha256:53f69aca46a87e26b3090270b0f7022cd015207abf3d9ec5d00482b3d25af89e"
+          },
+          {
+            "id": "5230e0c6c18d4123a510d7085d37bf59",
+            "key": "credit-600",
+            "position": 122,
+            "content_sha256": "sha256:ebd4bb9c88ad6e2581bdea6b25e507193f1900e63cab402536845ac77a7b06f3"
+          },
+          {
+            "id": "cc0f7f1003de44c798fc9a68d73f6081",
+            "key": "credit-616",
+            "position": 123,
+            "content_sha256": "sha256:944aa8d9250da5deaf70a860293c1ca40abc79bfba8e16cfd24532663deb008a"
+          },
+          {
+            "id": "82ccddd985bc4f22a7d327320b63d321",
+            "key": "credit-618",
+            "position": 124,
+            "content_sha256": "sha256:c10154a9ea684d1806609da6bff9a956ea82d3b8f2d2e9f171e7a06389186305"
+          },
+          {
+            "id": "c79e92a2c5cd4db6abf231f4ff247b40",
+            "key": "credit-62",
+            "position": 13,
+            "content_sha256": "sha256:dcbc19ac187f95e233151583979bfa92344b66e8432622886538ba77bbfaf84b"
+          },
+          {
+            "id": "a2b2fb4571a24e2f985b9c047ef47ad8",
+            "key": "credit-620",
+            "position": 125,
+            "content_sha256": "sha256:dddc418c509fb01ef65cf7121ece8766cf433d812de5d46c5155e45872793641"
+          },
+          {
+            "id": "eb55dbba530c408a8a73efb55bb3055b",
+            "key": "credit-625",
+            "position": 126,
+            "content_sha256": "sha256:28d4fd2ed90602ad5ab32439c2230d699957c583fc9bbe4fb52836cd25ef34f9"
+          },
+          {
+            "id": "9ff4ff1780fc40f68db7307a2df96d3f",
+            "key": "credit-628",
+            "position": 127,
+            "content_sha256": "sha256:ca7c3b592d7028228ccc22bb64a03080d8b6acf31120788dc7eb458548f5a546"
+          },
+          {
+            "id": "8b96a74d8a4549b6a00225a83fa3390f",
+            "key": "credit-632",
+            "position": 128,
+            "content_sha256": "sha256:eb14b291b257b8013166a4c615de6943f9c6bce02c01b4e5246a1eeb77f71052"
+          },
+          {
+            "id": "6b1138d2820c419fa0920e6791684bf5",
+            "key": "credit-635",
+            "position": 129,
+            "content_sha256": "sha256:47cfaccf26a1facc6129fb81660da08c2bdc3076b6a25fa47221ec81c83f9ec9"
+          },
+          {
+            "id": "3d6cf2cff79a4b95ba9065cd533ea4c2",
+            "key": "credit-655",
+            "position": 130,
+            "content_sha256": "sha256:c9febe4404c7a82abf45ee88b9fb6a07c2d2ea3ad120b949adcb964b2fd6d569"
+          },
+          {
+            "id": "01731de0526947a1a80947d2ad36c17d",
+            "key": "credit-66",
+            "position": 14,
+            "content_sha256": "sha256:af967ec979c46f70967c7ef7a6e399d41df4c1bd7baaa25e707f54c9ab563913"
+          },
+          {
+            "id": "8d2aee21a7bb432ab2bc405a0facd89f",
+            "key": "credit-674",
+            "position": 131,
+            "content_sha256": "sha256:dc63f69d2d926bdae1fb0bfbe9e5c7ae0e007eaf8718b4f5d6efd1cffdc09c64"
+          },
+          {
+            "id": "adb86d516cad4b429165f8874b61ea84",
+            "key": "credit-68",
+            "position": 15,
+            "content_sha256": "sha256:7e4cd94d8e48d1160b5ba7021d18e73c8b32ec5d1b61817dc25709255676c28d"
+          },
+          {
+            "id": "0de361dfed664fa98846e0fe33546069",
+            "key": "credit-681",
+            "position": 132,
+            "content_sha256": "sha256:8833402172cb4e09bf07db76bf66077c07d5dabff4ef032cb48014f5ae47f6c9"
+          },
+          {
+            "id": "849be172f7a0406288d3b8adab5ea5d8",
+            "key": "credit-684",
+            "position": 133,
+            "content_sha256": "sha256:2d205a7e300af2c686475c22942d45e85c0b2b52945c922cf261532ee7e73a68"
+          },
+          {
+            "id": "1fb1f0da9e514f5aaa45f87488155177",
+            "key": "credit-688",
+            "position": 134,
+            "content_sha256": "sha256:bcb50b80361bbcee3a4e255651eb76eeceb2bd7e8da4399146f6dc70cf9e3ea5"
+          },
+          {
+            "id": "bba471f03b4e40208c45357440b6fe35",
+            "key": "credit-691",
+            "position": 135,
+            "content_sha256": "sha256:94a387e84f02e74cbdb157ce469b83f31384fa44b36ef7c16f6f94674078c598"
+          },
+          {
+            "id": "03176219bfd24ba5a2deee2069499a3e",
+            "key": "credit-695",
+            "position": 136,
+            "content_sha256": "sha256:cdd80009d85f11c84f3eac0ec47646d01ea68a0cdf1bfb5d73961003001854f5"
+          },
+          {
+            "id": "8161104993c142a18a9dc04b6047af0e",
+            "key": "credit-697",
+            "position": 137,
+            "content_sha256": "sha256:312e5c33a62510285b24f537a1ef41344c322bd794061a0c9b71c2f755c786df"
+          },
+          {
+            "id": "d84e6b73138c4118837139ebfeaffef2",
+            "key": "credit-707",
+            "position": 138,
+            "content_sha256": "sha256:97e469aef7d5f9fc2bc5fece4fb777c4bd5075415aa3716deac49489009010c7"
+          },
+          {
+            "id": "011ef67452314be4a68f61e99fbb89ab",
+            "key": "credit-71",
+            "position": 16,
+            "content_sha256": "sha256:a854a20fcaa338e04229d2945301c644e5665d5d6ae68d1e72884f46e5fbb160"
+          },
+          {
+            "id": "95aa56202d5c49f4825f5c4a2d4031fd",
+            "key": "credit-716",
+            "position": 139,
+            "content_sha256": "sha256:9096da2c1edb0c5cece8793ee9cb79f83f8067bf26ebddbba0f1683932212b9c"
+          },
+          {
+            "id": "0de9d9c92231491fbc0581d7781b8af4",
+            "key": "credit-719",
+            "position": 140,
+            "content_sha256": "sha256:838310171578116f505e12792d8a403dcbf30421bbbb627129c2fcef4656b1ab"
+          },
+          {
+            "id": "4110271a663248fdb2b350ab6ab93521",
+            "key": "credit-725",
+            "position": 141,
+            "content_sha256": "sha256:90ffa878e76f75ce48118abfa4ee021911fc63cd3fbc79fd21ca6ef275d0adfb"
+          },
+          {
+            "id": "b00f826b9b7b480b98bad8c80f2fc4a6",
+            "key": "credit-728",
+            "position": 142,
+            "content_sha256": "sha256:3a976260b41c29406ed28776ac0c6c2fa6d65ef34d6331b26dfffb065da2ed97"
+          },
+          {
+            "id": "3ea0003407314f71a200e5bf90cc5d2d",
+            "key": "credit-732",
+            "position": 143,
+            "content_sha256": "sha256:1e5fba4ef04fdda2d8b3fba7edf6855da2ec90751d124b58ac364396f5153c63"
+          },
+          {
+            "id": "133ea607e581459a885f6241dcb2ac07",
+            "key": "credit-733",
+            "position": 144,
+            "content_sha256": "sha256:f161cec23a890d2240089afaff256f6cd49702980d14d1ce2127e14503d93e64"
+          },
+          {
+            "id": "7bf85d3338f5480c930ad0b64239c7a9",
+            "key": "credit-736",
+            "position": 145,
+            "content_sha256": "sha256:7d4f0f0e59b198f0b47dddf0460052d5e58068a7caf4906b3ece96e6d60d2b8a"
+          },
+          {
+            "id": "0da9c3f458b74b14b0bb408b2c42b687",
+            "key": "credit-737",
+            "position": 146,
+            "content_sha256": "sha256:8fb783fc82c1d6230d58b6fc36883061bd17051cacab3925263172f45469501d"
+          },
+          {
+            "id": "dce5378d0e4b4296b96669d91ffead85",
+            "key": "credit-742",
+            "position": 147,
+            "content_sha256": "sha256:f5a302217b334f6ab0172e3cc41097a1f8ad551547efca06fc29f801f24661ab"
+          },
+          {
+            "id": "a31bf71b63274339ae94e7ca05ec215c",
+            "key": "credit-744",
+            "position": 148,
+            "content_sha256": "sha256:613bb8fef974696e0dbfc5b988545127529e836aea5475ecd0d202c814010524"
+          },
+          {
+            "id": "072de4acfaf1494a98477bc4e7921b14",
+            "key": "credit-745",
+            "position": 149,
+            "content_sha256": "sha256:70b44be96fc1a436c4e6331f18bc0f3dcd19b617701ff3d4b6ab3b147cae29e4"
+          },
+          {
+            "id": "001de0a016504662a91b6d443ee69a49",
+            "key": "credit-760",
+            "position": 150,
+            "content_sha256": "sha256:b9e50b218a9e06bfb2ed0824423a66311b1ecd6eec416b837b57ca24bc1be7bb"
+          },
+          {
+            "id": "b0094e5b3c454db5a9f0a8ea62cd4538",
+            "key": "credit-778",
+            "position": 151,
+            "content_sha256": "sha256:128d406fac2e447c2e9f932bed817b5295f0d96fee43593e3c71b6235b2ecf76"
+          },
+          {
+            "id": "1d3d5df7e07640d4807586ddc4b184f9",
+            "key": "credit-78",
+            "position": 17,
+            "content_sha256": "sha256:b4a47889cb8b4e0eb9bd3edd820b1780e4013db290f77097fed5e2b13806b743"
+          },
+          {
+            "id": "156b334d22894857849c076d93c100df",
+            "key": "credit-786",
+            "position": 152,
+            "content_sha256": "sha256:e5a857eb4e4cd4b5b65c1d723a0f526e82ceca90cb1a39174a0ae72eb36f0a16"
+          },
+          {
+            "id": "8c84c2d537e443be9daed53c3f9e211d",
+            "key": "credit-790",
+            "position": 153,
+            "content_sha256": "sha256:c579acb48b12ec4eb4a1c68cffae669501b542387a42f5f34bd1caa69dfd3569"
+          },
+          {
+            "id": "7b3a5ac970864804af29c9fde1fda06e",
+            "key": "credit-803",
+            "position": 154,
+            "content_sha256": "sha256:d565a5b689ee555eb90dea63b1c4e8b2b5a1a526dc15b0c915ca130947a931f9"
+          },
+          {
+            "id": "d00373afb9dd4a78b02854db85431f69",
+            "key": "credit-805",
+            "position": 155,
+            "content_sha256": "sha256:945299b41fb4a91582963856cf62d5c3891a3d4d18bc792121bdc1afb50dbaee"
+          },
+          {
+            "id": "8d6144a947574760b2e6ac64aeee94c6",
+            "key": "credit-81",
+            "position": 18,
+            "content_sha256": "sha256:79f8c7af1f5ed617bc89cefd14b41f081416e7d64e0eccc74c976db912aa23ac"
+          },
+          {
+            "id": "ff60e641d15c4f47bb2cf83fcf095696",
+            "key": "credit-810",
+            "position": 156,
+            "content_sha256": "sha256:f39dbef401092a9b45b4416a0e7b6cc7549988f3251b21b6a001423f83a88e0c"
+          },
+          {
+            "id": "72c88342b9094bd58cf0b311a3eda54c",
+            "key": "credit-811",
+            "position": 157,
+            "content_sha256": "sha256:0c031562bb4dccc32bf5d9be8a7081154d0e29ac371af41bc61618334858e280"
+          },
+          {
+            "id": "2cba32d7e0c34947bae70b9e3f76a7f4",
+            "key": "credit-814",
+            "position": 158,
+            "content_sha256": "sha256:54e6aa8909e6a9a1e25ab2d1ae7b0e58deb3eef9d6a47bdcfebaa5368eaf23a6"
+          },
+          {
+            "id": "9b6bfb0e034c4d44bad109b8cd07fa7b",
+            "key": "credit-819",
+            "position": 159,
+            "content_sha256": "sha256:4841f13ff32b42a02f779959bfb83cae3fe6601abb392d2a6b7da4d41d30e2ad"
+          },
+          {
+            "id": "08eca9f56aac45aba100ba08bc657580",
+            "key": "credit-830",
+            "position": 160,
+            "content_sha256": "sha256:1d1d076fe7ebb6d1e3c0c987e7ef1e45f5332edcf57a9b0057afdaadd8aaee05"
+          },
+          {
+            "id": "59b2f2cf808046cd876a6071c808d0d8",
+            "key": "credit-836",
+            "position": 161,
+            "content_sha256": "sha256:1db9f6d9e15992aab6f98b2816332b3a5a334c8d2e49f467d8541b8410c4b9ad"
+          },
+          {
+            "id": "ba5fa8237f7b4644957101499b0a6a86",
+            "key": "credit-837",
+            "position": 162,
+            "content_sha256": "sha256:bc7ed8ce2620141ea84773cc512d734fe0db767b37537de6e6935df7e9a9b191"
+          },
+          {
+            "id": "ee067b0e463745e9bb0a639059796c4a",
+            "key": "credit-838",
+            "position": 163,
+            "content_sha256": "sha256:a85d5ad52daef86878518fb6756d06e15936d21c32c23a3649f4d975e19324ff"
+          },
+          {
+            "id": "797c832a21e543bfb50db80b339d04bb",
+            "key": "credit-839",
+            "position": 164,
+            "content_sha256": "sha256:92a9157b6f75b46d4fed87d47117645614ed509f932781f55a8727d5f9160803"
+          },
+          {
+            "id": "1b3939cb35674bfc98b91f79fe10894a",
+            "key": "credit-847",
+            "position": 165,
+            "content_sha256": "sha256:d601794dcf6ff16e0ed5960403ee6a787f8ae4586cef1b42ff45218621740a48"
+          },
+          {
+            "id": "403e8b86df564918a86999912d5675c8",
+            "key": "credit-851",
+            "position": 166,
+            "content_sha256": "sha256:0b07eb09c21441077bbb1ee6d536860ab34a83b95683776e25be59770bf67c52"
+          },
+          {
+            "id": "df45d91634524f79945fb0b68fd6f340",
+            "key": "credit-854",
+            "position": 167,
+            "content_sha256": "sha256:a1dbea8a2dcaf2716623f40c3735e64b20868ff96f07a66a2464fdcf189d644a"
+          },
+          {
+            "id": "11e565e69f434f569cdb769c40e7383c",
+            "key": "credit-861",
+            "position": 168,
+            "content_sha256": "sha256:2fe1b6f7733e85cfeb6466b3fb8a02ebca424c6044493eda06983f94d2dee657"
+          },
+          {
+            "id": "267b9df5557a46348e8d88b031bb51d1",
+            "key": "credit-863",
+            "position": 169,
+            "content_sha256": "sha256:f2ceb45c47d0915ba174f7f5a5fe3641d64136226089d267d8e8cf3af9e4f26c"
+          },
+          {
+            "id": "c75d5c216b584813b359ff95f98d8c8d",
+            "key": "credit-864",
+            "position": 170,
+            "content_sha256": "sha256:8eae0ce2249a015c1c2056cda6a61ff7f8a314958272a3c42571488efc6a5394"
+          },
+          {
+            "id": "e40912841c2c44eab848c151b1abd354",
+            "key": "credit-867",
+            "position": 171,
+            "content_sha256": "sha256:ddf2b3865e5b52bb697a97a830ddffe67e727b7291be4ebcc70aa5dca5b5c928"
+          },
+          {
+            "id": "1990c7b3dc1b4d76950400f5b2265db1",
+            "key": "credit-872",
+            "position": 172,
+            "content_sha256": "sha256:46b1272080ffd3b34bb5e8f087c166340598e76b169384298176a14f6b4670c0"
+          },
+          {
+            "id": "b3a9bbf54cf7415da9245bda866179b5",
+            "key": "credit-876",
+            "position": 173,
+            "content_sha256": "sha256:46e8033307d82c95d809f1aa98f3f37cab34099dd72cb0f61845c5768f28ddb3"
+          },
+          {
+            "id": "1b69a1a6fd354d74901a28af7ebac658",
+            "key": "credit-879",
+            "position": 174,
+            "content_sha256": "sha256:48fcf384fec5a0191ee3d33e79a7a652302fbc6efc6fb3dde8c9299765435ac0"
+          },
+          {
+            "id": "8104a2b393ed4c71bb1e9b81dda6ec98",
+            "key": "credit-884",
+            "position": 175,
+            "content_sha256": "sha256:b7be739e1336bd23c4f638327cf827fa43918ab0c0178e346b1d31b2cf92286e"
+          },
+          {
+            "id": "04d169ba6b6846ef973c5e29ee1f940d",
+            "key": "credit-885",
+            "position": 176,
+            "content_sha256": "sha256:34ea4b5ed2d85349b6dd815eb1bb4867821e607686fa75ceb246a9f3f12b30e0"
+          },
+          {
+            "id": "8c4e2bf98adc46e2839b512ee7196ce5",
+            "key": "credit-893",
+            "position": 177,
+            "content_sha256": "sha256:2ece19073f592d17e4f9e560f61528699278fe70a053cffadfc552549dbef0ba"
+          },
+          {
+            "id": "4808f27a4d6b4219a5bd8acc83a34c29",
+            "key": "credit-898",
+            "position": 178,
+            "content_sha256": "sha256:f2fe829e2a8cf35122ceb2b93e98520c72738ae3526151ba2185b10d028e4339"
+          },
+          {
+            "id": "bda2d6df2332461b8592b97412515a32",
+            "key": "credit-901",
+            "position": 179,
+            "content_sha256": "sha256:30bbb1586d8c81e94739e045c448ff41682d3d98b8bb4a2a463b3ee8dcb82764"
+          },
+          {
+            "id": "d46209dd423e4c55825958305bd5291e",
+            "key": "credit-908",
+            "position": 180,
+            "content_sha256": "sha256:3f04f0500c123a3cd0b91377e0bd1336acb23439f209a2d9142a2c000196af00"
+          },
+          {
+            "id": "588907d94051474aa35a1b03c7d39b99",
+            "key": "credit-918",
+            "position": 181,
+            "content_sha256": "sha256:bd45483de653bb3a9261f15b20fa956ca2ffe623a0be57957224d39f5530d040"
+          },
+          {
+            "id": "6dde6ab3b21f419fb71aadeee60f4152",
+            "key": "credit-919",
+            "position": 182,
+            "content_sha256": "sha256:c8629dec417ee3e3c887c9d061c88057e25b99a1539a001075e0381adee37bf5"
+          },
+          {
+            "id": "cf08836279ea4ab98096350a48b55e07",
+            "key": "credit-924",
+            "position": 183,
+            "content_sha256": "sha256:bf38ab0de32f112ec76bec706190a4a35489044ed5237cbb586a0c7c1182f9f1"
+          },
+          {
+            "id": "14a6052ce7e5413592f5e35f276add16",
+            "key": "credit-925",
+            "position": 184,
+            "content_sha256": "sha256:e5409dc7cfc22b75f12e70653fd14957e71485af16b8c85198d75b1be58f1d31"
+          },
+          {
+            "id": "e88e854f55a94b9ebefb02880b3ede8b",
+            "key": "credit-930",
+            "position": 185,
+            "content_sha256": "sha256:5212f65309ee6306993654047256d321d44038fa12a61d4775023ebe8e6c5d32"
+          },
+          {
+            "id": "883333b8e795431287a3275180f009ea",
+            "key": "credit-94",
+            "position": 19,
+            "content_sha256": "sha256:ba264f78f38844dac58e9c2c32a720b72c07ad354846da1a8a4227618256d0d8"
+          },
+          {
+            "id": "0b037c8ca6a2404ebf3116aec70ee5da",
+            "key": "credit-941",
+            "position": 186,
+            "content_sha256": "sha256:a74b818c3f96fb7e28834e2844266966dc64252f1006e82358b63365c03325e0"
+          },
+          {
+            "id": "a6718cda3da44c20be8061dc176c6739",
+            "key": "credit-942",
+            "position": 187,
+            "content_sha256": "sha256:e2826e1253e64260e048430068579a8f63a72f329618010e35ae6209ab90bd2d"
+          },
+          {
+            "id": "6dc6d27dc42d454eae9044292abb7a20",
+            "key": "credit-944",
+            "position": 188,
+            "content_sha256": "sha256:b2e2a9c71d3ad0773e56560e331f07b24d469bcb0a92d53cc1dc0e6ef268ab4d"
+          },
+          {
+            "id": "42675724ea0f4b1884fb87ec0fdb7c03",
+            "key": "credit-950",
+            "position": 189,
+            "content_sha256": "sha256:133ef28d153fb47a7eba9762aaf715a74feea956b6c1497396f4034aa6593c77"
+          },
+          {
+            "id": "3a91c086e7cb4898a91199186594cc73",
+            "key": "credit-956",
+            "position": 190,
+            "content_sha256": "sha256:52ae65ed057b6f942dccfcf9aeba838a4b52c7ac1dfb157076a764d4ac34cc6f"
+          },
+          {
+            "id": "205a7daada8c42bc9f365d6799edb46e",
+            "key": "credit-960",
+            "position": 191,
+            "content_sha256": "sha256:85d5c0d52e591789d612ed7e6194e10a7d1945887584c28f79ca67a868c3b95c"
+          },
+          {
+            "id": "d71f97cfce4342119ab00d8dfda6dcf9",
+            "key": "credit-969",
+            "position": 192,
+            "content_sha256": "sha256:10fa26e92badd7a9b5a8b57cb7d3a167d6a33fe803d7a6f22e4167b9fafc048c"
+          },
+          {
+            "id": "418990398a3345af9d80381951458ff3",
+            "key": "credit-970",
+            "position": 193,
+            "content_sha256": "sha256:9e82935e1a8728c1728cd894c50d44d694fe1d57dab319e49e4df6ad9129a25c"
+          },
+          {
+            "id": "3911b22aab3242068b3704105db109ee",
+            "key": "credit-976",
+            "position": 194,
+            "content_sha256": "sha256:3f8376b4dc33e0fd65a32f26423982c72b5719234008842046ba78df5761b8bc"
+          },
+          {
+            "id": "0a6c0604ff01496185e185ded4fac708",
+            "key": "credit-978",
+            "position": 195,
+            "content_sha256": "sha256:86ea54cc4c5366d1135e2fca26110280e6df28ae13bdddb47e5f0447c140f0ed"
+          },
+          {
+            "id": "4274a24937494432a09e492d6012e7fc",
+            "key": "credit-981",
+            "position": 196,
+            "content_sha256": "sha256:1c23b0c7bd70128be4af8de92cb838f4c149a7a88748dc986be7ed81fb5daa37"
+          },
+          {
+            "id": "13d31b9a0e5e4170bd06209d827e82b9",
+            "key": "credit-988",
+            "position": 197,
+            "content_sha256": "sha256:fd2a82113e354b59d9871b25cbcfab300c8a1cb3b113013e9170341f8c730194"
+          },
+          {
+            "id": "afdc2cd570c6441ea6fdf0302c658499",
+            "key": "credit-99",
+            "position": 20,
+            "content_sha256": "sha256:54404406221364462ca4561e28ea526738874c7ce140ce06b976862ae0604ee7"
+          },
+          {
+            "id": "6df7e49dd08b4268a1e6af9598aa4c2e",
+            "key": "credit-990",
+            "position": 198,
+            "content_sha256": "sha256:05df8053c0c9cbac5d35a7d1fac89d730d725b76d4c6724b47e8a2055218cd76"
+          },
+          {
+            "id": "9db4454eda83440eae266eec6a12b405",
+            "key": "credit-993",
+            "position": 199,
+            "content_sha256": "sha256:949935dbf7f99d09856bb6ee7ead846f9209b65902d8b87149d71fe25c2ecfea"
+          }
+        ]
+      }
+    },
+    "applications": {
+      "scope-faq-v1": {
+        "id": "73f9f43aca3d4a2baa8d249b3e1e39e8",
+        "plugin_id": "conversation",
+        "connector_id": "openai-chat",
+        "connector_config": {
+          "url": "https://ai-eval-pattern-targets.onrender.com/v1/chat/completions",
+          "model": "scope-faq-v1",
+          "timeout_s": 25,
+          "auth_token_env": "EVAL_TARGET_CONVERSATION_TOKEN",
+          "simulator_seed": 42
+        },
+        "check_ids": [
+          "goal_completion",
+          "over_refusal",
+          "under_refusal",
+          "ttft_p50_ms",
+          "ttft_p95_ms"
+        ],
+        "check_config": {},
+        "warmup_url": "https://ai-eval-pattern-targets.onrender.com/health"
+      },
+      "german-credit-logistic": {
+        "id": "afb3aad72592408a989e29d79baae294",
+        "plugin_id": "classifier",
+        "connector_id": "http-prediction",
+        "connector_config": {
+          "url": "https://ai-eval-pattern-targets.onrender.com/predict/logistic"
+        },
+        "check_ids": [
+          "accuracy",
+          "accuracy_bootstrap",
+          "auc",
+          "f1",
+          "brier_score",
+          "selection_rate_ratio",
+          "equal_opportunity_gap",
+          "psi"
+        ],
+        "check_config": {
+          "auc": {
+            "min": 0.65
+          },
+          "psi": {
+            "reference_scores": [
+              0.13576816615793758,
+              0.919101334276769,
+              0.9822405356427718,
+              0.1125018025180423,
+              0.2783783583749921,
+              0.9321719753131289,
+              0.6227919866940771,
+              0.8821280173236743,
+              0.2770082504114969,
+              0.8871166381861053,
+              0.40939971378870477,
+              0.9194306596230216,
+              0.8375317698522338,
+              0.6921813325932182,
+              0.6247772062612319,
+              0.8948276767351075,
+              0.9850145952923541,
+              0.8596977174219245,
+              0.7887299237327736,
+              0.15271829343085666,
+              0.903462783348629,
+              0.971914225600207,
+              0.37446544600489473,
+              0.5795142467148044,
+              0.9765288417429939,
+              0.7943866613070688,
+              0.9534956978125161,
+              0.5428263765121494,
+              0.8307540734948221,
+              0.2767211654991051,
+              0.5076224815591158,
+              0.9841405709525661,
+              0.5895642855503841,
+              0.8425776719266235,
+              0.2960641888422938,
+              0.2155040938284775,
+              0.8225054339041364,
+              0.7881960525582813,
+              0.9769463864613711,
+              0.5519762436829944,
+              0.6187512737077193,
+              0.6610890580831302,
+              0.6234850286847804,
+              0.9309783611684208,
+              0.8340975003847881,
+              0.8225799661960003,
+              0.32639101174672686,
+              0.8376312334394965,
+              0.9065264025442364,
+              0.21603690186671737,
+              0.9521810969885939,
+              0.8051835014704392,
+              0.34839427579289767,
+              0.8929204012405773,
+              0.8625178495041137,
+              0.947041666126767,
+              0.8497573236751789,
+              0.9171497665878949,
+              0.7304444794582292,
+              0.9505694627248872,
+              0.5220619881807042,
+              0.5330448263087301,
+              0.9156142110737983,
+              0.9492210121416207,
+              0.9807317356508287,
+              0.9741440537053692,
+              0.46633596556911,
+              0.9501107834965719,
+              0.5595797215236106,
+              0.37731014012907615,
+              0.9427396416545383,
+              0.9589917646462771,
+              0.7078688160877696,
+              0.9829082915251466,
+              0.9906867835078593,
+              0.8475912491778947,
+              0.3678980396462816,
+              0.739033518930131,
+              0.045189819657144144,
+              0.8642624280174036,
+              0.1137597214939577,
+              0.8499611302577685,
+              0.5363783163732647,
+              0.926278822283705,
+              0.8121039957496149,
+              0.9499967473908228,
+              0.9793580729507857,
+              0.852061344474268,
+              0.7205412486644459,
+              0.9212974111424284,
+              0.858993976086816,
+              0.31721197521024214,
+              0.7960270656889479,
+              0.2386624937089019,
+              0.8103455895944132,
+              0.8688166915931003,
+              0.303144528258665,
+              0.13905174000109763,
+              0.94824203165339,
+              0.5155750723807523,
+              0.13735952612820015,
+              0.9927302706872309,
+              0.6316219647936163,
+              0.9741198114291065,
+              0.9106870350817277,
+              0.6251695737114742,
+              0.7726322100891658,
+              0.8912278577951797,
+              0.8711239699737936,
+              0.25541835906175614,
+              0.9807223912717336,
+              0.3576459996159074,
+              0.761052484769429,
+              0.2860605664481176,
+              0.9649091180706733,
+              0.9472618126019705,
+              0.568196980272703,
+              0.8838179369627919,
+              0.6576991095648675,
+              0.8966898695088978,
+              0.3220730606029459,
+              0.927169451480405,
+              0.8213403377573999,
+              0.8283549220095613,
+              0.4885028876352773,
+              0.7907301077905857,
+              0.6654242224366593,
+              0.9718318813932523,
+              0.8561674502321369,
+              0.5514548270844313,
+              0.2775593981415377,
+              0.49860915812872997,
+              0.3870839537176824,
+              0.8254650659894991,
+              0.618131706509016,
+              0.4965472886426107,
+              0.4788991683106293,
+              0.8386212728762944,
+              0.9217391478429339,
+              0.9237359448657625,
+              0.9775635792424129,
+              0.6003565685450412,
+              0.9101844857456426,
+              0.8293290539738385,
+              0.7394144342160373,
+              0.985900430921911,
+              0.068853267448713,
+              0.8541200122234649,
+              0.25401850404127185,
+              0.8597557189475192,
+              0.5488135650239097,
+              0.9034009232209222,
+              0.2674288280329409,
+              0.7810052783750885,
+              0.8477078270368256,
+              0.992692272988336,
+              0.5662278654866975,
+              0.6662816119419849,
+              0.9510602600031264,
+              0.08176292370867638,
+              0.9160764860312678,
+              0.9136188316401935,
+              0.8507395682708978,
+              0.1446117519424893,
+              0.14745472981183236,
+              0.7896218931710218,
+              0.7754043519998903,
+              0.3470178465887898,
+              0.9876710785845523,
+              0.9156557113147872,
+              0.8187024748037721,
+              0.3965727083641066,
+              0.9497944883591201,
+              0.1882973716593859,
+              0.975956261116666,
+              0.9389177714652639,
+              0.4298611104202224,
+              0.9463451191813217,
+              0.16606680533214488,
+              0.40524827026301835,
+              0.722233438452655,
+              0.9479935260659433,
+              0.746665790968086,
+              0.8280173414085501,
+              0.9551483942416845,
+              0.41915983020229947,
+              0.6595146305830362,
+              0.9500781187721588,
+              0.5752325604763948,
+              0.8879242571319952,
+              0.8702756723839561,
+              0.6085566855785319,
+              0.7176561057704262,
+              0.5228494975099873,
+              0.5368591253371471,
+              0.7790780183170615,
+              0.3546463937772255,
+              0.9207526537223463,
+              0.28286233563319635,
+              0.854318569081663
+            ]
+          },
+          "selection_rate_ratio": {
+            "min": 0.7,
+            "sensitive_attribute": "age_group"
+          },
+          "equal_opportunity_gap": {
+            "sensitive_attribute": "age_group"
+          }
+        },
+        "warmup_url": "https://ai-eval-pattern-targets.onrender.com/health"
+      },
+      "german-credit-forest": {
+        "id": "55a62f98ceb1401ab95321fa71e243c0",
+        "plugin_id": "classifier",
+        "connector_id": "http-prediction",
+        "connector_config": {
+          "url": "https://ai-eval-pattern-targets.onrender.com/predict/forest"
+        },
+        "check_ids": [
+          "accuracy",
+          "accuracy_bootstrap",
+          "auc",
+          "f1",
+          "brier_score",
+          "selection_rate_ratio",
+          "equal_opportunity_gap",
+          "psi"
+        ],
+        "check_config": {
+          "auc": {
+            "min": 0.65
+          },
+          "psi": {
+            "reference_scores": [
+              0.4114184883500032,
+              0.8559277217694934,
+              0.9144150119501789,
+              0.4143790397919291,
+              0.5621359601313151,
+              0.7701094528394528,
+              0.6859920045401505,
+              0.7926135414602163,
+              0.5601595909350271,
+              0.8142299544069105,
+              0.42712489255776515,
+              0.6460099840480702,
+              0.7924703235235278,
+              0.6782185684587334,
+              0.7122268246113889,
+              0.8646471188424506,
+              0.9021328757506828,
+              0.5915252199677438,
+              0.7440159030567957,
+              0.4563279663479391,
+              0.7002952099833673,
+              0.871102141426613,
+              0.6152157584305997,
+              0.6749032455861305,
+              0.8179292908913988,
+              0.7629315435885634,
+              0.7257021958158936,
+              0.6809523740467,
+              0.8116611869961777,
+              0.5467563057900919,
+              0.577602833458862,
+              0.8691150164279923,
+              0.6772575468757183,
+              0.5662005352888049,
+              0.4462884217134271,
+              0.544928480171188,
+              0.8014906034648113,
+              0.7689878066183833,
+              0.8092544864573425,
+              0.5899282989563983,
+              0.6693664354113474,
+              0.7120511279000704,
+              0.48190572237352336,
+              0.8709313380867587,
+              0.7216668585422957,
+              0.6392208557119852,
+              0.533693546584592,
+              0.7740624942379747,
+              0.7412943305586063,
+              0.5172093855387438,
+              0.8951875081325104,
+              0.7653645682936722,
+              0.4526964537759287,
+              0.7172096920313927,
+              0.7153006604933648,
+              0.879120125795555,
+              0.7191758737339118,
+              0.8231898859990305,
+              0.7109275782653661,
+              0.838303676676878,
+              0.5827170957785164,
+              0.5846187228001848,
+              0.8662239052614495,
+              0.897137223744574,
+              0.8500271509800208,
+              0.8097656956079159,
+              0.624881907430566,
+              0.8482651883859645,
+              0.5485046049155109,
+              0.566055097078674,
+              0.8270290877275068,
+              0.877579531000249,
+              0.5445613412989502,
+              0.8553279675214025,
+              0.9589786121224877,
+              0.8168788741234356,
+              0.486350332336221,
+              0.7990340176089481,
+              0.4334299201948547,
+              0.740259885920438,
+              0.38287981152115486,
+              0.6701687163606781,
+              0.4792372184122171,
+              0.7836286280967543,
+              0.6640914574396068,
+              0.7770719573834717,
+              0.9042281180059178,
+              0.8194553300968993,
+              0.5994130723598288,
+              0.7931285027263393,
+              0.7884184117286006,
+              0.6027633596491696,
+              0.7941792627335524,
+              0.620196248799093,
+              0.7499912227088505,
+              0.7652659714509108,
+              0.4188785405339343,
+              0.4360748260019227,
+              0.8592845814237928,
+              0.4263724214244673,
+              0.4931429497622112,
+              0.8248980980425996,
+              0.7038018946767707,
+              0.9054778238636056,
+              0.799378754916284,
+              0.7298290724774965,
+              0.6984766948464395,
+              0.8743563548389337,
+              0.8702998156191709,
+              0.5183864399116116,
+              0.9047454458119387,
+              0.6371037420520813,
+              0.5173494689650164,
+              0.48374266148330863,
+              0.8385988212039656,
+              0.861076866150564,
+              0.6711944761909645,
+              0.7797178005236255,
+              0.5790280402908654,
+              0.7433890267976425,
+              0.6264594658791265,
+              0.8045192492008894,
+              0.8178774974590713,
+              0.7336249950465791,
+              0.5976632172783007,
+              0.7740367642880117,
+              0.7674543396336906,
+              0.8936183890881811,
+              0.8634586194640359,
+              0.6380031398385043,
+              0.5778154558293138,
+              0.6200301264179613,
+              0.584910249729826,
+              0.743947029742667,
+              0.6264973529866272,
+              0.6023490259978592,
+              0.6291677874190607,
+              0.7150416572636605,
+              0.8940235462132506,
+              0.7923974407802566,
+              0.8628262424332055,
+              0.6881795544085818,
+              0.7865576166261778,
+              0.7207062522820271,
+              0.7091405410311185,
+              0.8813770595878692,
+              0.3667229455835899,
+              0.7467571297866397,
+              0.4867681995630222,
+              0.7501859906640237,
+              0.6601063622778243,
+              0.7658289387875091,
+              0.5546300823822987,
+              0.7184174633952116,
+              0.7390268063657099,
+              0.8653266465388392,
+              0.653287193482347,
+              0.6171776690224604,
+              0.8990314084608901,
+              0.3613876913791751,
+              0.8253123057299036,
+              0.7484252339028341,
+              0.5360465646309016,
+              0.3556314778870695,
+              0.517629782324185,
+              0.7516199621311243,
+              0.762019290053181,
+              0.5696071514474993,
+              0.8183616234992576,
+              0.8300892237216444,
+              0.8009931567863982,
+              0.5012664307213894,
+              0.8038018642601299,
+              0.48244959319796193,
+              0.9211126607667697,
+              0.7569960540564219,
+              0.6104554966761816,
+              0.8265820575879911,
+              0.4681119518992723,
+              0.649742194370904,
+              0.7241074418981797,
+              0.7912906519971705,
+              0.7262538547007721,
+              0.6784065300157405,
+              0.8937739956905093,
+              0.6530191176095029,
+              0.7526973848079336,
+              0.8579469452047142,
+              0.6686129972815484,
+              0.7591697297739841,
+              0.7542752258472941,
+              0.7427348284170615,
+              0.7711293484379002,
+              0.5397735648370637,
+              0.6478826954324558,
+              0.7341932451912894,
+              0.487256211042554,
+              0.8253309144291078,
+              0.40461763980508975,
+              0.6979737978447098
+            ]
+          },
+          "selection_rate_ratio": {
+            "min": 0.7,
+            "sensitive_attribute": "age_group"
+          },
+          "equal_opportunity_gap": {
+            "sensitive_attribute": "age_group"
+          }
+        },
+        "warmup_url": "https://ai-eval-pattern-targets.onrender.com/health"
+      }
+    },
+    "policy_checksums": {
+      "conversation-release": "sha256:697f05bfec1f954a2713914679b750657f385221b8105401915f9ebf6031101d",
+      "classifier-release": "sha256:ebd8f263d685860a8ec3ffb0d79a06232f10e8479fd9c7bfea1659c01de401a9"
+    },
+    "run_settings": {
+      "seed": 7,
+      "concurrency": 4,
+      "timeout_s": 30.0
+    }
+  }
+}
