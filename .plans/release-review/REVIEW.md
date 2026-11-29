@@ -1,6 +1,6 @@
 # Option B and C dataset review
 
-**Recommendation** — Approve the two exact staged drafts below for publication.
+**Recommendation at the approval checkpoint** — Approve the two exact drafts below for publication.
 The conversation benchmark measures scoped behavior with a deterministic
 literal rubric. The classifier benchmark measures the two frozen models on a
 held-out historical sample. This is an automated recommendation for a human
@@ -12,10 +12,11 @@ decision.
 | C · German Credit | 200 | 200 | 0 | 0 | 200 |
 | Total | 224 | 211 | 13 | 0 | 224 |
 
-Both production versions are still drafts. All 224 rows remain **UNREVIEWED**,
-and the published checksums are empty. The following content digests are the
-checksums publication must produce. Independent checks matched every
-production case object, identifier and review digest to the final files.
+At the checkpoint, both versions were drafts with 224 **UNREVIEWED** rows
+and empty published checksums. Independent checks matched every production
+case object, identifier and review digest to the final files. After Avi Sharma's
+explicit approval, publication produced the checksums below.
+[Live release record](../../docs/RELEASE_RESULTS.md)
 [Exact per-case approval manifest](approval-manifest.json)
 
 | Draft | Version ID | Canonical content checksum expected at publication |

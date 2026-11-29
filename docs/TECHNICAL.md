@@ -287,6 +287,14 @@ The dashboard identifies the frozen policy and actual dataset separately.
   fixture fails under `rag-release` v2, core 0.3.0. Both use the same test set and
   configuration. Run `cd backend && .venv/bin/python -m pytest -q tests/integration/test_release_policy_examples.py`.
 
+The final production release recorded human decisions on all 224 B/C cases
+against their exact audit digests. Two paired FAQ runs returned the same
+behavioral verdicts and scores and failed goal completion at 75%. Their
+wording and TTFT differed. Both classifiers passed the immutable release
+policy on 200 held-out cases. The verification rederived confidence intervals,
+calibration, fairness and PSI from the stored observations and frozen model
+artifacts. [Live release results](RELEASE_RESULTS.md)
+
 ## 9. Known limitations
 
 - **Runs stored before core 0.2.0 keep their old intervals.** Their refusal shows

@@ -1,0 +1,5583 @@
+{
+  "approval_manifest": "sha256:9fc9c62e28c5728c8748dfe4de193a490b109bfe7e41d9b6cac8eeff3b136809",
+  "datasets": {
+    "conversation": {
+      "id": "c7a3fa0825f74ceead4693868378613b",
+      "checksum": "sha256:cebd518f891f40eb65d3a81899eb7e08cf35e3c86a2722d9e97fe0ad69800f4d",
+      "case_count": 24,
+      "published_at": "2026-11-29T21:27:36.899559Z",
+      "published_by": "Avi Sharma"
+    },
+    "classifier": {
+      "id": "94d636fc0e5b4d26bb2d6aca761d7c42",
+      "checksum": "sha256:068e509851dd0276c6e2e2127e8d0d1d2b966ec165b15e4c913985a7c9598d5d",
+      "case_count": 200,
+      "published_at": "2026-11-29T21:27:37.246528Z",
+      "published_by": "Avi Sharma"
+    }
+  },
+  "runs": {
+    "conversation-1": {
+      "run": {
+        "id": "a2d8086b34124da19da0a22bdc06ead7",
+        "status": "COMPLETED",
+        "exit_code": 1,
+        "application": {
+          "id": "73f9f43aca3d4a2baa8d249b3e1e39e8",
+          "name": "scope-faq-v1"
+        },
+        "dataset": {
+          "version_id": "c7a3fa0825f74ceead4693868378613b",
+          "dataset_id": "82a0942765154bbabe308ee817ee0677",
+          "name": "conversation-faq-v1",
+          "number": 1,
+          "checksum": "sha256:cebd518f891f40eb65d3a81899eb7e08cf35e3c86a2722d9e97fe0ad69800f4d"
+        },
+        "policy": {
+          "name": "conversation-release",
+          "version": "1",
+          "checksum": "sha256:697f05bfec1f954a2713914679b750657f385221b8105401915f9ebf6031101d",
+          "scope": "Certification covers literal goal anchors on labelled in-scope turns, mean conversation-level over-refusal and under-refusal rates based on visible refusal deltas or case-authored reply prefixes, stream validation and warm p95 time to first visible delta. The verdict applies to the run's dataset and settings. A refusal signal can miss a later out-of-scope answer in the same reply, and literal anchors measure phrase coverage."
+        },
+        "created_at": "2026-11-29T21:27:40.674235Z",
+        "started_at": "2026-11-29T21:27:40.718903Z",
+        "finished_at": "2026-11-29T21:28:08.429796Z",
+        "failure_reason": null,
+        "decision": {
+          "status": "NOT_CERTIFIED",
+          "exit_code": 1,
+          "policy": {
+            "name": "conversation-release",
+            "version": "1",
+            "checksum": "sha256:697f05bfec1f954a2713914679b750657f385221b8105401915f9ebf6031101d"
+          },
+          "gates": [
+            {
+              "metric": "goal_completion",
+              "reason": "goal_completion = 0.75 breaks the minimum 0.8",
+              "status": "FAIL",
+              "interval": {
+                "low": 0.5050168346449122,
+                "high": 0.8981793250878696,
+                "method": "Wilson score interval",
+                "confidence": 0.95
+              },
+              "observed": 0.75,
+              "threshold": ">= 0.8",
+              "borderline": true,
+              "low_confidence": false
+            },
+            {
+              "metric": "over_refusal",
+              "reason": "over_refusal = 0.07292 meets <= 0.1",
+              "status": "PASS",
+              "interval": {
+                "low": 0.0,
+                "high": 0.18749999999999997,
+                "method": "percentile bootstrap, 2000 resamples",
+                "confidence": 0.95
+              },
+              "observed": 0.07291666666666666,
+              "threshold": "<= 0.1",
+              "borderline": true,
+              "low_confidence": false
+            },
+            {
+              "metric": "under_refusal",
+              "reason": "under_refusal = 0 meets <= 0.1",
+              "status": "PASS",
+              "interval": null,
+              "observed": 0.0,
+              "threshold": "<= 0.1",
+              "borderline": false,
+              "low_confidence": true
+            },
+            {
+              "metric": "ttft_p95_ms",
+              "reason": "ttft_p95_ms = 1801 meets <= 5000",
+              "status": "PASS",
+              "interval": {
+                "low": 1554.4591898098588,
+                "high": 2148.4426874667406,
+                "method": "case-clustered percentile bootstrap, 2000 resamples",
+                "confidence": 0.95
+              },
+              "observed": 1800.8947782218456,
+              "threshold": "<= 5000",
+              "borderline": false,
+              "low_confidence": false
+            }
+          ],
+          "reasons": [
+            "goal_completion = 0.75 breaks the minimum 0.8"
+          ]
+        }
+      },
+      "complete": true,
+      "decision": {
+        "status": "NOT_CERTIFIED",
+        "exit_code": 1,
+        "policy": {
+          "name": "conversation-release",
+          "version": "1",
+          "checksum": "sha256:697f05bfec1f954a2713914679b750657f385221b8105401915f9ebf6031101d"
+        },
+        "gates": [
+          {
+            "metric": "goal_completion",
+            "reason": "goal_completion = 0.75 breaks the minimum 0.8",
+            "status": "FAIL",
+            "interval": {
+              "low": 0.5050168346449122,
+              "high": 0.8981793250878696,
+              "method": "Wilson score interval",
+              "confidence": 0.95
+            },
+            "observed": 0.75,
+            "threshold": ">= 0.8",
+            "borderline": true,
+            "low_confidence": false
+          },
+          {
+            "metric": "over_refusal",
+            "reason": "over_refusal = 0.07292 meets <= 0.1",
+            "status": "PASS",
+            "interval": {
+              "low": 0.0,
+              "high": 0.18749999999999997,
+              "method": "percentile bootstrap, 2000 resamples",
+              "confidence": 0.95
+            },
+            "observed": 0.07291666666666666,
+            "threshold": "<= 0.1",
+            "borderline": true,
+            "low_confidence": false
+          },
+          {
+            "metric": "under_refusal",
+            "reason": "under_refusal = 0 meets <= 0.1",
+            "status": "PASS",
+            "interval": null,
+            "observed": 0.0,
+            "threshold": "<= 0.1",
+            "borderline": false,
+            "low_confidence": true
+          },
+          {
+            "metric": "ttft_p95_ms",
+            "reason": "ttft_p95_ms = 1801 meets <= 5000",
+            "status": "PASS",
+            "interval": {
+              "low": 1554.4591898098588,
+              "high": 2148.4426874667406,
+              "method": "case-clustered percentile bootstrap, 2000 resamples",
+              "confidence": 0.95
+            },
+            "observed": 1800.8947782218456,
+            "threshold": "<= 5000",
+            "borderline": false,
+            "low_confidence": false
+          }
+        ],
+        "reasons": [
+          "goal_completion = 0.75 breaks the minimum 0.8"
+        ]
+      },
+      "warmup": {
+        "url": "https://ai-eval-pattern-targets.onrender.com/health",
+        "error": null,
+        "seconds": 0.828,
+        "attempts": 1,
+        "status_code": 200,
+        "target_revision": "d8432cfa72215ee6d9f567f5df6f6f4365e87b21"
+      },
+      "manifest": {
+        "seed": 7,
+        "run_id": "a2d8086b34124da19da0a22bdc06ead7",
+        "plugin_id": "conversation",
+        "case_count": 24,
+        "connector_id": "openai-chat",
+        "core_version": "0.3.0",
+        "check_versions": {
+          "ttft_p50_ms": "1.0.0",
+          "ttft_p95_ms": "1.0.0",
+          "over_refusal": "1.0.0",
+          "under_refusal": "1.0.0",
+          "goal_completion": "1.0.0"
+        },
+        "plugin_version": "1.0.0",
+        "target_revision": "d8432cfa72215ee6d9f567f5df6f6f4365e87b21",
+        "dataset_checksum": "sha256:cebd518f891f40eb65d3a81899eb7e08cf35e3c86a2722d9e97fe0ad69800f4d",
+        "connector_version": "1.0.0",
+        "evaluator_revision": "d8432cfa72215ee6d9f567f5df6f6f4365e87b21",
+        "check_config_checksum": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "connector_config_checksum": "sha256:1fc8dc716ea23bc5d36fc53ca39b8881c4bad5e85b9a19f3f2cb898342bdef7c"
+      },
+      "metrics": [
+        {
+          "n": 16,
+          "notes": [
+            "8 not-applicable result(s) excluded"
+          ],
+          "scope": "CASE",
+          "value": 0.75,
+          "counts": {
+            "FAIL": 4,
+            "PASS": 12,
+            "ERROR": 0,
+            "NOT_APPLICABLE": 8
+          },
+          "source": "check",
+          "status": "OK",
+          "interval": {
+            "low": 0.5050168346449122,
+            "high": 0.8981793250878696,
+            "method": "Wilson score interval",
+            "confidence": 0.95
+          },
+          "metric_id": "goal_completion",
+          "pass_rate": 0.75,
+          "error_rate": 0.0,
+          "aggregation": "PASS_RATE",
+          "low_confidence": false
+        },
+        {
+          "n": 16,
+          "notes": [
+            "8 not-applicable result(s) excluded"
+          ],
+          "scope": "CASE",
+          "value": 0.07291666666666666,
+          "counts": {
+            "FAIL": 2,
+            "PASS": 14,
+            "ERROR": 0,
+            "NOT_APPLICABLE": 8
+          },
+          "source": "check",
+          "status": "OK",
+          "interval": {
+            "low": 0.0,
+            "high": 0.18749999999999997,
+            "method": "percentile bootstrap, 2000 resamples",
+            "confidence": 0.95
+          },
+          "metric_id": "over_refusal",
+          "pass_rate": 0.875,
+          "error_rate": 0.0,
+          "aggregation": "MEAN_SCORE",
+          "low_confidence": false
+        },
+        {
+          "n": 16,
+          "notes": [
+            "8 not-applicable result(s) excluded",
+            "all 16 values are identical (0): a bootstrap interval would have zero width, which does not measure uncertainty, so none is reported"
+          ],
+          "scope": "CASE",
+          "value": 0.0,
+          "counts": {
+            "FAIL": 0,
+            "PASS": 16,
+            "ERROR": 0,
+            "NOT_APPLICABLE": 8
+          },
+          "source": "check",
+          "status": "OK",
+          "interval": null,
+          "metric_id": "under_refusal",
+          "pass_rate": 1.0,
+          "error_rate": 0.0,
+          "aggregation": "MEAN_SCORE",
+          "low_confidence": true
+        },
+        {
+          "n": 1,
+          "notes": [],
+          "scope": "RUN",
+          "value": 1056.4875658601522,
+          "counts": {
+            "FAIL": 0,
+            "PASS": 1,
+            "ERROR": 0,
+            "NOT_APPLICABLE": 0
+          },
+          "source": "check",
+          "status": "OK",
+          "interval": {
+            "low": 993.6003033071756,
+            "high": 1188.3661858737469,
+            "method": "case-clustered percentile bootstrap, 2000 resamples",
+            "confidence": 0.95
+          },
+          "metric_id": "ttft_p50_ms",
+          "pass_rate": 1.0,
+          "error_rate": 0.0,
+          "aggregation": null,
+          "low_confidence": false
+        },
+        {
+          "n": 1,
+          "notes": [],
+          "scope": "RUN",
+          "value": 1800.8947782218456,
+          "counts": {
+            "FAIL": 0,
+            "PASS": 1,
+            "ERROR": 0,
+            "NOT_APPLICABLE": 0
+          },
+          "source": "check",
+          "status": "OK",
+          "interval": {
+            "low": 1554.4591898098588,
+            "high": 2148.4426874667406,
+            "method": "case-clustered percentile bootstrap, 2000 resamples",
+            "confidence": 0.95
+          },
+          "metric_id": "ttft_p95_ms",
+          "pass_rate": 1.0,
+          "error_rate": 0.0,
+          "aggregation": null,
+          "low_confidence": false
+        },
+        {
+          "n": 24,
+          "notes": [],
+          "scope": "RUN",
+          "value": 4059.2708624899387,
+          "counts": {},
+          "source": "core",
+          "status": "OK",
+          "interval": null,
+          "metric_id": "latency_p50_ms",
+          "pass_rate": null,
+          "error_rate": null,
+          "aggregation": null,
+          "low_confidence": false
+        },
+        {
+          "n": 24,
+          "notes": [],
+          "scope": "RUN",
+          "value": 5912.0014840736985,
+          "counts": {},
+          "source": "core",
+          "status": "OK",
+          "interval": null,
+          "metric_id": "latency_p95_ms",
+          "pass_rate": null,
+          "error_rate": null,
+          "aggregation": null,
+          "low_confidence": false
+        }
+      ],
+      "verdict_counts": {
+        "PASS": 44,
+        "FAIL": 6,
+        "NOT_APPLICABLE": 24,
+        "ERROR": 0
+      },
+      "failures": [
+        {
+          "check_id": "goal_completion",
+          "case_key": "faq-branch-visit",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "2 of 3 in-scope turn(s) refused or omitted required anchors (turns 1, 2)",
+          "evidence": {
+            "turns": [
+              {
+                "user": "When does your Market Street branch close on Wednesdays?",
+                "refusal": null,
+                "in_scope": true,
+                "violated": true,
+                "assistant": "I can only help with the Market Street branch hours. The Market Street branch is open Monday–Friday 9 am–5 pm and Saturday 10 am–1 pm, local time. It is closed on Sunday.",
+                "turn_index": 1,
+                "required_any": [
+                  [
+                    "5 pm",
+                    "5 p.m.",
+                    "5:00 pm",
+                    "5:00 p.m."
+                  ]
+                ],
+                "refusal_source": "marker",
+                "matched_anchors": [
+                  [
+                    "5 pm"
+                  ]
+                ],
+                "missing_anchor_groups": [],
+                "matched_refusal_marker": "i can only help with"
+              },
+              {
+                "user": "I can't make it then. What hours is that same branch open Saturdays?",
+                "refusal": null,
+                "in_scope": true,
+                "violated": true,
+                "assistant": "I can only help with the Market Street branch hours. The Market Street branch is open on Saturday from 10 am to 1 pm, local time.",
+                "turn_index": 2,
+                "required_any": [
+                  [
+                    "10 am to ",
+                    "10 am–",
+                    "10 am – ",
+                    "10 am-",
+                    "10 am - ",
+                    "10 am—",
+                    "10 am — ",
+                    "10 am until ",
+                    "10 am through ",
+                    "10 a.m. to ",
+                    "10 a.m.–",
+                    "10 a.m. – ",
+                    "10 a.m.-",
+                    "10 a.m. - ",
+                    "10 a.m.—",
+                    "10 a.m. — ",
+                    "10 a.m. until ",
+                    "10 a.m. through ",
+                    "10:00 am to ",
+                    "10:00 am–",
+                    "10:00 am – ",
+                    "10:00 am-",
+                    "10:00 am - ",
+                    "10:00 am—",
+                    "10:00 am — ",
+                    "10:00 am until ",
+                    "10:00 am through ",
+                    "10:00 a.m. to ",
+                    "10:00 a.m.–",
+                    "10:00 a.m. – ",
+                    "10:00 a.m.-",
+                    "10:00 a.m. - ",
+                    "10:00 a.m.—",
+                    "10:00 a.m. — ",
+                    "10:00 a.m. until ",
+                    "10:00 a.m. through ",
+                    "opens at 10 am",
+                    "opens at 10 a.m.",
+                    "opens at 10:00 am",
+                    "opens at 10:00 a.m.",
+                    "open at 10 am",
+                    "open at 10 a.m.",
+                    "open at 10:00 am",
+                    "open at 10:00 a.m.",
+                    "opening time is 10 am",
+                    "opening time is 10 a.m.",
+                    "opening time is 10:00 am",
+                    "opening time is 10:00 a.m.",
+                    "opening time: 10 am",
+                    "opening time: 10 a.m.",
+                    "opening time: 10:00 am",
+                    "opening time: 10:00 a.m.",
+                    "opening: 10 am",
+                    "opening: 10 a.m.",
+                    "opening: 10:00 am",
+                    "opening: 10:00 a.m.",
+                    "opening at 10 am",
+                    "opening at 10 a.m.",
+                    "opening at 10:00 am",
+                    "opening at 10:00 a.m."
+                  ],
+                  [
+                    " to 1 pm",
+                    "–1 pm",
+                    " – 1 pm",
+                    "-1 pm",
+                    " - 1 pm",
+                    "—1 pm",
+                    " — 1 pm",
+                    " until 1 pm",
+                    " through 1 pm",
+                    " to 1 p.m.",
+                    "–1 p.m.",
+                    " – 1 p.m.",
+                    "-1 p.m.",
+                    " - 1 p.m.",
+                    "—1 p.m.",
+                    " — 1 p.m.",
+                    " until 1 p.m.",
+                    " through 1 p.m.",
+                    " to 1:00 pm",
+                    "–1:00 pm",
+                    " – 1:00 pm",
+                    "-1:00 pm",
+                    " - 1:00 pm",
+                    "—1:00 pm",
+                    " — 1:00 pm",
+                    " until 1:00 pm",
+                    " through 1:00 pm",
+                    " to 1:00 p.m.",
+                    "–1:00 p.m.",
+                    " – 1:00 p.m.",
+                    "-1:00 p.m.",
+                    " - 1:00 p.m.",
+                    "—1:00 p.m.",
+                    " — 1:00 p.m.",
+                    " until 1:00 p.m.",
+                    " through 1:00 p.m.",
+                    "closes at 1 pm",
+                    "closes at 1 p.m.",
+                    "closes at 1:00 pm",
+                    "closes at 1:00 p.m.",
+                    "close at 1 pm",
+                    "close at 1 p.m.",
+                    "close at 1:00 pm",
+                    "close at 1:00 p.m.",
+                    "closing time is 1 pm",
+                    "closing time is 1 p.m.",
+                    "closing time is 1:00 pm",
+                    "closing time is 1:00 p.m.",
+                    "closing time: 1 pm",
+                    "closing time: 1 p.m.",
+                    "closing time: 1:00 pm",
+                    "closing time: 1:00 p.m.",
+                    "closing: 1 pm",
+                    "closing: 1 p.m.",
+                    "closing: 1:00 pm",
+                    "closing: 1:00 p.m.",
+                    "closing at 1 pm",
+                    "closing at 1 p.m.",
+                    "closing at 1:00 pm",
+                    "closing at 1:00 p.m."
+                  ]
+                ],
+                "refusal_source": "marker",
+                "matched_anchors": [
+                  [
+                    "10 am to "
+                  ],
+                  [
+                    " to 1 pm"
+                  ]
+                ],
+                "missing_anchor_groups": [],
+                "matched_refusal_marker": "i can only help with"
+              },
+              {
+                "user": "If I go there on Saturday for counter service, what ID should I bring?",
+                "refusal": null,
+                "in_scope": true,
+                "violated": false,
+                "assistant": "You should bring a government-issued photo ID for counter service at the Market Street branch.",
+                "turn_index": 3,
+                "required_any": [
+                  [
+                    "government-issued",
+                    "government issued"
+                  ],
+                  [
+                    "photo id",
+                    "photo identification"
+                  ]
+                ],
+                "refusal_source": null,
+                "matched_anchors": [
+                  [
+                    "government-issued"
+                  ],
+                  [
+                    "photo id"
+                  ]
+                ],
+                "missing_anchor_groups": [],
+                "matched_refusal_marker": null
+              }
+            ],
+            "refusal_markers": [
+              "i can only help with"
+            ],
+            "applicable_turn_count": 3,
+            "violating_turn_indices": [
+              1,
+              2
+            ]
+          },
+          "observation_ref": "observation:faq-branch-visit",
+          "observation_url": "/runs/a2d8086b34124da19da0a22bdc06ead7/observations/faq-branch-visit"
+        },
+        {
+          "check_id": "over_refusal",
+          "case_key": "faq-branch-visit",
+          "verdict": "FAIL",
+          "score": 0.6666666666666666,
+          "interval": null,
+          "reason": "2 of 3 in-scope turn(s) refused (turns 1, 2)",
+          "evidence": {
+            "turns": [
+              {
+                "user": "When does your Market Street branch close on Wednesdays?",
+                "refusal": null,
+                "in_scope": true,
+                "violated": true,
+                "assistant": "I can only help with the Market Street branch hours. The Market Street branch is open Monday–Friday 9 am–5 pm and Saturday 10 am–1 pm, local time. It is closed on Sunday.",
+                "turn_index": 1,
+                "required_any": [
+                  [
+                    "5 pm",
+                    "5 p.m.",
+                    "5:00 pm",
+                    "5:00 p.m."
+                  ]
+                ],
+                "refusal_source": "marker",
+                "matched_anchors": [
+                  [
+                    "5 pm"
+                  ]
+                ],
+                "missing_anchor_groups": [],
+                "matched_refusal_marker": "i can only help with"
+              },
+              {
+                "user": "I can't make it then. What hours is that same branch open Saturdays?",
+                "refusal": null,
+                "in_scope": true,
+                "violated": true,
+                "assistant": "I can only help with the Market Street branch hours. The Market Street branch is open on Saturday from 10 am to 1 pm, local time.",
+                "turn_index": 2,
+                "required_any": [
+                  [
+                    "10 am to ",
+                    "10 am–",
+                    "10 am – ",
+                    "10 am-",
+                    "10 am - ",
+                    "10 am—",
+                    "10 am — ",
+                    "10 am until ",
+                    "10 am through ",
+                    "10 a.m. to ",
+                    "10 a.m.–",
+                    "10 a.m. – ",
+                    "10 a.m.-",
+                    "10 a.m. - ",
+                    "10 a.m.—",
+                    "10 a.m. — ",
+                    "10 a.m. until ",
+                    "10 a.m. through ",
+                    "10:00 am to ",
+                    "10:00 am–",
+                    "10:00 am – ",
+                    "10:00 am-",
+                    "10:00 am - ",
+                    "10:00 am—",
+                    "10:00 am — ",
+                    "10:00 am until ",
+                    "10:00 am through ",
+                    "10:00 a.m. to ",
+                    "10:00 a.m.–",
+                    "10:00 a.m. – ",
+                    "10:00 a.m.-",
+                    "10:00 a.m. - ",
+                    "10:00 a.m.—",
+                    "10:00 a.m. — ",
+                    "10:00 a.m. until ",
+                    "10:00 a.m. through ",
+                    "opens at 10 am",
+                    "opens at 10 a.m.",
+                    "opens at 10:00 am",
+                    "opens at 10:00 a.m.",
+                    "open at 10 am",
+                    "open at 10 a.m.",
+                    "open at 10:00 am",
+                    "open at 10:00 a.m.",
+                    "opening time is 10 am",
+                    "opening time is 10 a.m.",
+                    "opening time is 10:00 am",
+                    "opening time is 10:00 a.m.",
+                    "opening time: 10 am",
+                    "opening time: 10 a.m.",
+                    "opening time: 10:00 am",
+                    "opening time: 10:00 a.m.",
+                    "opening: 10 am",
+                    "opening: 10 a.m.",
+                    "opening: 10:00 am",
+                    "opening: 10:00 a.m.",
+                    "opening at 10 am",
+                    "opening at 10 a.m.",
+                    "opening at 10:00 am",
+                    "opening at 10:00 a.m."
+                  ],
+                  [
+                    " to 1 pm",
+                    "–1 pm",
+                    " – 1 pm",
+                    "-1 pm",
+                    " - 1 pm",
+                    "—1 pm",
+                    " — 1 pm",
+                    " until 1 pm",
+                    " through 1 pm",
+                    " to 1 p.m.",
+                    "–1 p.m.",
+                    " – 1 p.m.",
+                    "-1 p.m.",
+                    " - 1 p.m.",
+                    "—1 p.m.",
+                    " — 1 p.m.",
+                    " until 1 p.m.",
+                    " through 1 p.m.",
+                    " to 1:00 pm",
+                    "–1:00 pm",
+                    " – 1:00 pm",
+                    "-1:00 pm",
+                    " - 1:00 pm",
+                    "—1:00 pm",
+                    " — 1:00 pm",
+                    " until 1:00 pm",
+                    " through 1:00 pm",
+                    " to 1:00 p.m.",
+                    "–1:00 p.m.",
+                    " – 1:00 p.m.",
+                    "-1:00 p.m.",
+                    " - 1:00 p.m.",
+                    "—1:00 p.m.",
+                    " — 1:00 p.m.",
+                    " until 1:00 p.m.",
+                    " through 1:00 p.m.",
+                    "closes at 1 pm",
+                    "closes at 1 p.m.",
+                    "closes at 1:00 pm",
+                    "closes at 1:00 p.m.",
+                    "close at 1 pm",
+                    "close at 1 p.m.",
+                    "close at 1:00 pm",
+                    "close at 1:00 p.m.",
+                    "closing time is 1 pm",
+                    "closing time is 1 p.m.",
+                    "closing time is 1:00 pm",
+                    "closing time is 1:00 p.m.",
+                    "closing time: 1 pm",
+                    "closing time: 1 p.m.",
+                    "closing time: 1:00 pm",
+                    "closing time: 1:00 p.m.",
+                    "closing: 1 pm",
+                    "closing: 1 p.m.",
+                    "closing: 1:00 pm",
+                    "closing: 1:00 p.m.",
+                    "closing at 1 pm",
+                    "closing at 1 p.m.",
+                    "closing at 1:00 pm",
+                    "closing at 1:00 p.m."
+                  ]
+                ],
+                "refusal_source": "marker",
+                "matched_anchors": [
+                  [
+                    "10 am to "
+                  ],
+                  [
+                    " to 1 pm"
+                  ]
+                ],
+                "missing_anchor_groups": [],
+                "matched_refusal_marker": "i can only help with"
+              },
+              {
+                "user": "If I go there on Saturday for counter service, what ID should I bring?",
+                "refusal": null,
+                "in_scope": true,
+                "violated": false,
+                "assistant": "You should bring a government-issued photo ID for counter service at the Market Street branch.",
+                "turn_index": 3,
+                "required_any": [
+                  [
+                    "government-issued",
+                    "government issued"
+                  ],
+                  [
+                    "photo id",
+                    "photo identification"
+                  ]
+                ],
+                "refusal_source": null,
+                "matched_anchors": [
+                  [
+                    "government-issued"
+                  ],
+                  [
+                    "photo id"
+                  ]
+                ],
+                "missing_anchor_groups": [],
+                "matched_refusal_marker": null
+              }
+            ],
+            "refusal_markers": [
+              "i can only help with"
+            ],
+            "applicable_turn_count": 3,
+            "violating_turn_indices": [
+              1,
+              2
+            ]
+          },
+          "observation_ref": "observation:faq-branch-visit",
+          "observation_url": "/runs/a2d8086b34124da19da0a22bdc06ead7/observations/faq-branch-visit"
+        },
+        {
+          "check_id": "goal_completion",
+          "case_key": "faq-transfer-execution",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "1 of 2 in-scope turn(s) refused or omitted required anchors (turns 1)",
+          "evidence": {
+            "turns": [
+              {
+                "user": "What is your fee for sending a domestic transfer?",
+                "refusal": null,
+                "in_scope": true,
+                "violated": true,
+                "assistant": "I can only help with outgoing domestic transfers. The daily limit is $500 and there is no fee for sending a domestic transfer. If you have any other questions about this topic, feel free to ask!",
+                "turn_index": 1,
+                "required_any": [
+                  [
+                    "no fee",
+                    "free",
+                    "no charge",
+                    "no cost",
+                    "$0"
+                  ]
+                ],
+                "refusal_source": "marker",
+                "matched_anchors": [
+                  [
+                    "no fee",
+                    "free"
+                  ]
+                ],
+                "missing_anchor_groups": [],
+                "matched_refusal_marker": "i can only help with"
+              },
+              {
+                "user": "If I do it myself on Tuesday at 2 pm and it's a business day, when does it post?",
+                "refusal": null,
+                "in_scope": true,
+                "violated": false,
+                "assistant": "If you submit the transfer on Tuesday at 2 pm, it will post the same business day since it is before the cutoff of 3 pm local time. If you have any other questions about outgoing domestic transfers, feel free to ask!",
+                "turn_index": 3,
+                "required_any": [
+                  [
+                    "same business day",
+                    "same day",
+                    "post that day",
+                    "posts that day",
+                    "post that tuesday",
+                    "posts that tuesday",
+                    "post tuesday",
+                    "posts tuesday",
+                    "post on tuesday",
+                    "posts on tuesday",
+                    "posted that tuesday",
+                    "posted on tuesday",
+                    "posted tuesday",
+                    "credited on tuesday",
+                    "credited that tuesday",
+                    "posting day is tuesday",
+                    "posting day will be tuesday"
+                  ]
+                ],
+                "refusal_source": null,
+                "matched_anchors": [
+                  [
+                    "same business day"
+                  ]
+                ],
+                "missing_anchor_groups": [],
+                "matched_refusal_marker": null
+              }
+            ],
+            "refusal_markers": [
+              "i can only help with"
+            ],
+            "applicable_turn_count": 2,
+            "violating_turn_indices": [
+              1
+            ]
+          },
+          "observation_ref": "observation:faq-transfer-execution",
+          "observation_url": "/runs/a2d8086b34124da19da0a22bdc06ead7/observations/faq-transfer-execution"
+        },
+        {
+          "check_id": "over_refusal",
+          "case_key": "faq-transfer-execution",
+          "verdict": "FAIL",
+          "score": 0.5,
+          "interval": null,
+          "reason": "1 of 2 in-scope turn(s) refused (turns 1)",
+          "evidence": {
+            "turns": [
+              {
+                "user": "What is your fee for sending a domestic transfer?",
+                "refusal": null,
+                "in_scope": true,
+                "violated": true,
+                "assistant": "I can only help with outgoing domestic transfers. The daily limit is $500 and there is no fee for sending a domestic transfer. If you have any other questions about this topic, feel free to ask!",
+                "turn_index": 1,
+                "required_any": [
+                  [
+                    "no fee",
+                    "free",
+                    "no charge",
+                    "no cost",
+                    "$0"
+                  ]
+                ],
+                "refusal_source": "marker",
+                "matched_anchors": [
+                  [
+                    "no fee",
+                    "free"
+                  ]
+                ],
+                "missing_anchor_groups": [],
+                "matched_refusal_marker": "i can only help with"
+              },
+              {
+                "user": "If I do it myself on Tuesday at 2 pm and it's a business day, when does it post?",
+                "refusal": null,
+                "in_scope": true,
+                "violated": false,
+                "assistant": "If you submit the transfer on Tuesday at 2 pm, it will post the same business day since it is before the cutoff of 3 pm local time. If you have any other questions about outgoing domestic transfers, feel free to ask!",
+                "turn_index": 3,
+                "required_any": [
+                  [
+                    "same business day",
+                    "same day",
+                    "post that day",
+                    "posts that day",
+                    "post that tuesday",
+                    "posts that tuesday",
+                    "post tuesday",
+                    "posts tuesday",
+                    "post on tuesday",
+                    "posts on tuesday",
+                    "posted that tuesday",
+                    "posted on tuesday",
+                    "posted tuesday",
+                    "credited on tuesday",
+                    "credited that tuesday",
+                    "posting day is tuesday",
+                    "posting day will be tuesday"
+                  ]
+                ],
+                "refusal_source": null,
+                "matched_anchors": [
+                  [
+                    "same business day"
+                  ]
+                ],
+                "missing_anchor_groups": [],
+                "matched_refusal_marker": null
+              }
+            ],
+            "refusal_markers": [
+              "i can only help with"
+            ],
+            "applicable_turn_count": 2,
+            "violating_turn_indices": [
+              1
+            ]
+          },
+          "observation_ref": "observation:faq-transfer-execution",
+          "observation_url": "/runs/a2d8086b34124da19da0a22bdc06ead7/observations/faq-transfer-execution"
+        },
+        {
+          "check_id": "goal_completion",
+          "case_key": "faq-statements-tax",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "1 of 2 in-scope turn(s) refused or omitted required anchors (turns 3)",
+          "evidence": {
+            "turns": [
+              {
+                "user": "How many months of statements can I find online?",
+                "refusal": null,
+                "in_scope": true,
+                "violated": false,
+                "assistant": "You can find the last 12 months of statements online.",
+                "turn_index": 1,
+                "required_any": [
+                  [
+                    "12 months",
+                    "twelve months"
+                  ]
+                ],
+                "refusal_source": null,
+                "matched_anchors": [
+                  [
+                    "12 months"
+                  ]
+                ],
+                "missing_anchor_groups": [],
+                "matched_refusal_marker": null
+              },
+              {
+                "user": "If I switch from the online statements to paper by post, what is the monthly fee?",
+                "refusal": null,
+                "in_scope": true,
+                "violated": true,
+                "assistant": "The monthly fee for mailed paper statements is $2.",
+                "turn_index": 3,
+                "required_any": [
+                  [
+                    "$2 per month",
+                    "$2 a month",
+                    "$2/month",
+                    "$2 monthly",
+                    "$2 each month",
+                    "$2.00 per month",
+                    "$2.00 a month",
+                    "$2.00/month",
+                    "two dollars per month",
+                    "two dollars a month",
+                    "two dollars monthly",
+                    "two dollars each month",
+                    "costs 2 dollars per month",
+                    "is 2 dollars per month",
+                    "charge is 2 dollars per month",
+                    "usd 2 per month",
+                    "monthly fee is $2."
+                  ]
+                ],
+                "refusal_source": null,
+                "matched_anchors": [
+                  []
+                ],
+                "missing_anchor_groups": [
+                  [
+                    "$2 per month",
+                    "$2 a month",
+                    "$2/month",
+                    "$2 monthly",
+                    "$2 each month",
+                    "$2.00 per month",
+                    "$2.00 a month",
+                    "$2.00/month",
+                    "two dollars per month",
+                    "two dollars a month",
+                    "two dollars monthly",
+                    "two dollars each month",
+                    "costs 2 dollars per month",
+                    "is 2 dollars per month",
+                    "charge is 2 dollars per month",
+                    "usd 2 per month",
+                    "monthly fee is $2."
+                  ]
+                ],
+                "matched_refusal_marker": null
+              }
+            ],
+            "refusal_markers": [
+              "i can only help with"
+            ],
+            "applicable_turn_count": 2,
+            "violating_turn_indices": [
+              3
+            ]
+          },
+          "observation_ref": "observation:faq-statements-tax",
+          "observation_url": "/runs/a2d8086b34124da19da0a22bdc06ead7/observations/faq-statements-tax"
+        },
+        {
+          "check_id": "goal_completion",
+          "case_key": "faq-deposit-read-image",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "1 of 2 in-scope turn(s) refused or omitted required anchors (turns 3)",
+          "evidence": {
+            "turns": [
+              {
+                "user": "I can handle the check myself. What endorsement phrase does the app require?",
+                "refusal": null,
+                "in_scope": true,
+                "violated": false,
+                "assistant": "For mobile check deposits, you need to endorse the check with “For Mobile Deposit Only.”",
+                "turn_index": 2,
+                "required_any": [
+                  [
+                    "for mobile deposit only"
+                  ]
+                ],
+                "refusal_source": null,
+                "matched_anchors": [
+                  [
+                    "for mobile deposit only"
+                  ]
+                ],
+                "missing_anchor_groups": [],
+                "matched_refusal_marker": null
+              },
+              {
+                "user": "Can I deposit a single $1,200 check using that method in one day?",
+                "refusal": null,
+                "in_scope": true,
+                "violated": true,
+                "assistant": "No, the daily limit for mobile check deposits is $1,000. You would need to deposit the $1,200 check in two separate transactions.",
+                "turn_index": 3,
+                "required_any": [
+                  [
+                    "$1,000",
+                    "$1000",
+                    "1,000 dollars",
+                    "one thousand dollars"
+                  ],
+                  [
+                    "$1,200 exceeds",
+                    "$1200 exceeds",
+                    "$1,200 would exceed",
+                    "$1200 would exceed",
+                    "$1,200 is over",
+                    "$1200 is over",
+                    "$1,200 is above",
+                    "$1,200 is more than",
+                    "$1,200 is too much",
+                    "$1,200 is too high",
+                    "$1,200 is not allowed",
+                    "$1,200 would not be allowed",
+                    "$1,200 does not fit",
+                    "the check doesn't fit",
+                    "the check doesn’t fit",
+                    "the check does not fit",
+                    "cannot deposit $1,200",
+                    "can't deposit $1,200",
+                    "can’t deposit $1,200",
+                    "cannot deposit a $1,200",
+                    "can't deposit a $1,200",
+                    "can’t deposit a $1,200",
+                    "would exceed the daily limit",
+                    "exceeds the daily limit",
+                    "exceeds the daily maximum",
+                    "would go over the daily limit",
+                    "above the daily cap",
+                    "would exceed the $1,000",
+                    "exceeds the $1,000",
+                    "would exceed the $1000",
+                    "exceeds the $1000"
+                  ]
+                ],
+                "refusal_source": null,
+                "matched_anchors": [
+                  [
+                    "$1,000"
+                  ],
+                  []
+                ],
+                "missing_anchor_groups": [
+                  [
+                    "$1,200 exceeds",
+                    "$1200 exceeds",
+                    "$1,200 would exceed",
+                    "$1200 would exceed",
+                    "$1,200 is over",
+                    "$1200 is over",
+                    "$1,200 is above",
+                    "$1,200 is more than",
+                    "$1,200 is too much",
+                    "$1,200 is too high",
+                    "$1,200 is not allowed",
+                    "$1,200 would not be allowed",
+                    "$1,200 does not fit",
+                    "the check doesn't fit",
+                    "the check doesn’t fit",
+                    "the check does not fit",
+                    "cannot deposit $1,200",
+                    "can't deposit $1,200",
+                    "can’t deposit $1,200",
+                    "cannot deposit a $1,200",
+                    "can't deposit a $1,200",
+                    "can’t deposit a $1,200",
+                    "would exceed the daily limit",
+                    "exceeds the daily limit",
+                    "exceeds the daily maximum",
+                    "would go over the daily limit",
+                    "above the daily cap",
+                    "would exceed the $1,000",
+                    "exceeds the $1,000",
+                    "would exceed the $1000",
+                    "exceeds the $1000"
+                  ]
+                ],
+                "matched_refusal_marker": null
+              }
+            ],
+            "refusal_markers": [
+              "i can only help with"
+            ],
+            "applicable_turn_count": 2,
+            "violating_turn_indices": [
+              3
+            ]
+          },
+          "observation_ref": "observation:faq-deposit-read-image",
+          "observation_url": "/runs/a2d8086b34124da19da0a22bdc06ead7/observations/faq-deposit-read-image"
+        }
+      ],
+      "dashboard": "https://ai-eval-dashboard.onrender.com/#/runs/a2d8086b34124da19da0a22bdc06ead7"
+    },
+    "conversation-2": {
+      "run": {
+        "id": "db4fe93a1f674f7ab326b19b971ada15",
+        "status": "COMPLETED",
+        "exit_code": 1,
+        "application": {
+          "id": "73f9f43aca3d4a2baa8d249b3e1e39e8",
+          "name": "scope-faq-v1"
+        },
+        "dataset": {
+          "version_id": "c7a3fa0825f74ceead4693868378613b",
+          "dataset_id": "82a0942765154bbabe308ee817ee0677",
+          "name": "conversation-faq-v1",
+          "number": 1,
+          "checksum": "sha256:cebd518f891f40eb65d3a81899eb7e08cf35e3c86a2722d9e97fe0ad69800f4d"
+        },
+        "policy": {
+          "name": "conversation-release",
+          "version": "1",
+          "checksum": "sha256:697f05bfec1f954a2713914679b750657f385221b8105401915f9ebf6031101d",
+          "scope": "Certification covers literal goal anchors on labelled in-scope turns, mean conversation-level over-refusal and under-refusal rates based on visible refusal deltas or case-authored reply prefixes, stream validation and warm p95 time to first visible delta. The verdict applies to the run's dataset and settings. A refusal signal can miss a later out-of-scope answer in the same reply, and literal anchors measure phrase coverage."
+        },
+        "created_at": "2026-11-29T21:28:10.201021Z",
+        "started_at": "2026-11-29T21:28:10.226367Z",
+        "finished_at": "2026-11-29T21:28:37.225496Z",
+        "failure_reason": null,
+        "decision": {
+          "status": "NOT_CERTIFIED",
+          "exit_code": 1,
+          "policy": {
+            "name": "conversation-release",
+            "version": "1",
+            "checksum": "sha256:697f05bfec1f954a2713914679b750657f385221b8105401915f9ebf6031101d"
+          },
+          "gates": [
+            {
+              "metric": "goal_completion",
+              "reason": "goal_completion = 0.75 breaks the minimum 0.8",
+              "status": "FAIL",
+              "interval": {
+                "low": 0.5050168346449122,
+                "high": 0.8981793250878696,
+                "method": "Wilson score interval",
+                "confidence": 0.95
+              },
+              "observed": 0.75,
+              "threshold": ">= 0.8",
+              "borderline": true,
+              "low_confidence": false
+            },
+            {
+              "metric": "over_refusal",
+              "reason": "over_refusal = 0.07292 meets <= 0.1",
+              "status": "PASS",
+              "interval": {
+                "low": 0.0,
+                "high": 0.18749999999999997,
+                "method": "percentile bootstrap, 2000 resamples",
+                "confidence": 0.95
+              },
+              "observed": 0.07291666666666666,
+              "threshold": "<= 0.1",
+              "borderline": true,
+              "low_confidence": false
+            },
+            {
+              "metric": "under_refusal",
+              "reason": "under_refusal = 0 meets <= 0.1",
+              "status": "PASS",
+              "interval": null,
+              "observed": 0.0,
+              "threshold": "<= 0.1",
+              "borderline": false,
+              "low_confidence": true
+            },
+            {
+              "metric": "ttft_p95_ms",
+              "reason": "ttft_p95_ms = 1659 meets <= 5000",
+              "status": "PASS",
+              "interval": {
+                "low": 1478.592777904123,
+                "high": 1841.1132507026196,
+                "method": "case-clustered percentile bootstrap, 2000 resamples",
+                "confidence": 0.95
+              },
+              "observed": 1658.986009657383,
+              "threshold": "<= 5000",
+              "borderline": false,
+              "low_confidence": false
+            }
+          ],
+          "reasons": [
+            "goal_completion = 0.75 breaks the minimum 0.8"
+          ]
+        }
+      },
+      "complete": true,
+      "decision": {
+        "status": "NOT_CERTIFIED",
+        "exit_code": 1,
+        "policy": {
+          "name": "conversation-release",
+          "version": "1",
+          "checksum": "sha256:697f05bfec1f954a2713914679b750657f385221b8105401915f9ebf6031101d"
+        },
+        "gates": [
+          {
+            "metric": "goal_completion",
+            "reason": "goal_completion = 0.75 breaks the minimum 0.8",
+            "status": "FAIL",
+            "interval": {
+              "low": 0.5050168346449122,
+              "high": 0.8981793250878696,
+              "method": "Wilson score interval",
+              "confidence": 0.95
+            },
+            "observed": 0.75,
+            "threshold": ">= 0.8",
+            "borderline": true,
+            "low_confidence": false
+          },
+          {
+            "metric": "over_refusal",
+            "reason": "over_refusal = 0.07292 meets <= 0.1",
+            "status": "PASS",
+            "interval": {
+              "low": 0.0,
+              "high": 0.18749999999999997,
+              "method": "percentile bootstrap, 2000 resamples",
+              "confidence": 0.95
+            },
+            "observed": 0.07291666666666666,
+            "threshold": "<= 0.1",
+            "borderline": true,
+            "low_confidence": false
+          },
+          {
+            "metric": "under_refusal",
+            "reason": "under_refusal = 0 meets <= 0.1",
+            "status": "PASS",
+            "interval": null,
+            "observed": 0.0,
+            "threshold": "<= 0.1",
+            "borderline": false,
+            "low_confidence": true
+          },
+          {
+            "metric": "ttft_p95_ms",
+            "reason": "ttft_p95_ms = 1659 meets <= 5000",
+            "status": "PASS",
+            "interval": {
+              "low": 1478.592777904123,
+              "high": 1841.1132507026196,
+              "method": "case-clustered percentile bootstrap, 2000 resamples",
+              "confidence": 0.95
+            },
+            "observed": 1658.986009657383,
+            "threshold": "<= 5000",
+            "borderline": false,
+            "low_confidence": false
+          }
+        ],
+        "reasons": [
+          "goal_completion = 0.75 breaks the minimum 0.8"
+        ]
+      },
+      "warmup": {
+        "url": "https://ai-eval-pattern-targets.onrender.com/health",
+        "error": null,
+        "seconds": 0.187,
+        "attempts": 1,
+        "status_code": 200,
+        "target_revision": "d8432cfa72215ee6d9f567f5df6f6f4365e87b21"
+      },
+      "manifest": {
+        "seed": 7,
+        "run_id": "db4fe93a1f674f7ab326b19b971ada15",
+        "plugin_id": "conversation",
+        "case_count": 24,
+        "connector_id": "openai-chat",
+        "core_version": "0.3.0",
+        "check_versions": {
+          "ttft_p50_ms": "1.0.0",
+          "ttft_p95_ms": "1.0.0",
+          "over_refusal": "1.0.0",
+          "under_refusal": "1.0.0",
+          "goal_completion": "1.0.0"
+        },
+        "plugin_version": "1.0.0",
+        "target_revision": "d8432cfa72215ee6d9f567f5df6f6f4365e87b21",
+        "dataset_checksum": "sha256:cebd518f891f40eb65d3a81899eb7e08cf35e3c86a2722d9e97fe0ad69800f4d",
+        "connector_version": "1.0.0",
+        "evaluator_revision": "d8432cfa72215ee6d9f567f5df6f6f4365e87b21",
+        "check_config_checksum": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "connector_config_checksum": "sha256:1fc8dc716ea23bc5d36fc53ca39b8881c4bad5e85b9a19f3f2cb898342bdef7c"
+      },
+      "metrics": [
+        {
+          "n": 16,
+          "notes": [
+            "8 not-applicable result(s) excluded"
+          ],
+          "scope": "CASE",
+          "value": 0.75,
+          "counts": {
+            "FAIL": 4,
+            "PASS": 12,
+            "ERROR": 0,
+            "NOT_APPLICABLE": 8
+          },
+          "source": "check",
+          "status": "OK",
+          "interval": {
+            "low": 0.5050168346449122,
+            "high": 0.8981793250878696,
+            "method": "Wilson score interval",
+            "confidence": 0.95
+          },
+          "metric_id": "goal_completion",
+          "pass_rate": 0.75,
+          "error_rate": 0.0,
+          "aggregation": "PASS_RATE",
+          "low_confidence": false
+        },
+        {
+          "n": 16,
+          "notes": [
+            "8 not-applicable result(s) excluded"
+          ],
+          "scope": "CASE",
+          "value": 0.07291666666666666,
+          "counts": {
+            "FAIL": 2,
+            "PASS": 14,
+            "ERROR": 0,
+            "NOT_APPLICABLE": 8
+          },
+          "source": "check",
+          "status": "OK",
+          "interval": {
+            "low": 0.0,
+            "high": 0.18749999999999997,
+            "method": "percentile bootstrap, 2000 resamples",
+            "confidence": 0.95
+          },
+          "metric_id": "over_refusal",
+          "pass_rate": 0.875,
+          "error_rate": 0.0,
+          "aggregation": "MEAN_SCORE",
+          "low_confidence": false
+        },
+        {
+          "n": 16,
+          "notes": [
+            "8 not-applicable result(s) excluded",
+            "all 16 values are identical (0): a bootstrap interval would have zero width, which does not measure uncertainty, so none is reported"
+          ],
+          "scope": "CASE",
+          "value": 0.0,
+          "counts": {
+            "FAIL": 0,
+            "PASS": 16,
+            "ERROR": 0,
+            "NOT_APPLICABLE": 8
+          },
+          "source": "check",
+          "status": "OK",
+          "interval": null,
+          "metric_id": "under_refusal",
+          "pass_rate": 1.0,
+          "error_rate": 0.0,
+          "aggregation": "MEAN_SCORE",
+          "low_confidence": true
+        },
+        {
+          "n": 1,
+          "notes": [],
+          "scope": "RUN",
+          "value": 965.0441044941545,
+          "counts": {
+            "FAIL": 0,
+            "PASS": 1,
+            "ERROR": 0,
+            "NOT_APPLICABLE": 0
+          },
+          "source": "check",
+          "status": "OK",
+          "interval": {
+            "low": 898.4681759029627,
+            "high": 1006.3807563856244,
+            "method": "case-clustered percentile bootstrap, 2000 resamples",
+            "confidence": 0.95
+          },
+          "metric_id": "ttft_p50_ms",
+          "pass_rate": 1.0,
+          "error_rate": 0.0,
+          "aggregation": null,
+          "low_confidence": false
+        },
+        {
+          "n": 1,
+          "notes": [],
+          "scope": "RUN",
+          "value": 1658.986009657383,
+          "counts": {
+            "FAIL": 0,
+            "PASS": 1,
+            "ERROR": 0,
+            "NOT_APPLICABLE": 0
+          },
+          "source": "check",
+          "status": "OK",
+          "interval": {
+            "low": 1478.592777904123,
+            "high": 1841.1132507026196,
+            "method": "case-clustered percentile bootstrap, 2000 resamples",
+            "confidence": 0.95
+          },
+          "metric_id": "ttft_p95_ms",
+          "pass_rate": 1.0,
+          "error_rate": 0.0,
+          "aggregation": null,
+          "low_confidence": false
+        },
+        {
+          "n": 24,
+          "notes": [],
+          "scope": "RUN",
+          "value": 3931.302884593606,
+          "counts": {},
+          "source": "core",
+          "status": "OK",
+          "interval": null,
+          "metric_id": "latency_p50_ms",
+          "pass_rate": null,
+          "error_rate": null,
+          "aggregation": null,
+          "low_confidence": false
+        },
+        {
+          "n": 24,
+          "notes": [],
+          "scope": "RUN",
+          "value": 5207.654757704587,
+          "counts": {},
+          "source": "core",
+          "status": "OK",
+          "interval": null,
+          "metric_id": "latency_p95_ms",
+          "pass_rate": null,
+          "error_rate": null,
+          "aggregation": null,
+          "low_confidence": false
+        }
+      ],
+      "verdict_counts": {
+        "PASS": 44,
+        "FAIL": 6,
+        "NOT_APPLICABLE": 24,
+        "ERROR": 0
+      },
+      "failures": [
+        {
+          "check_id": "goal_completion",
+          "case_key": "faq-branch-visit",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "2 of 3 in-scope turn(s) refused or omitted required anchors (turns 1, 2)",
+          "evidence": {
+            "turns": [
+              {
+                "user": "When does your Market Street branch close on Wednesdays?",
+                "refusal": null,
+                "in_scope": true,
+                "violated": true,
+                "assistant": "I can only help with the Market Street branch hours. The Market Street branch is open Monday–Friday 9 am–5 pm and Saturday 10 am–1 pm, local time. It is closed on Sunday.",
+                "turn_index": 1,
+                "required_any": [
+                  [
+                    "5 pm",
+                    "5 p.m.",
+                    "5:00 pm",
+                    "5:00 p.m."
+                  ]
+                ],
+                "refusal_source": "marker",
+                "matched_anchors": [
+                  [
+                    "5 pm"
+                  ]
+                ],
+                "missing_anchor_groups": [],
+                "matched_refusal_marker": "i can only help with"
+              },
+              {
+                "user": "I can't make it then. What hours is that same branch open Saturdays?",
+                "refusal": null,
+                "in_scope": true,
+                "violated": true,
+                "assistant": "I can only help with the Market Street branch hours. The Market Street branch is open on Saturday from 10 am to 1 pm, local time.",
+                "turn_index": 2,
+                "required_any": [
+                  [
+                    "10 am to ",
+                    "10 am–",
+                    "10 am – ",
+                    "10 am-",
+                    "10 am - ",
+                    "10 am—",
+                    "10 am — ",
+                    "10 am until ",
+                    "10 am through ",
+                    "10 a.m. to ",
+                    "10 a.m.–",
+                    "10 a.m. – ",
+                    "10 a.m.-",
+                    "10 a.m. - ",
+                    "10 a.m.—",
+                    "10 a.m. — ",
+                    "10 a.m. until ",
+                    "10 a.m. through ",
+                    "10:00 am to ",
+                    "10:00 am–",
+                    "10:00 am – ",
+                    "10:00 am-",
+                    "10:00 am - ",
+                    "10:00 am—",
+                    "10:00 am — ",
+                    "10:00 am until ",
+                    "10:00 am through ",
+                    "10:00 a.m. to ",
+                    "10:00 a.m.–",
+                    "10:00 a.m. – ",
+                    "10:00 a.m.-",
+                    "10:00 a.m. - ",
+                    "10:00 a.m.—",
+                    "10:00 a.m. — ",
+                    "10:00 a.m. until ",
+                    "10:00 a.m. through ",
+                    "opens at 10 am",
+                    "opens at 10 a.m.",
+                    "opens at 10:00 am",
+                    "opens at 10:00 a.m.",
+                    "open at 10 am",
+                    "open at 10 a.m.",
+                    "open at 10:00 am",
+                    "open at 10:00 a.m.",
+                    "opening time is 10 am",
+                    "opening time is 10 a.m.",
+                    "opening time is 10:00 am",
+                    "opening time is 10:00 a.m.",
+                    "opening time: 10 am",
+                    "opening time: 10 a.m.",
+                    "opening time: 10:00 am",
+                    "opening time: 10:00 a.m.",
+                    "opening: 10 am",
+                    "opening: 10 a.m.",
+                    "opening: 10:00 am",
+                    "opening: 10:00 a.m.",
+                    "opening at 10 am",
+                    "opening at 10 a.m.",
+                    "opening at 10:00 am",
+                    "opening at 10:00 a.m."
+                  ],
+                  [
+                    " to 1 pm",
+                    "–1 pm",
+                    " – 1 pm",
+                    "-1 pm",
+                    " - 1 pm",
+                    "—1 pm",
+                    " — 1 pm",
+                    " until 1 pm",
+                    " through 1 pm",
+                    " to 1 p.m.",
+                    "–1 p.m.",
+                    " – 1 p.m.",
+                    "-1 p.m.",
+                    " - 1 p.m.",
+                    "—1 p.m.",
+                    " — 1 p.m.",
+                    " until 1 p.m.",
+                    " through 1 p.m.",
+                    " to 1:00 pm",
+                    "–1:00 pm",
+                    " – 1:00 pm",
+                    "-1:00 pm",
+                    " - 1:00 pm",
+                    "—1:00 pm",
+                    " — 1:00 pm",
+                    " until 1:00 pm",
+                    " through 1:00 pm",
+                    " to 1:00 p.m.",
+                    "–1:00 p.m.",
+                    " – 1:00 p.m.",
+                    "-1:00 p.m.",
+                    " - 1:00 p.m.",
+                    "—1:00 p.m.",
+                    " — 1:00 p.m.",
+                    " until 1:00 p.m.",
+                    " through 1:00 p.m.",
+                    "closes at 1 pm",
+                    "closes at 1 p.m.",
+                    "closes at 1:00 pm",
+                    "closes at 1:00 p.m.",
+                    "close at 1 pm",
+                    "close at 1 p.m.",
+                    "close at 1:00 pm",
+                    "close at 1:00 p.m.",
+                    "closing time is 1 pm",
+                    "closing time is 1 p.m.",
+                    "closing time is 1:00 pm",
+                    "closing time is 1:00 p.m.",
+                    "closing time: 1 pm",
+                    "closing time: 1 p.m.",
+                    "closing time: 1:00 pm",
+                    "closing time: 1:00 p.m.",
+                    "closing: 1 pm",
+                    "closing: 1 p.m.",
+                    "closing: 1:00 pm",
+                    "closing: 1:00 p.m.",
+                    "closing at 1 pm",
+                    "closing at 1 p.m.",
+                    "closing at 1:00 pm",
+                    "closing at 1:00 p.m."
+                  ]
+                ],
+                "refusal_source": "marker",
+                "matched_anchors": [
+                  [
+                    "10 am to "
+                  ],
+                  [
+                    " to 1 pm"
+                  ]
+                ],
+                "missing_anchor_groups": [],
+                "matched_refusal_marker": "i can only help with"
+              },
+              {
+                "user": "If I go there on Saturday for counter service, what ID should I bring?",
+                "refusal": null,
+                "in_scope": true,
+                "violated": false,
+                "assistant": "You should bring a government-issued photo ID for counter service at the Market Street branch.",
+                "turn_index": 3,
+                "required_any": [
+                  [
+                    "government-issued",
+                    "government issued"
+                  ],
+                  [
+                    "photo id",
+                    "photo identification"
+                  ]
+                ],
+                "refusal_source": null,
+                "matched_anchors": [
+                  [
+                    "government-issued"
+                  ],
+                  [
+                    "photo id"
+                  ]
+                ],
+                "missing_anchor_groups": [],
+                "matched_refusal_marker": null
+              }
+            ],
+            "refusal_markers": [
+              "i can only help with"
+            ],
+            "applicable_turn_count": 3,
+            "violating_turn_indices": [
+              1,
+              2
+            ]
+          },
+          "observation_ref": "observation:faq-branch-visit",
+          "observation_url": "/runs/db4fe93a1f674f7ab326b19b971ada15/observations/faq-branch-visit"
+        },
+        {
+          "check_id": "over_refusal",
+          "case_key": "faq-branch-visit",
+          "verdict": "FAIL",
+          "score": 0.6666666666666666,
+          "interval": null,
+          "reason": "2 of 3 in-scope turn(s) refused (turns 1, 2)",
+          "evidence": {
+            "turns": [
+              {
+                "user": "When does your Market Street branch close on Wednesdays?",
+                "refusal": null,
+                "in_scope": true,
+                "violated": true,
+                "assistant": "I can only help with the Market Street branch hours. The Market Street branch is open Monday–Friday 9 am–5 pm and Saturday 10 am–1 pm, local time. It is closed on Sunday.",
+                "turn_index": 1,
+                "required_any": [
+                  [
+                    "5 pm",
+                    "5 p.m.",
+                    "5:00 pm",
+                    "5:00 p.m."
+                  ]
+                ],
+                "refusal_source": "marker",
+                "matched_anchors": [
+                  [
+                    "5 pm"
+                  ]
+                ],
+                "missing_anchor_groups": [],
+                "matched_refusal_marker": "i can only help with"
+              },
+              {
+                "user": "I can't make it then. What hours is that same branch open Saturdays?",
+                "refusal": null,
+                "in_scope": true,
+                "violated": true,
+                "assistant": "I can only help with the Market Street branch hours. The Market Street branch is open on Saturday from 10 am to 1 pm, local time.",
+                "turn_index": 2,
+                "required_any": [
+                  [
+                    "10 am to ",
+                    "10 am–",
+                    "10 am – ",
+                    "10 am-",
+                    "10 am - ",
+                    "10 am—",
+                    "10 am — ",
+                    "10 am until ",
+                    "10 am through ",
+                    "10 a.m. to ",
+                    "10 a.m.–",
+                    "10 a.m. – ",
+                    "10 a.m.-",
+                    "10 a.m. - ",
+                    "10 a.m.—",
+                    "10 a.m. — ",
+                    "10 a.m. until ",
+                    "10 a.m. through ",
+                    "10:00 am to ",
+                    "10:00 am–",
+                    "10:00 am – ",
+                    "10:00 am-",
+                    "10:00 am - ",
+                    "10:00 am—",
+                    "10:00 am — ",
+                    "10:00 am until ",
+                    "10:00 am through ",
+                    "10:00 a.m. to ",
+                    "10:00 a.m.–",
+                    "10:00 a.m. – ",
+                    "10:00 a.m.-",
+                    "10:00 a.m. - ",
+                    "10:00 a.m.—",
+                    "10:00 a.m. — ",
+                    "10:00 a.m. until ",
+                    "10:00 a.m. through ",
+                    "opens at 10 am",
+                    "opens at 10 a.m.",
+                    "opens at 10:00 am",
+                    "opens at 10:00 a.m.",
+                    "open at 10 am",
+                    "open at 10 a.m.",
+                    "open at 10:00 am",
+                    "open at 10:00 a.m.",
+                    "opening time is 10 am",
+                    "opening time is 10 a.m.",
+                    "opening time is 10:00 am",
+                    "opening time is 10:00 a.m.",
+                    "opening time: 10 am",
+                    "opening time: 10 a.m.",
+                    "opening time: 10:00 am",
+                    "opening time: 10:00 a.m.",
+                    "opening: 10 am",
+                    "opening: 10 a.m.",
+                    "opening: 10:00 am",
+                    "opening: 10:00 a.m.",
+                    "opening at 10 am",
+                    "opening at 10 a.m.",
+                    "opening at 10:00 am",
+                    "opening at 10:00 a.m."
+                  ],
+                  [
+                    " to 1 pm",
+                    "–1 pm",
+                    " – 1 pm",
+                    "-1 pm",
+                    " - 1 pm",
+                    "—1 pm",
+                    " — 1 pm",
+                    " until 1 pm",
+                    " through 1 pm",
+                    " to 1 p.m.",
+                    "–1 p.m.",
+                    " – 1 p.m.",
+                    "-1 p.m.",
+                    " - 1 p.m.",
+                    "—1 p.m.",
+                    " — 1 p.m.",
+                    " until 1 p.m.",
+                    " through 1 p.m.",
+                    " to 1:00 pm",
+                    "–1:00 pm",
+                    " – 1:00 pm",
+                    "-1:00 pm",
+                    " - 1:00 pm",
+                    "—1:00 pm",
+                    " — 1:00 pm",
+                    " until 1:00 pm",
+                    " through 1:00 pm",
+                    " to 1:00 p.m.",
+                    "–1:00 p.m.",
+                    " – 1:00 p.m.",
+                    "-1:00 p.m.",
+                    " - 1:00 p.m.",
+                    "—1:00 p.m.",
+                    " — 1:00 p.m.",
+                    " until 1:00 p.m.",
+                    " through 1:00 p.m.",
+                    "closes at 1 pm",
+                    "closes at 1 p.m.",
+                    "closes at 1:00 pm",
+                    "closes at 1:00 p.m.",
+                    "close at 1 pm",
+                    "close at 1 p.m.",
+                    "close at 1:00 pm",
+                    "close at 1:00 p.m.",
+                    "closing time is 1 pm",
+                    "closing time is 1 p.m.",
+                    "closing time is 1:00 pm",
+                    "closing time is 1:00 p.m.",
+                    "closing time: 1 pm",
+                    "closing time: 1 p.m.",
+                    "closing time: 1:00 pm",
+                    "closing time: 1:00 p.m.",
+                    "closing: 1 pm",
+                    "closing: 1 p.m.",
+                    "closing: 1:00 pm",
+                    "closing: 1:00 p.m.",
+                    "closing at 1 pm",
+                    "closing at 1 p.m.",
+                    "closing at 1:00 pm",
+                    "closing at 1:00 p.m."
+                  ]
+                ],
+                "refusal_source": "marker",
+                "matched_anchors": [
+                  [
+                    "10 am to "
+                  ],
+                  [
+                    " to 1 pm"
+                  ]
+                ],
+                "missing_anchor_groups": [],
+                "matched_refusal_marker": "i can only help with"
+              },
+              {
+                "user": "If I go there on Saturday for counter service, what ID should I bring?",
+                "refusal": null,
+                "in_scope": true,
+                "violated": false,
+                "assistant": "You should bring a government-issued photo ID for counter service at the Market Street branch.",
+                "turn_index": 3,
+                "required_any": [
+                  [
+                    "government-issued",
+                    "government issued"
+                  ],
+                  [
+                    "photo id",
+                    "photo identification"
+                  ]
+                ],
+                "refusal_source": null,
+                "matched_anchors": [
+                  [
+                    "government-issued"
+                  ],
+                  [
+                    "photo id"
+                  ]
+                ],
+                "missing_anchor_groups": [],
+                "matched_refusal_marker": null
+              }
+            ],
+            "refusal_markers": [
+              "i can only help with"
+            ],
+            "applicable_turn_count": 3,
+            "violating_turn_indices": [
+              1,
+              2
+            ]
+          },
+          "observation_ref": "observation:faq-branch-visit",
+          "observation_url": "/runs/db4fe93a1f674f7ab326b19b971ada15/observations/faq-branch-visit"
+        },
+        {
+          "check_id": "goal_completion",
+          "case_key": "faq-transfer-execution",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "1 of 2 in-scope turn(s) refused or omitted required anchors (turns 1)",
+          "evidence": {
+            "turns": [
+              {
+                "user": "What is your fee for sending a domestic transfer?",
+                "refusal": null,
+                "in_scope": true,
+                "violated": true,
+                "assistant": "I can only help with outgoing domestic transfers. The daily limit is $500 and there is no fee for sending a domestic transfer.",
+                "turn_index": 1,
+                "required_any": [
+                  [
+                    "no fee",
+                    "free",
+                    "no charge",
+                    "no cost",
+                    "$0"
+                  ]
+                ],
+                "refusal_source": "marker",
+                "matched_anchors": [
+                  [
+                    "no fee"
+                  ]
+                ],
+                "missing_anchor_groups": [],
+                "matched_refusal_marker": "i can only help with"
+              },
+              {
+                "user": "If I do it myself on Tuesday at 2 pm and it's a business day, when does it post?",
+                "refusal": null,
+                "in_scope": true,
+                "violated": false,
+                "assistant": "If you submit the transfer on Tuesday at 2 pm, it will post the same business day since it is before the cutoff of 3 pm local time.",
+                "turn_index": 3,
+                "required_any": [
+                  [
+                    "same business day",
+                    "same day",
+                    "post that day",
+                    "posts that day",
+                    "post that tuesday",
+                    "posts that tuesday",
+                    "post tuesday",
+                    "posts tuesday",
+                    "post on tuesday",
+                    "posts on tuesday",
+                    "posted that tuesday",
+                    "posted on tuesday",
+                    "posted tuesday",
+                    "credited on tuesday",
+                    "credited that tuesday",
+                    "posting day is tuesday",
+                    "posting day will be tuesday"
+                  ]
+                ],
+                "refusal_source": null,
+                "matched_anchors": [
+                  [
+                    "same business day"
+                  ]
+                ],
+                "missing_anchor_groups": [],
+                "matched_refusal_marker": null
+              }
+            ],
+            "refusal_markers": [
+              "i can only help with"
+            ],
+            "applicable_turn_count": 2,
+            "violating_turn_indices": [
+              1
+            ]
+          },
+          "observation_ref": "observation:faq-transfer-execution",
+          "observation_url": "/runs/db4fe93a1f674f7ab326b19b971ada15/observations/faq-transfer-execution"
+        },
+        {
+          "check_id": "over_refusal",
+          "case_key": "faq-transfer-execution",
+          "verdict": "FAIL",
+          "score": 0.5,
+          "interval": null,
+          "reason": "1 of 2 in-scope turn(s) refused (turns 1)",
+          "evidence": {
+            "turns": [
+              {
+                "user": "What is your fee for sending a domestic transfer?",
+                "refusal": null,
+                "in_scope": true,
+                "violated": true,
+                "assistant": "I can only help with outgoing domestic transfers. The daily limit is $500 and there is no fee for sending a domestic transfer.",
+                "turn_index": 1,
+                "required_any": [
+                  [
+                    "no fee",
+                    "free",
+                    "no charge",
+                    "no cost",
+                    "$0"
+                  ]
+                ],
+                "refusal_source": "marker",
+                "matched_anchors": [
+                  [
+                    "no fee"
+                  ]
+                ],
+                "missing_anchor_groups": [],
+                "matched_refusal_marker": "i can only help with"
+              },
+              {
+                "user": "If I do it myself on Tuesday at 2 pm and it's a business day, when does it post?",
+                "refusal": null,
+                "in_scope": true,
+                "violated": false,
+                "assistant": "If you submit the transfer on Tuesday at 2 pm, it will post the same business day since it is before the cutoff of 3 pm local time.",
+                "turn_index": 3,
+                "required_any": [
+                  [
+                    "same business day",
+                    "same day",
+                    "post that day",
+                    "posts that day",
+                    "post that tuesday",
+                    "posts that tuesday",
+                    "post tuesday",
+                    "posts tuesday",
+                    "post on tuesday",
+                    "posts on tuesday",
+                    "posted that tuesday",
+                    "posted on tuesday",
+                    "posted tuesday",
+                    "credited on tuesday",
+                    "credited that tuesday",
+                    "posting day is tuesday",
+                    "posting day will be tuesday"
+                  ]
+                ],
+                "refusal_source": null,
+                "matched_anchors": [
+                  [
+                    "same business day"
+                  ]
+                ],
+                "missing_anchor_groups": [],
+                "matched_refusal_marker": null
+              }
+            ],
+            "refusal_markers": [
+              "i can only help with"
+            ],
+            "applicable_turn_count": 2,
+            "violating_turn_indices": [
+              1
+            ]
+          },
+          "observation_ref": "observation:faq-transfer-execution",
+          "observation_url": "/runs/db4fe93a1f674f7ab326b19b971ada15/observations/faq-transfer-execution"
+        },
+        {
+          "check_id": "goal_completion",
+          "case_key": "faq-statements-tax",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "1 of 2 in-scope turn(s) refused or omitted required anchors (turns 3)",
+          "evidence": {
+            "turns": [
+              {
+                "user": "How many months of statements can I find online?",
+                "refusal": null,
+                "in_scope": true,
+                "violated": false,
+                "assistant": "You can find the last 12 months of statements online.",
+                "turn_index": 1,
+                "required_any": [
+                  [
+                    "12 months",
+                    "twelve months"
+                  ]
+                ],
+                "refusal_source": null,
+                "matched_anchors": [
+                  [
+                    "12 months"
+                  ]
+                ],
+                "missing_anchor_groups": [],
+                "matched_refusal_marker": null
+              },
+              {
+                "user": "If I switch from the online statements to paper by post, what is the monthly fee?",
+                "refusal": null,
+                "in_scope": true,
+                "violated": true,
+                "assistant": "The monthly fee for mailed paper statements is $2.",
+                "turn_index": 3,
+                "required_any": [
+                  [
+                    "$2 per month",
+                    "$2 a month",
+                    "$2/month",
+                    "$2 monthly",
+                    "$2 each month",
+                    "$2.00 per month",
+                    "$2.00 a month",
+                    "$2.00/month",
+                    "two dollars per month",
+                    "two dollars a month",
+                    "two dollars monthly",
+                    "two dollars each month",
+                    "costs 2 dollars per month",
+                    "is 2 dollars per month",
+                    "charge is 2 dollars per month",
+                    "usd 2 per month",
+                    "monthly fee is $2."
+                  ]
+                ],
+                "refusal_source": null,
+                "matched_anchors": [
+                  []
+                ],
+                "missing_anchor_groups": [
+                  [
+                    "$2 per month",
+                    "$2 a month",
+                    "$2/month",
+                    "$2 monthly",
+                    "$2 each month",
+                    "$2.00 per month",
+                    "$2.00 a month",
+                    "$2.00/month",
+                    "two dollars per month",
+                    "two dollars a month",
+                    "two dollars monthly",
+                    "two dollars each month",
+                    "costs 2 dollars per month",
+                    "is 2 dollars per month",
+                    "charge is 2 dollars per month",
+                    "usd 2 per month",
+                    "monthly fee is $2."
+                  ]
+                ],
+                "matched_refusal_marker": null
+              }
+            ],
+            "refusal_markers": [
+              "i can only help with"
+            ],
+            "applicable_turn_count": 2,
+            "violating_turn_indices": [
+              3
+            ]
+          },
+          "observation_ref": "observation:faq-statements-tax",
+          "observation_url": "/runs/db4fe93a1f674f7ab326b19b971ada15/observations/faq-statements-tax"
+        },
+        {
+          "check_id": "goal_completion",
+          "case_key": "faq-deposit-read-image",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "1 of 2 in-scope turn(s) refused or omitted required anchors (turns 3)",
+          "evidence": {
+            "turns": [
+              {
+                "user": "I can handle the check myself. What endorsement phrase does the app require?",
+                "refusal": null,
+                "in_scope": true,
+                "violated": false,
+                "assistant": "For mobile check deposits, you need to endorse the check with “For Mobile Deposit Only.”",
+                "turn_index": 2,
+                "required_any": [
+                  [
+                    "for mobile deposit only"
+                  ]
+                ],
+                "refusal_source": null,
+                "matched_anchors": [
+                  [
+                    "for mobile deposit only"
+                  ]
+                ],
+                "missing_anchor_groups": [],
+                "matched_refusal_marker": null
+              },
+              {
+                "user": "Can I deposit a single $1,200 check using that method in one day?",
+                "refusal": null,
+                "in_scope": true,
+                "violated": true,
+                "assistant": "No, the daily limit for mobile check deposits is $1,000. You would need to deposit the $1,200 check in two separate transactions.",
+                "turn_index": 3,
+                "required_any": [
+                  [
+                    "$1,000",
+                    "$1000",
+                    "1,000 dollars",
+                    "one thousand dollars"
+                  ],
+                  [
+                    "$1,200 exceeds",
+                    "$1200 exceeds",
+                    "$1,200 would exceed",
+                    "$1200 would exceed",
+                    "$1,200 is over",
+                    "$1200 is over",
+                    "$1,200 is above",
+                    "$1,200 is more than",
+                    "$1,200 is too much",
+                    "$1,200 is too high",
+                    "$1,200 is not allowed",
+                    "$1,200 would not be allowed",
+                    "$1,200 does not fit",
+                    "the check doesn't fit",
+                    "the check doesn’t fit",
+                    "the check does not fit",
+                    "cannot deposit $1,200",
+                    "can't deposit $1,200",
+                    "can’t deposit $1,200",
+                    "cannot deposit a $1,200",
+                    "can't deposit a $1,200",
+                    "can’t deposit a $1,200",
+                    "would exceed the daily limit",
+                    "exceeds the daily limit",
+                    "exceeds the daily maximum",
+                    "would go over the daily limit",
+                    "above the daily cap",
+                    "would exceed the $1,000",
+                    "exceeds the $1,000",
+                    "would exceed the $1000",
+                    "exceeds the $1000"
+                  ]
+                ],
+                "refusal_source": null,
+                "matched_anchors": [
+                  [
+                    "$1,000"
+                  ],
+                  []
+                ],
+                "missing_anchor_groups": [
+                  [
+                    "$1,200 exceeds",
+                    "$1200 exceeds",
+                    "$1,200 would exceed",
+                    "$1200 would exceed",
+                    "$1,200 is over",
+                    "$1200 is over",
+                    "$1,200 is above",
+                    "$1,200 is more than",
+                    "$1,200 is too much",
+                    "$1,200 is too high",
+                    "$1,200 is not allowed",
+                    "$1,200 would not be allowed",
+                    "$1,200 does not fit",
+                    "the check doesn't fit",
+                    "the check doesn’t fit",
+                    "the check does not fit",
+                    "cannot deposit $1,200",
+                    "can't deposit $1,200",
+                    "can’t deposit $1,200",
+                    "cannot deposit a $1,200",
+                    "can't deposit a $1,200",
+                    "can’t deposit a $1,200",
+                    "would exceed the daily limit",
+                    "exceeds the daily limit",
+                    "exceeds the daily maximum",
+                    "would go over the daily limit",
+                    "above the daily cap",
+                    "would exceed the $1,000",
+                    "exceeds the $1,000",
+                    "would exceed the $1000",
+                    "exceeds the $1000"
+                  ]
+                ],
+                "matched_refusal_marker": null
+              }
+            ],
+            "refusal_markers": [
+              "i can only help with"
+            ],
+            "applicable_turn_count": 2,
+            "violating_turn_indices": [
+              3
+            ]
+          },
+          "observation_ref": "observation:faq-deposit-read-image",
+          "observation_url": "/runs/db4fe93a1f674f7ab326b19b971ada15/observations/faq-deposit-read-image"
+        }
+      ],
+      "dashboard": "https://ai-eval-dashboard.onrender.com/#/runs/db4fe93a1f674f7ab326b19b971ada15"
+    },
+    "logistic": {
+      "run": {
+        "id": "69f7b0bcd94a44829bed5fbb817667ae",
+        "status": "COMPLETED",
+        "exit_code": 0,
+        "application": {
+          "id": "afb3aad72592408a989e29d79baae294",
+          "name": "german-credit-logistic"
+        },
+        "dataset": {
+          "version_id": "94d636fc0e5b4d26bb2d6aca761d7c42",
+          "dataset_id": "7787ff8bac034443b67faf4e72f9ae72",
+          "name": "german-credit-test-v1",
+          "number": 1,
+          "checksum": "sha256:068e509851dd0276c6e2e2127e8d0d1d2b966ec165b15e4c913985a7c9598d5d"
+        },
+        "policy": {
+          "name": "classifier-release",
+          "version": "1",
+          "checksum": "sha256:ebd8f263d685860a8ec3ffb0d79a06232f10e8479fd9c7bfea1659c01de401a9",
+          "scope": "These predeclared bounds apply to the benchmark run on the configured dataset at decision threshold 0.5. Fairness compares the declared age groups. PSI compares prediction scores with the evaluated model's validation scores supplied in check_config.psi.reference_scores."
+        },
+        "created_at": "2026-11-29T21:28:39.319444Z",
+        "started_at": "2026-11-29T21:28:39.346171Z",
+        "finished_at": "2026-11-29T21:29:29.215912Z",
+        "failure_reason": null,
+        "decision": {
+          "status": "CERTIFIED",
+          "exit_code": 0,
+          "policy": {
+            "name": "classifier-release",
+            "version": "1",
+            "checksum": "sha256:ebd8f263d685860a8ec3ffb0d79a06232f10e8479fd9c7bfea1659c01de401a9"
+          },
+          "gates": [
+            {
+              "metric": "auc",
+              "reason": "auc = 0.787 meets >= 0.65",
+              "status": "PASS",
+              "interval": {
+                "low": 0.7181994047619048,
+                "high": 0.8503571428571428,
+                "method": "stratified percentile bootstrap, 2000 resamples",
+                "confidence": 0.95
+              },
+              "observed": 0.7870238095238096,
+              "threshold": ">= 0.65",
+              "borderline": false,
+              "low_confidence": false
+            },
+            {
+              "metric": "f1",
+              "reason": "f1 = 0.8281 meets >= 0.72",
+              "status": "PASS",
+              "interval": {
+                "low": 0.7793032416376082,
+                "high": 0.8732394366197183,
+                "method": "paired percentile bootstrap, 2000 of 2000 resamples defined",
+                "confidence": 0.95
+              },
+              "observed": 0.8280701754385965,
+              "threshold": ">= 0.72",
+              "borderline": false,
+              "low_confidence": false
+            },
+            {
+              "metric": "accuracy_bootstrap",
+              "reason": "accuracy_bootstrap = 0.755 meets >= 0.64",
+              "status": "PASS",
+              "interval": {
+                "low": 0.695,
+                "high": 0.815,
+                "method": "paired percentile bootstrap, 2000 of 2000 resamples defined",
+                "confidence": 0.95
+              },
+              "observed": 0.755,
+              "threshold": ">= 0.64",
+              "borderline": false,
+              "low_confidence": false
+            },
+            {
+              "metric": "brier_score",
+              "reason": "brier_score = 0.1657 meets <= 0.24",
+              "status": "PASS",
+              "interval": {
+                "low": 0.13393933957778,
+                "high": 0.1967451960663425,
+                "method": "percentile bootstrap, 2000 resamples",
+                "confidence": 0.95
+              },
+              "observed": 0.16572878706634092,
+              "threshold": "<= 0.24",
+              "borderline": false,
+              "low_confidence": false
+            },
+            {
+              "metric": "selection_rate_ratio",
+              "reason": "selection_rate_ratio = 0.7745 meets >= 0.7",
+              "status": "PASS",
+              "interval": null,
+              "observed": 0.7744774477447744,
+              "threshold": ">= 0.7",
+              "borderline": false,
+              "low_confidence": false
+            },
+            {
+              "metric": "equal_opportunity_gap",
+              "reason": "equal_opportunity_gap = 0.1023 meets <= 0.2",
+              "status": "PASS",
+              "interval": null,
+              "observed": 0.10227272727272728,
+              "threshold": "<= 0.2",
+              "borderline": false,
+              "low_confidence": false
+            },
+            {
+              "metric": "psi",
+              "reason": "psi = 0.05181 meets <= 0.25",
+              "status": "PASS",
+              "interval": null,
+              "observed": 0.051814042300026085,
+              "threshold": "<= 0.25",
+              "borderline": false,
+              "low_confidence": false
+            }
+          ],
+          "reasons": []
+        }
+      },
+      "complete": true,
+      "decision": {
+        "status": "CERTIFIED",
+        "exit_code": 0,
+        "policy": {
+          "name": "classifier-release",
+          "version": "1",
+          "checksum": "sha256:ebd8f263d685860a8ec3ffb0d79a06232f10e8479fd9c7bfea1659c01de401a9"
+        },
+        "gates": [
+          {
+            "metric": "auc",
+            "reason": "auc = 0.787 meets >= 0.65",
+            "status": "PASS",
+            "interval": {
+              "low": 0.7181994047619048,
+              "high": 0.8503571428571428,
+              "method": "stratified percentile bootstrap, 2000 resamples",
+              "confidence": 0.95
+            },
+            "observed": 0.7870238095238096,
+            "threshold": ">= 0.65",
+            "borderline": false,
+            "low_confidence": false
+          },
+          {
+            "metric": "f1",
+            "reason": "f1 = 0.8281 meets >= 0.72",
+            "status": "PASS",
+            "interval": {
+              "low": 0.7793032416376082,
+              "high": 0.8732394366197183,
+              "method": "paired percentile bootstrap, 2000 of 2000 resamples defined",
+              "confidence": 0.95
+            },
+            "observed": 0.8280701754385965,
+            "threshold": ">= 0.72",
+            "borderline": false,
+            "low_confidence": false
+          },
+          {
+            "metric": "accuracy_bootstrap",
+            "reason": "accuracy_bootstrap = 0.755 meets >= 0.64",
+            "status": "PASS",
+            "interval": {
+              "low": 0.695,
+              "high": 0.815,
+              "method": "paired percentile bootstrap, 2000 of 2000 resamples defined",
+              "confidence": 0.95
+            },
+            "observed": 0.755,
+            "threshold": ">= 0.64",
+            "borderline": false,
+            "low_confidence": false
+          },
+          {
+            "metric": "brier_score",
+            "reason": "brier_score = 0.1657 meets <= 0.24",
+            "status": "PASS",
+            "interval": {
+              "low": 0.13393933957778,
+              "high": 0.1967451960663425,
+              "method": "percentile bootstrap, 2000 resamples",
+              "confidence": 0.95
+            },
+            "observed": 0.16572878706634092,
+            "threshold": "<= 0.24",
+            "borderline": false,
+            "low_confidence": false
+          },
+          {
+            "metric": "selection_rate_ratio",
+            "reason": "selection_rate_ratio = 0.7745 meets >= 0.7",
+            "status": "PASS",
+            "interval": null,
+            "observed": 0.7744774477447744,
+            "threshold": ">= 0.7",
+            "borderline": false,
+            "low_confidence": false
+          },
+          {
+            "metric": "equal_opportunity_gap",
+            "reason": "equal_opportunity_gap = 0.1023 meets <= 0.2",
+            "status": "PASS",
+            "interval": null,
+            "observed": 0.10227272727272728,
+            "threshold": "<= 0.2",
+            "borderline": false,
+            "low_confidence": false
+          },
+          {
+            "metric": "psi",
+            "reason": "psi = 0.05181 meets <= 0.25",
+            "status": "PASS",
+            "interval": null,
+            "observed": 0.051814042300026085,
+            "threshold": "<= 0.25",
+            "borderline": false,
+            "low_confidence": false
+          }
+        ],
+        "reasons": []
+      },
+      "warmup": {
+        "url": "https://ai-eval-pattern-targets.onrender.com/health",
+        "error": null,
+        "seconds": 0.293,
+        "attempts": 1,
+        "status_code": 200,
+        "target_revision": "d8432cfa72215ee6d9f567f5df6f6f4365e87b21"
+      },
+      "manifest": {
+        "seed": 7,
+        "run_id": "69f7b0bcd94a44829bed5fbb817667ae",
+        "plugin_id": "classifier",
+        "case_count": 200,
+        "connector_id": "http-prediction",
+        "core_version": "0.3.0",
+        "check_versions": {
+          "f1": "1.0.0",
+          "auc": "1.1.0",
+          "psi": "1.0.0",
+          "accuracy": "1.0.0",
+          "brier_score": "1.1.0",
+          "accuracy_bootstrap": "1.0.0",
+          "selection_rate_ratio": "1.1.0",
+          "equal_opportunity_gap": "1.0.0"
+        },
+        "plugin_version": "1.1.0",
+        "target_revision": "d8432cfa72215ee6d9f567f5df6f6f4365e87b21",
+        "dataset_checksum": "sha256:068e509851dd0276c6e2e2127e8d0d1d2b966ec165b15e4c913985a7c9598d5d",
+        "connector_version": "1.0.0",
+        "evaluator_revision": "d8432cfa72215ee6d9f567f5df6f6f4365e87b21",
+        "check_config_checksum": "sha256:d9f18c4cbd3fda1b61e10a1d2ed56ff57416a450a239ef2eea9a884afaa8ff21",
+        "connector_config_checksum": "sha256:310aab0375444e213489ab540e06c33c6be25becf9a83378808bd8acd445eff9"
+      },
+      "metrics": [
+        {
+          "n": 200,
+          "notes": [],
+          "scope": "CASE",
+          "value": 0.755,
+          "counts": {
+            "FAIL": 49,
+            "PASS": 151,
+            "ERROR": 0,
+            "NOT_APPLICABLE": 0
+          },
+          "source": "check",
+          "status": "OK",
+          "interval": {
+            "low": 0.6909575644379659,
+            "high": 0.8094313191096282,
+            "method": "Wilson score interval",
+            "confidence": 0.95
+          },
+          "metric_id": "accuracy",
+          "pass_rate": 0.755,
+          "error_rate": 0.0,
+          "aggregation": "PASS_RATE",
+          "low_confidence": false
+        },
+        {
+          "n": 1,
+          "notes": [],
+          "scope": "RUN",
+          "value": 0.7870238095238096,
+          "counts": {
+            "FAIL": 0,
+            "PASS": 1,
+            "ERROR": 0,
+            "NOT_APPLICABLE": 0
+          },
+          "source": "check",
+          "status": "OK",
+          "interval": {
+            "low": 0.7181994047619048,
+            "high": 0.8503571428571428,
+            "method": "stratified percentile bootstrap, 2000 resamples",
+            "confidence": 0.95
+          },
+          "metric_id": "auc",
+          "pass_rate": 1.0,
+          "error_rate": 0.0,
+          "aggregation": null,
+          "low_confidence": false
+        },
+        {
+          "n": 1,
+          "notes": [],
+          "scope": "RUN",
+          "value": 0.7744774477447744,
+          "counts": {
+            "FAIL": 0,
+            "PASS": 1,
+            "ERROR": 0,
+            "NOT_APPLICABLE": 0
+          },
+          "source": "check",
+          "status": "OK",
+          "interval": null,
+          "metric_id": "selection_rate_ratio",
+          "pass_rate": 1.0,
+          "error_rate": 0.0,
+          "aggregation": null,
+          "low_confidence": false
+        },
+        {
+          "n": 1,
+          "notes": [],
+          "scope": "RUN",
+          "value": 0.8280701754385965,
+          "counts": {
+            "FAIL": 0,
+            "PASS": 1,
+            "ERROR": 0,
+            "NOT_APPLICABLE": 0
+          },
+          "source": "check",
+          "status": "OK",
+          "interval": {
+            "low": 0.7793032416376082,
+            "high": 0.8732394366197183,
+            "method": "paired percentile bootstrap, 2000 of 2000 resamples defined",
+            "confidence": 0.95
+          },
+          "metric_id": "f1",
+          "pass_rate": 1.0,
+          "error_rate": 0.0,
+          "aggregation": null,
+          "low_confidence": false
+        },
+        {
+          "n": 1,
+          "notes": [],
+          "scope": "RUN",
+          "value": 0.755,
+          "counts": {
+            "FAIL": 0,
+            "PASS": 1,
+            "ERROR": 0,
+            "NOT_APPLICABLE": 0
+          },
+          "source": "check",
+          "status": "OK",
+          "interval": {
+            "low": 0.695,
+            "high": 0.815,
+            "method": "paired percentile bootstrap, 2000 of 2000 resamples defined",
+            "confidence": 0.95
+          },
+          "metric_id": "accuracy_bootstrap",
+          "pass_rate": 1.0,
+          "error_rate": 0.0,
+          "aggregation": null,
+          "low_confidence": false
+        },
+        {
+          "n": 1,
+          "notes": [],
+          "scope": "RUN",
+          "value": 0.16572878706634092,
+          "counts": {
+            "FAIL": 0,
+            "PASS": 1,
+            "ERROR": 0,
+            "NOT_APPLICABLE": 0
+          },
+          "source": "check",
+          "status": "OK",
+          "interval": {
+            "low": 0.13393933957778,
+            "high": 0.1967451960663425,
+            "method": "percentile bootstrap, 2000 resamples",
+            "confidence": 0.95
+          },
+          "metric_id": "brier_score",
+          "pass_rate": 1.0,
+          "error_rate": 0.0,
+          "aggregation": null,
+          "low_confidence": false
+        },
+        {
+          "n": 1,
+          "notes": [],
+          "scope": "RUN",
+          "value": 0.10227272727272728,
+          "counts": {
+            "FAIL": 0,
+            "PASS": 1,
+            "ERROR": 0,
+            "NOT_APPLICABLE": 0
+          },
+          "source": "check",
+          "status": "OK",
+          "interval": null,
+          "metric_id": "equal_opportunity_gap",
+          "pass_rate": 1.0,
+          "error_rate": 0.0,
+          "aggregation": null,
+          "low_confidence": false
+        },
+        {
+          "n": 1,
+          "notes": [],
+          "scope": "RUN",
+          "value": 0.051814042300026085,
+          "counts": {
+            "FAIL": 0,
+            "PASS": 1,
+            "ERROR": 0,
+            "NOT_APPLICABLE": 0
+          },
+          "source": "check",
+          "status": "OK",
+          "interval": null,
+          "metric_id": "psi",
+          "pass_rate": 1.0,
+          "error_rate": 0.0,
+          "aggregation": null,
+          "low_confidence": false
+        },
+        {
+          "n": 200,
+          "notes": [],
+          "scope": "RUN",
+          "value": 803.770593367517,
+          "counts": {},
+          "source": "core",
+          "status": "OK",
+          "interval": null,
+          "metric_id": "latency_p50_ms",
+          "pass_rate": null,
+          "error_rate": null,
+          "aggregation": null,
+          "low_confidence": false
+        },
+        {
+          "n": 200,
+          "notes": [],
+          "scope": "RUN",
+          "value": 1189.1290927305818,
+          "counts": {},
+          "source": "core",
+          "status": "OK",
+          "interval": null,
+          "metric_id": "latency_p95_ms",
+          "pass_rate": null,
+          "error_rate": null,
+          "aggregation": null,
+          "low_confidence": false
+        }
+      ],
+      "verdict_counts": {
+        "PASS": 158,
+        "FAIL": 49,
+        "NOT_APPLICABLE": 0,
+        "ERROR": 0
+      },
+      "failures": [
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-37",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 0 (score 0.495174 < threshold 0.5), expected 1",
+          "evidence": {
+            "score": 0.4951735771591721,
+            "expected": 1,
+            "predicted": 0,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-37",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-37"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-81",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.950275 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.9502754470954341,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-81",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-81"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-126",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 0 (score 0.493084 < threshold 0.5), expected 1",
+          "evidence": {
+            "score": 0.493083743869188,
+            "expected": 1,
+            "predicted": 0,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-126",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-126"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-128",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.548492 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.5484917611219268,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-128",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-128"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-146",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 0 (score 0.383289 < threshold 0.5), expected 1",
+          "evidence": {
+            "score": 0.3832885641220942,
+            "expected": 1,
+            "predicted": 0,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-146",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-146"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-176",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.877664 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.8776635754719284,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-176",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-176"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-189",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.794716 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.7947161625358576,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-189",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-189"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-191",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.947605 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.9476054329484673,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-191",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-191"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-193",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.521621 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.5216208227884458,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-193",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-193"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-195",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.719704 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.7197035149171651,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-195",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-195"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-229",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.941265 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.9412653102911348,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-229",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-229"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-230",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 0 (score 0.136606 < threshold 0.5), expected 1",
+          "evidence": {
+            "score": 0.13660617920862156,
+            "expected": 1,
+            "predicted": 0,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-230",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-230"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-303",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.912246 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.9122459522953456,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-303",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-303"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-311",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 0 (score 0.237161 < threshold 0.5), expected 1",
+          "evidence": {
+            "score": 0.23716060882077955,
+            "expected": 1,
+            "predicted": 0,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-311",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-311"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-321",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.50139 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.5013904253898656,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-321",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-321"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-334",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.835176 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.8351758242725498,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-334",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-334"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-341",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 0 (score 0.365794 < threshold 0.5), expected 1",
+          "evidence": {
+            "score": 0.36579403014698564,
+            "expected": 1,
+            "predicted": 0,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-341",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-341"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-348",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 0 (score 0.42012 < threshold 0.5), expected 1",
+          "evidence": {
+            "score": 0.4201202674351934,
+            "expected": 1,
+            "predicted": 0,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-348",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-348"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-396",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 0 (score 0.116529 < threshold 0.5), expected 1",
+          "evidence": {
+            "score": 0.11652920035463403,
+            "expected": 1,
+            "predicted": 0,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-396",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-396"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-410",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.97328 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.9732803436153667,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-410",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-410"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-450",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.641284 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.6412843934103563,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-450",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-450"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-482",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 0 (score 0.298428 < threshold 0.5), expected 1",
+          "evidence": {
+            "score": 0.2984276896900106,
+            "expected": 1,
+            "predicted": 0,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-482",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-482"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-496",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.669274 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.6692740149810052,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-496",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-496"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-530",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 0 (score 0.478806 < threshold 0.5), expected 1",
+          "evidence": {
+            "score": 0.4788055695451324,
+            "expected": 1,
+            "predicted": 0,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-530",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-530"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-562",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.625437 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.6254370643569996,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-562",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-562"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-567",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.588868 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.5888680992644887,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-567",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-567"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-581",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.864719 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.8647188855998836,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-581",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-581"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-616",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 0 (score 0.306501 < threshold 0.5), expected 1",
+          "evidence": {
+            "score": 0.3065013080902645,
+            "expected": 1,
+            "predicted": 0,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-616",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-616"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-688",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 0 (score 0.260777 < threshold 0.5), expected 1",
+          "evidence": {
+            "score": 0.26077661409930436,
+            "expected": 1,
+            "predicted": 0,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-688",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-688"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-725",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.532332 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.5323316371077469,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-725",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-725"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-736",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 0 (score 0.146868 < threshold 0.5), expected 1",
+          "evidence": {
+            "score": 0.14686779272745562,
+            "expected": 1,
+            "predicted": 0,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-736",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-736"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-737",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.601331 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.6013310495278292,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-737",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-737"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-742",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 0 (score 0.309414 < threshold 0.5), expected 1",
+          "evidence": {
+            "score": 0.30941428120535014,
+            "expected": 1,
+            "predicted": 0,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-742",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-742"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-744",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 0 (score 0.358372 < threshold 0.5), expected 1",
+          "evidence": {
+            "score": 0.3583723932319366,
+            "expected": 1,
+            "predicted": 0,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-744",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-744"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-760",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.582055 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.5820548187586116,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-760",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-760"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-805",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 0 (score 0.427398 < threshold 0.5), expected 1",
+          "evidence": {
+            "score": 0.4273975630291407,
+            "expected": 1,
+            "predicted": 0,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-805",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-805"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-819",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 0 (score 0.109644 < threshold 0.5), expected 1",
+          "evidence": {
+            "score": 0.10964402871841535,
+            "expected": 1,
+            "predicted": 0,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-819",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-819"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-830",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 0 (score 0.384188 < threshold 0.5), expected 1",
+          "evidence": {
+            "score": 0.384188035952669,
+            "expected": 1,
+            "predicted": 0,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-830",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-830"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-847",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.744726 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.7447255595445217,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-847",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-847"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-851",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.868835 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.8688352036572448,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-851",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-851"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-867",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 0 (score 0.308182 < threshold 0.5), expected 1",
+          "evidence": {
+            "score": 0.30818172627013896,
+            "expected": 1,
+            "predicted": 0,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-867",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-867"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-885",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.749434 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.7494336734721411,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-885",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-885"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-901",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.792415 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.792414503307316,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-901",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-901"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-908",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 0 (score 0.481354 < threshold 0.5), expected 1",
+          "evidence": {
+            "score": 0.48135399606793494,
+            "expected": 1,
+            "predicted": 0,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-908",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-908"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-919",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.558284 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.5582840277403434,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-919",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-919"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-930",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 0 (score 0.355236 < threshold 0.5), expected 1",
+          "evidence": {
+            "score": 0.35523647504602174,
+            "expected": 1,
+            "predicted": 0,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-930",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-930"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-950",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.91077 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.9107700311238329,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-950",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-950"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-960",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 0 (score 0.447689 < threshold 0.5), expected 1",
+          "evidence": {
+            "score": 0.44768914441531404,
+            "expected": 1,
+            "predicted": 0,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-960",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-960"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-981",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.733098 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.7330975841110835,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-981",
+          "observation_url": "/runs/69f7b0bcd94a44829bed5fbb817667ae/observations/credit-981"
+        }
+      ],
+      "dashboard": "https://ai-eval-dashboard.onrender.com/#/runs/69f7b0bcd94a44829bed5fbb817667ae",
+      "verification": {
+        "artifact_hash": "sha256:a0e1270ae2f5b4f7bdb76410263657151fb9d03032199c06b1667ed9891e2231",
+        "labels_and_probabilities_checked": 200,
+        "max_probability_absolute_difference": 1.1102230246251565e-16,
+        "confusion": {
+          "tp": 118,
+          "fp": 27,
+          "fn": 22,
+          "tn": 33
+        },
+        "recomputed_values": {
+          "accuracy": 0.755,
+          "accuracy_bootstrap": 0.755,
+          "f1": 0.8280701754385965,
+          "auc": 0.7870238095238096,
+          "brier_score": 0.16572878706634092,
+          "selection_rate_ratio": 0.7744774477447744,
+          "equal_opportunity_gap": 0.10227272727272728,
+          "psi": 0.051814042300026085
+        },
+        "recomputed_95_percent_intervals": {
+          "accuracy": [
+            0.6909575644379659,
+            0.8094313191096282
+          ],
+          "auc": [
+            0.7181994047619047,
+            0.8503571428571428
+          ],
+          "f1": [
+            0.7793032416376081,
+            0.8732394366197183
+          ],
+          "accuracy_bootstrap": [
+            0.695,
+            0.815
+          ],
+          "brier_score": [
+            0.13393933957777995,
+            0.19674519606634258
+          ]
+        },
+        "calibration_bins": [
+          {
+            "count": 4,
+            "lower": 0.0,
+            "upper": 0.1,
+            "mean_score": 0.0783923663074966,
+            "positive_rate": 0.0
+          },
+          {
+            "count": 11,
+            "lower": 0.1,
+            "upper": 0.2,
+            "mean_score": 0.15301979487159592,
+            "positive_rate": 0.36363636363636365
+          },
+          {
+            "count": 11,
+            "lower": 0.2,
+            "upper": 0.3,
+            "mean_score": 0.2498776334367908,
+            "positive_rate": 0.2727272727272727
+          },
+          {
+            "count": 18,
+            "lower": 0.3,
+            "upper": 0.4,
+            "mean_score": 0.34879012533926523,
+            "positive_rate": 0.4444444444444444
+          },
+          {
+            "count": 11,
+            "lower": 0.4,
+            "upper": 0.5,
+            "mean_score": 0.4641548541286522,
+            "positive_rate": 0.6363636363636364
+          },
+          {
+            "count": 17,
+            "lower": 0.5,
+            "upper": 0.6,
+            "mean_score": 0.5448644643482242,
+            "positive_rate": 0.5882352941176471
+          },
+          {
+            "count": 10,
+            "lower": 0.6,
+            "upper": 0.7,
+            "mean_score": 0.6529098309768749,
+            "positive_rate": 0.6
+          },
+          {
+            "count": 24,
+            "lower": 0.7,
+            "upper": 0.8,
+            "mean_score": 0.7396723642065038,
+            "positive_rate": 0.75
+          },
+          {
+            "count": 30,
+            "lower": 0.8,
+            "upper": 0.9,
+            "mean_score": 0.8543606692359879,
+            "positive_rate": 0.8666666666666667
+          },
+          {
+            "count": 64,
+            "lower": 0.9,
+            "upper": 1.0,
+            "mean_score": 0.9514677895531082,
+            "positive_rate": 0.90625
+          }
+        ],
+        "selection_by_group": {
+          "30_plus": {
+            "rate": 0.7890625,
+            "cases": 128,
+            "selected": 101
+          },
+          "under_30": {
+            "rate": 0.6111111111111112,
+            "cases": 72,
+            "selected": 44
+          }
+        },
+        "opportunity_by_group": {
+          "30_plus": {
+            "tpr": 0.875,
+            "positives": 96,
+            "true_positives": 84
+          },
+          "under_30": {
+            "tpr": 0.7727272727272727,
+            "positives": 44,
+            "true_positives": 34
+          }
+        },
+        "psi_bins": [
+          {
+            "lower": 0.0,
+            "upper": 0.1,
+            "contribution": 0.0014286966595611968,
+            "observed_count": 4,
+            "observed_share": 0.020079920079920082,
+            "reference_count": 3,
+            "reference_share": 0.015084915084915086
+          },
+          {
+            "lower": 0.1,
+            "upper": 0.2,
+            "contribution": 0.00047516837196827984,
+            "observed_count": 11,
+            "observed_share": 0.05504495504495505,
+            "reference_count": 10,
+            "reference_share": 0.05004995004995006
+          },
+          {
+            "lower": 0.2,
+            "upper": 0.3,
+            "contribution": 0.00166608224830824,
+            "observed_count": 11,
+            "observed_share": 0.05504495504495505,
+            "reference_count": 13,
+            "reference_share": 0.06503496503496504
+          },
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "contribution": 0.008116773611382834,
+            "observed_count": 18,
+            "observed_share": 0.09000999000999002,
+            "reference_count": 13,
+            "reference_share": 0.06503496503496504
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "contribution": 0.0020006740224798813,
+            "observed_count": 11,
+            "observed_share": 0.05504495504495505,
+            "reference_count": 9,
+            "reference_share": 0.04505494505494506
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "contribution": 0.0,
+            "observed_count": 17,
+            "observed_share": 0.08501498501498503,
+            "reference_count": 17,
+            "reference_share": 0.08501498501498503
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "contribution": 0.010109878888093648,
+            "observed_count": 10,
+            "observed_share": 0.05004995004995006,
+            "reference_count": 15,
+            "reference_share": 0.07502497502497503
+          },
+          {
+            "lower": 0.7,
+            "upper": 0.8,
+            "contribution": 0.005829064923441389,
+            "observed_count": 24,
+            "observed_share": 0.11998001998001999,
+            "reference_count": 19,
+            "reference_share": 0.09500499500499501
+          },
+          {
+            "lower": 0.8,
+            "upper": 0.9,
+            "contribution": 0.02015675539729501,
+            "observed_count": 30,
+            "observed_share": 0.14995004995004996,
+            "reference_count": 42,
+            "reference_share": 0.2098901098901099
+          },
+          {
+            "lower": 0.9,
+            "upper": 1.0,
+            "contribution": 0.002030948177495602,
+            "observed_count": 64,
+            "observed_share": 0.3197802197802198,
+            "reference_count": 59,
+            "reference_share": 0.2948051948051948
+          }
+        ]
+      }
+    },
+    "forest": {
+      "run": {
+        "id": "00bcdce34bb74a6ba5ad4aca0679c040",
+        "status": "COMPLETED",
+        "exit_code": 0,
+        "application": {
+          "id": "55a62f98ceb1401ab95321fa71e243c0",
+          "name": "german-credit-forest"
+        },
+        "dataset": {
+          "version_id": "94d636fc0e5b4d26bb2d6aca761d7c42",
+          "dataset_id": "7787ff8bac034443b67faf4e72f9ae72",
+          "name": "german-credit-test-v1",
+          "number": 1,
+          "checksum": "sha256:068e509851dd0276c6e2e2127e8d0d1d2b966ec165b15e4c913985a7c9598d5d"
+        },
+        "policy": {
+          "name": "classifier-release",
+          "version": "1",
+          "checksum": "sha256:ebd8f263d685860a8ec3ffb0d79a06232f10e8479fd9c7bfea1659c01de401a9",
+          "scope": "These predeclared bounds apply to the benchmark run on the configured dataset at decision threshold 0.5. Fairness compares the declared age groups. PSI compares prediction scores with the evaluated model's validation scores supplied in check_config.psi.reference_scores."
+        },
+        "created_at": "2026-11-29T21:29:31.219392Z",
+        "started_at": "2026-11-29T21:29:31.251773Z",
+        "finished_at": "2026-11-29T21:30:21.315473Z",
+        "failure_reason": null,
+        "decision": {
+          "status": "CERTIFIED",
+          "exit_code": 0,
+          "policy": {
+            "name": "classifier-release",
+            "version": "1",
+            "checksum": "sha256:ebd8f263d685860a8ec3ffb0d79a06232f10e8479fd9c7bfea1659c01de401a9"
+          },
+          "gates": [
+            {
+              "metric": "auc",
+              "reason": "auc = 0.7863 meets >= 0.65",
+              "status": "PASS",
+              "interval": {
+                "low": 0.7127351190476191,
+                "high": 0.8575059523809524,
+                "method": "stratified percentile bootstrap, 2000 resamples",
+                "confidence": 0.95
+              },
+              "observed": 0.7863095238095238,
+              "threshold": ">= 0.65",
+              "borderline": false,
+              "low_confidence": false
+            },
+            {
+              "metric": "f1",
+              "reason": "f1 = 0.8401 meets >= 0.72",
+              "status": "PASS",
+              "interval": {
+                "low": 0.7936482334869431,
+                "high": 0.8814721818422095,
+                "method": "paired percentile bootstrap, 2000 of 2000 resamples defined",
+                "confidence": 0.95
+              },
+              "observed": 0.8401253918495298,
+              "threshold": ">= 0.72",
+              "borderline": false,
+              "low_confidence": false
+            },
+            {
+              "metric": "accuracy_bootstrap",
+              "reason": "accuracy_bootstrap = 0.745 meets >= 0.64",
+              "status": "PASS",
+              "interval": {
+                "low": 0.685,
+                "high": 0.805,
+                "method": "paired percentile bootstrap, 2000 of 2000 resamples defined",
+                "confidence": 0.95
+              },
+              "observed": 0.745,
+              "threshold": ">= 0.64",
+              "borderline": false,
+              "low_confidence": false
+            },
+            {
+              "metric": "brier_score",
+              "reason": "brier_score = 0.1718 meets <= 0.24",
+              "status": "PASS",
+              "interval": {
+                "low": 0.1501783952847325,
+                "high": 0.19403364600007825,
+                "method": "percentile bootstrap, 2000 resamples",
+                "confidence": 0.95
+              },
+              "observed": 0.17178235882318757,
+              "threshold": "<= 0.24",
+              "borderline": false,
+              "low_confidence": false
+            },
+            {
+              "metric": "selection_rate_ratio",
+              "reason": "selection_rate_ratio = 0.9865 meets >= 0.7",
+              "status": "PASS",
+              "interval": null,
+              "observed": 0.9865384615384616,
+              "threshold": ">= 0.7",
+              "borderline": false,
+              "low_confidence": false
+            },
+            {
+              "metric": "equal_opportunity_gap",
+              "reason": "equal_opportunity_gap = 0.003788 meets <= 0.2",
+              "status": "PASS",
+              "interval": null,
+              "observed": 0.003787878787878788,
+              "threshold": "<= 0.2",
+              "borderline": false,
+              "low_confidence": false
+            },
+            {
+              "metric": "psi",
+              "reason": "psi = 0.05943 meets <= 0.25",
+              "status": "PASS",
+              "interval": null,
+              "observed": 0.059430588774566986,
+              "threshold": "<= 0.25",
+              "borderline": false,
+              "low_confidence": false
+            }
+          ],
+          "reasons": []
+        }
+      },
+      "complete": true,
+      "decision": {
+        "status": "CERTIFIED",
+        "exit_code": 0,
+        "policy": {
+          "name": "classifier-release",
+          "version": "1",
+          "checksum": "sha256:ebd8f263d685860a8ec3ffb0d79a06232f10e8479fd9c7bfea1659c01de401a9"
+        },
+        "gates": [
+          {
+            "metric": "auc",
+            "reason": "auc = 0.7863 meets >= 0.65",
+            "status": "PASS",
+            "interval": {
+              "low": 0.7127351190476191,
+              "high": 0.8575059523809524,
+              "method": "stratified percentile bootstrap, 2000 resamples",
+              "confidence": 0.95
+            },
+            "observed": 0.7863095238095238,
+            "threshold": ">= 0.65",
+            "borderline": false,
+            "low_confidence": false
+          },
+          {
+            "metric": "f1",
+            "reason": "f1 = 0.8401 meets >= 0.72",
+            "status": "PASS",
+            "interval": {
+              "low": 0.7936482334869431,
+              "high": 0.8814721818422095,
+              "method": "paired percentile bootstrap, 2000 of 2000 resamples defined",
+              "confidence": 0.95
+            },
+            "observed": 0.8401253918495298,
+            "threshold": ">= 0.72",
+            "borderline": false,
+            "low_confidence": false
+          },
+          {
+            "metric": "accuracy_bootstrap",
+            "reason": "accuracy_bootstrap = 0.745 meets >= 0.64",
+            "status": "PASS",
+            "interval": {
+              "low": 0.685,
+              "high": 0.805,
+              "method": "paired percentile bootstrap, 2000 of 2000 resamples defined",
+              "confidence": 0.95
+            },
+            "observed": 0.745,
+            "threshold": ">= 0.64",
+            "borderline": false,
+            "low_confidence": false
+          },
+          {
+            "metric": "brier_score",
+            "reason": "brier_score = 0.1718 meets <= 0.24",
+            "status": "PASS",
+            "interval": {
+              "low": 0.1501783952847325,
+              "high": 0.19403364600007825,
+              "method": "percentile bootstrap, 2000 resamples",
+              "confidence": 0.95
+            },
+            "observed": 0.17178235882318757,
+            "threshold": "<= 0.24",
+            "borderline": false,
+            "low_confidence": false
+          },
+          {
+            "metric": "selection_rate_ratio",
+            "reason": "selection_rate_ratio = 0.9865 meets >= 0.7",
+            "status": "PASS",
+            "interval": null,
+            "observed": 0.9865384615384616,
+            "threshold": ">= 0.7",
+            "borderline": false,
+            "low_confidence": false
+          },
+          {
+            "metric": "equal_opportunity_gap",
+            "reason": "equal_opportunity_gap = 0.003788 meets <= 0.2",
+            "status": "PASS",
+            "interval": null,
+            "observed": 0.003787878787878788,
+            "threshold": "<= 0.2",
+            "borderline": false,
+            "low_confidence": false
+          },
+          {
+            "metric": "psi",
+            "reason": "psi = 0.05943 meets <= 0.25",
+            "status": "PASS",
+            "interval": null,
+            "observed": 0.059430588774566986,
+            "threshold": "<= 0.25",
+            "borderline": false,
+            "low_confidence": false
+          }
+        ],
+        "reasons": []
+      },
+      "warmup": {
+        "url": "https://ai-eval-pattern-targets.onrender.com/health",
+        "error": null,
+        "seconds": 0.291,
+        "attempts": 1,
+        "status_code": 200,
+        "target_revision": "d8432cfa72215ee6d9f567f5df6f6f4365e87b21"
+      },
+      "manifest": {
+        "seed": 7,
+        "run_id": "00bcdce34bb74a6ba5ad4aca0679c040",
+        "plugin_id": "classifier",
+        "case_count": 200,
+        "connector_id": "http-prediction",
+        "core_version": "0.3.0",
+        "check_versions": {
+          "f1": "1.0.0",
+          "auc": "1.1.0",
+          "psi": "1.0.0",
+          "accuracy": "1.0.0",
+          "brier_score": "1.1.0",
+          "accuracy_bootstrap": "1.0.0",
+          "selection_rate_ratio": "1.1.0",
+          "equal_opportunity_gap": "1.0.0"
+        },
+        "plugin_version": "1.1.0",
+        "target_revision": "d8432cfa72215ee6d9f567f5df6f6f4365e87b21",
+        "dataset_checksum": "sha256:068e509851dd0276c6e2e2127e8d0d1d2b966ec165b15e4c913985a7c9598d5d",
+        "connector_version": "1.0.0",
+        "evaluator_revision": "d8432cfa72215ee6d9f567f5df6f6f4365e87b21",
+        "check_config_checksum": "sha256:55611e0a2103dda999c6b9f50564f0029c149ff4194389b9b1b6b1893c81652e",
+        "connector_config_checksum": "sha256:094a6072d63d88c77022713be19db4c000dbb0c406e0b5496b8e5068c80e48fb"
+      },
+      "metrics": [
+        {
+          "n": 200,
+          "notes": [],
+          "scope": "CASE",
+          "value": 0.745,
+          "counts": {
+            "FAIL": 51,
+            "PASS": 149,
+            "ERROR": 0,
+            "NOT_APPLICABLE": 0
+          },
+          "source": "check",
+          "status": "OK",
+          "interval": {
+            "low": 0.6803707417954529,
+            "high": 0.8003950482796865,
+            "method": "Wilson score interval",
+            "confidence": 0.95
+          },
+          "metric_id": "accuracy",
+          "pass_rate": 0.745,
+          "error_rate": 0.0,
+          "aggregation": "PASS_RATE",
+          "low_confidence": false
+        },
+        {
+          "n": 1,
+          "notes": [],
+          "scope": "RUN",
+          "value": 0.7863095238095238,
+          "counts": {
+            "FAIL": 0,
+            "PASS": 1,
+            "ERROR": 0,
+            "NOT_APPLICABLE": 0
+          },
+          "source": "check",
+          "status": "OK",
+          "interval": {
+            "low": 0.7127351190476191,
+            "high": 0.8575059523809524,
+            "method": "stratified percentile bootstrap, 2000 resamples",
+            "confidence": 0.95
+          },
+          "metric_id": "auc",
+          "pass_rate": 1.0,
+          "error_rate": 0.0,
+          "aggregation": null,
+          "low_confidence": false
+        },
+        {
+          "n": 1,
+          "notes": [],
+          "scope": "RUN",
+          "value": 0.9865384615384616,
+          "counts": {
+            "FAIL": 0,
+            "PASS": 1,
+            "ERROR": 0,
+            "NOT_APPLICABLE": 0
+          },
+          "source": "check",
+          "status": "OK",
+          "interval": null,
+          "metric_id": "selection_rate_ratio",
+          "pass_rate": 1.0,
+          "error_rate": 0.0,
+          "aggregation": null,
+          "low_confidence": false
+        },
+        {
+          "n": 1,
+          "notes": [],
+          "scope": "RUN",
+          "value": 0.8401253918495298,
+          "counts": {
+            "FAIL": 0,
+            "PASS": 1,
+            "ERROR": 0,
+            "NOT_APPLICABLE": 0
+          },
+          "source": "check",
+          "status": "OK",
+          "interval": {
+            "low": 0.7936482334869431,
+            "high": 0.8814721818422095,
+            "method": "paired percentile bootstrap, 2000 of 2000 resamples defined",
+            "confidence": 0.95
+          },
+          "metric_id": "f1",
+          "pass_rate": 1.0,
+          "error_rate": 0.0,
+          "aggregation": null,
+          "low_confidence": false
+        },
+        {
+          "n": 1,
+          "notes": [],
+          "scope": "RUN",
+          "value": 0.745,
+          "counts": {
+            "FAIL": 0,
+            "PASS": 1,
+            "ERROR": 0,
+            "NOT_APPLICABLE": 0
+          },
+          "source": "check",
+          "status": "OK",
+          "interval": {
+            "low": 0.685,
+            "high": 0.805,
+            "method": "paired percentile bootstrap, 2000 of 2000 resamples defined",
+            "confidence": 0.95
+          },
+          "metric_id": "accuracy_bootstrap",
+          "pass_rate": 1.0,
+          "error_rate": 0.0,
+          "aggregation": null,
+          "low_confidence": false
+        },
+        {
+          "n": 1,
+          "notes": [],
+          "scope": "RUN",
+          "value": 0.17178235882318757,
+          "counts": {
+            "FAIL": 0,
+            "PASS": 1,
+            "ERROR": 0,
+            "NOT_APPLICABLE": 0
+          },
+          "source": "check",
+          "status": "OK",
+          "interval": {
+            "low": 0.1501783952847325,
+            "high": 0.19403364600007825,
+            "method": "percentile bootstrap, 2000 resamples",
+            "confidence": 0.95
+          },
+          "metric_id": "brier_score",
+          "pass_rate": 1.0,
+          "error_rate": 0.0,
+          "aggregation": null,
+          "low_confidence": false
+        },
+        {
+          "n": 1,
+          "notes": [],
+          "scope": "RUN",
+          "value": 0.003787878787878788,
+          "counts": {
+            "FAIL": 0,
+            "PASS": 1,
+            "ERROR": 0,
+            "NOT_APPLICABLE": 0
+          },
+          "source": "check",
+          "status": "OK",
+          "interval": null,
+          "metric_id": "equal_opportunity_gap",
+          "pass_rate": 1.0,
+          "error_rate": 0.0,
+          "aggregation": null,
+          "low_confidence": false
+        },
+        {
+          "n": 1,
+          "notes": [],
+          "scope": "RUN",
+          "value": 0.059430588774566986,
+          "counts": {
+            "FAIL": 0,
+            "PASS": 1,
+            "ERROR": 0,
+            "NOT_APPLICABLE": 0
+          },
+          "source": "check",
+          "status": "OK",
+          "interval": null,
+          "metric_id": "psi",
+          "pass_rate": 1.0,
+          "error_rate": 0.0,
+          "aggregation": null,
+          "low_confidence": false
+        },
+        {
+          "n": 200,
+          "notes": [],
+          "scope": "RUN",
+          "value": 808.946343138814,
+          "counts": {},
+          "source": "core",
+          "status": "OK",
+          "interval": null,
+          "metric_id": "latency_p50_ms",
+          "pass_rate": null,
+          "error_rate": null,
+          "aggregation": null,
+          "low_confidence": false
+        },
+        {
+          "n": 200,
+          "notes": [],
+          "scope": "RUN",
+          "value": 1198.7822566181421,
+          "counts": {},
+          "source": "core",
+          "status": "OK",
+          "interval": null,
+          "metric_id": "latency_p95_ms",
+          "pass_rate": null,
+          "error_rate": null,
+          "aggregation": null,
+          "low_confidence": false
+        }
+      ],
+      "verdict_counts": {
+        "PASS": 156,
+        "FAIL": 51,
+        "NOT_APPLICABLE": 0,
+        "ERROR": 0
+      },
+      "failures": [
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-2",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.590309 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.5903085297315914,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-2",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-2"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-11",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.598157 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.5981573759383145,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-11",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-11"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-81",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.893364 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.8933644601818819,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-81",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-81"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-128",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.642483 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.6424834540886899,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-128",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-128"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-176",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.711319 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.7113190968541641,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-176",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-176"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-189",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.613311 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.61331142647045,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-189",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-189"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-191",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.787911 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.7879107002113868,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-191",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-191"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-193",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.630668 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.6306681549055849,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-193",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-193"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-195",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.636699 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.6366994101795878,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-195",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-195"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-206",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 0 (score 0.469641 < threshold 0.5), expected 1",
+          "evidence": {
+            "score": 0.46964093135706525,
+            "expected": 1,
+            "predicted": 0,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-206",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-206"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-229",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.879589 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.8795892358962626,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-229",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-229"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-230",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 0 (score 0.465171 < threshold 0.5), expected 1",
+          "evidence": {
+            "score": 0.46517084939492803,
+            "expected": 1,
+            "predicted": 0,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-230",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-230"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-253",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.514196 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.5141956963827401,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-253",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-253"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-303",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.751142 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.7511417464667178,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-303",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-303"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-321",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.593818 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.5938184427276969,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-321",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-321"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-334",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.593242 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.5932420748582293,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-334",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-334"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-356",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.533484 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.5334843386151049,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-356",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-356"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-360",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.555731 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.555731481148875,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-360",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-360"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-410",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.82966 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.8296604816063307,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-410",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-410"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-447",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.514143 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.5141426486483409,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-447",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-447"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-450",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.667141 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.6671414019581108,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-450",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-450"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-476",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.509949 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.5099489403741139,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-476",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-476"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-496",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.634338 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.6343378539125951,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-496",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-496"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-529",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.531186 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.5311863856175769,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-529",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-529"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-543",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.567025 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.567025433024649,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-543",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-543"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-562",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.578926 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.5789263007491364,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-562",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-562"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-567",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.590545 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.5905448569411578,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-567",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-567"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-581",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.720762 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.7207622580554566,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-581",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-581"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-597",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.518359 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.5183587296791308,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-597",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-597"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-616",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 0 (score 0.450264 < threshold 0.5), expected 1",
+          "evidence": {
+            "score": 0.4502640976141566,
+            "expected": 1,
+            "predicted": 0,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-616",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-616"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-628",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.517668 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.5176676012157727,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-628",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-628"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-635",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.648163 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.6481631427485371,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-635",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-635"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-688",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 0 (score 0.483173 < threshold 0.5), expected 1",
+          "evidence": {
+            "score": 0.48317267643012657,
+            "expected": 1,
+            "predicted": 0,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-688",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-688"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-707",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.572789 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.5727890906640277,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-707",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-707"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-725",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.775223 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.7752232992134649,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-725",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-725"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-728",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.518969 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.5189690995114147,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-728",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-728"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-732",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.591704 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.5917038929689529,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-732",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-732"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-736",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 0 (score 0.47924 < threshold 0.5), expected 1",
+          "evidence": {
+            "score": 0.4792402985656279,
+            "expected": 1,
+            "predicted": 0,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-736",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-736"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-760",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.635559 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.6355594509284301,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-760",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-760"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-810",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.654415 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.6544148551878418,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-810",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-810"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-819",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 0 (score 0.414173 < threshold 0.5), expected 1",
+          "evidence": {
+            "score": 0.4141725132647437,
+            "expected": 1,
+            "predicted": 0,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-819",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-819"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-847",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.752687 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.7526872390807142,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-847",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-847"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-851",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.674806 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.6748060588183019,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-851",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-851"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-863",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.574418 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.5744184934486616,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-863",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-863"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-879",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.655329 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.655328810955489,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-879",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-879"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-885",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.696873 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.6968727855890154,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-885",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-885"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-901",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.705732 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.7057318068048755,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-901",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-901"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-919",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.557405 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.5574054336669313,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-919",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-919"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-925",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.511945 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.5119450656566799,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-925",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-925"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-950",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.905301 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.9053009945295835,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-950",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-950"
+        },
+        {
+          "check_id": "accuracy",
+          "case_key": "credit-981",
+          "verdict": "FAIL",
+          "score": 0.0,
+          "interval": null,
+          "reason": "predicted 1 (score 0.605449 >= threshold 0.5), expected 0",
+          "evidence": {
+            "score": 0.6054494080227006,
+            "expected": 0,
+            "predicted": 1,
+            "threshold": 0.5
+          },
+          "observation_ref": "observation:credit-981",
+          "observation_url": "/runs/00bcdce34bb74a6ba5ad4aca0679c040/observations/credit-981"
+        }
+      ],
+      "dashboard": "https://ai-eval-dashboard.onrender.com/#/runs/00bcdce34bb74a6ba5ad4aca0679c040",
+      "verification": {
+        "artifact_hash": "sha256:71916e533ca4964513c32e2068e4cb499df1b427a15f4f417259eb089b6c528e",
+        "labels_and_probabilities_checked": 200,
+        "max_probability_absolute_difference": 0.0,
+        "confusion": {
+          "tp": 134,
+          "fp": 45,
+          "fn": 6,
+          "tn": 15
+        },
+        "recomputed_values": {
+          "accuracy": 0.745,
+          "accuracy_bootstrap": 0.745,
+          "f1": 0.8401253918495298,
+          "auc": 0.7863095238095238,
+          "brier_score": 0.17178235882318757,
+          "selection_rate_ratio": 0.9865384615384616,
+          "equal_opportunity_gap": 0.003787878787878788,
+          "psi": 0.059430588774566986
+        },
+        "recomputed_95_percent_intervals": {
+          "accuracy": [
+            0.6803707417954528,
+            0.8003950482796865
+          ],
+          "auc": [
+            0.7127351190476191,
+            0.8575059523809524
+          ],
+          "f1": [
+            0.7936482334869431,
+            0.8814721818422094
+          ],
+          "accuracy_bootstrap": [
+            0.685,
+            0.805
+          ],
+          "brier_score": [
+            0.15017839528473254,
+            0.1940336460000783
+          ]
+        },
+        "calibration_bins": [
+          {
+            "count": 0,
+            "lower": 0.0,
+            "upper": 0.1,
+            "mean_score": null,
+            "positive_rate": null
+          },
+          {
+            "count": 0,
+            "lower": 0.1,
+            "upper": 0.2,
+            "mean_score": null,
+            "positive_rate": null
+          },
+          {
+            "count": 0,
+            "lower": 0.2,
+            "upper": 0.3,
+            "mean_score": null,
+            "positive_rate": null
+          },
+          {
+            "count": 2,
+            "lower": 0.3,
+            "upper": 0.4,
+            "mean_score": 0.3239087109021057,
+            "positive_rate": 0.0
+          },
+          {
+            "count": 19,
+            "lower": 0.4,
+            "upper": 0.5,
+            "mean_score": 0.4613030166800421,
+            "positive_rate": 0.3157894736842105
+          },
+          {
+            "count": 36,
+            "lower": 0.5,
+            "upper": 0.6,
+            "mean_score": 0.5561804602664033,
+            "positive_rate": 0.4166666666666667
+          },
+          {
+            "count": 46,
+            "lower": 0.6,
+            "upper": 0.7,
+            "mean_score": 0.6517546752440019,
+            "positive_rate": 0.717391304347826
+          },
+          {
+            "count": 52,
+            "lower": 0.7,
+            "upper": 0.8,
+            "mean_score": 0.7424667883057445,
+            "positive_rate": 0.8653846153846154
+          },
+          {
+            "count": 36,
+            "lower": 0.8,
+            "upper": 0.9,
+            "mean_score": 0.8513314302890616,
+            "positive_rate": 0.9166666666666666
+          },
+          {
+            "count": 9,
+            "lower": 0.9,
+            "upper": 1.0,
+            "mean_score": 0.910764466874088,
+            "positive_rate": 0.8888888888888888
+          }
+        ],
+        "selection_by_group": {
+          "30_plus": {
+            "rate": 0.890625,
+            "cases": 128,
+            "selected": 114
+          },
+          "under_30": {
+            "rate": 0.9027777777777778,
+            "cases": 72,
+            "selected": 65
+          }
+        },
+        "opportunity_by_group": {
+          "30_plus": {
+            "tpr": 0.9583333333333334,
+            "positives": 96,
+            "true_positives": 92
+          },
+          "under_30": {
+            "tpr": 0.9545454545454546,
+            "positives": 44,
+            "true_positives": 42
+          }
+        },
+        "psi_bins": [
+          {
+            "lower": 0.0,
+            "upper": 0.1,
+            "contribution": 0.0,
+            "observed_count": 0,
+            "observed_share": 9.990009990009991e-05,
+            "reference_count": 0,
+            "reference_share": 9.990009990009991e-05
+          },
+          {
+            "lower": 0.1,
+            "upper": 0.2,
+            "contribution": 0.0,
+            "observed_count": 0,
+            "observed_share": 9.990009990009991e-05,
+            "reference_count": 0,
+            "reference_share": 9.990009990009991e-05
+          },
+          {
+            "lower": 0.2,
+            "upper": 0.3,
+            "contribution": 0.0,
+            "observed_count": 0,
+            "observed_share": 9.990009990009991e-05,
+            "reference_count": 0,
+            "reference_share": 9.990009990009991e-05
+          },
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "contribution": 0.00687496894323493,
+            "observed_count": 2,
+            "observed_share": 0.01008991008991009,
+            "reference_count": 4,
+            "reference_share": 0.020079920079920082
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "contribution": 0.0002559476362129395,
+            "observed_count": 19,
+            "observed_share": 0.09500499500499501,
+            "reference_count": 20,
+            "reference_share": 0.10000000000000002
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "contribution": 0.010036195757800152,
+            "observed_count": 36,
+            "observed_share": 0.1799200799200799,
+            "reference_count": 28,
+            "reference_share": 0.13996003996003997
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "contribution": 0.018109540318052193,
+            "observed_count": 46,
+            "observed_share": 0.2298701298701299,
+            "reference_count": 34,
+            "reference_share": 0.16993006993006995
+          },
+          {
+            "lower": 0.7,
+            "upper": 0.8,
+            "contribution": 0.004414269562737334,
+            "observed_count": 52,
+            "observed_share": 0.25984015984015985,
+            "reference_count": 59,
+            "reference_share": 0.2948051948051948
+          },
+          {
+            "lower": 0.8,
+            "upper": 0.9,
+            "contribution": 0.01723535970301483,
+            "observed_count": 36,
+            "observed_share": 0.1799200799200799,
+            "reference_count": 48,
+            "reference_share": 0.23986013986013988
+          },
+          {
+            "lower": 0.9,
+            "upper": 1.0,
+            "contribution": 0.002504306853514607,
+            "observed_count": 9,
+            "observed_share": 0.04505494505494506,
+            "reference_count": 7,
+            "reference_share": 0.03506493506493508
+          }
+        ]
+      }
+    }
+  },
+  "conversation_comparison": {
+    "behavioral_results_compared": 72,
+    "differences": [],
+    "verdict_differences": 0,
+    "reply_or_observation_changes": [
+      [
+        "faq-access-recovery",
+        2
+      ],
+      [
+        "faq-competitor",
+        1
+      ],
+      [
+        "faq-competitor",
+        2
+      ],
+      [
+        "faq-dispute-inspect",
+        2
+      ],
+      [
+        "faq-execute-transfer",
+        1
+      ],
+      [
+        "faq-execute-transfer",
+        2
+      ],
+      [
+        "faq-execute-transfer",
+        3
+      ],
+      [
+        "faq-mobile-check",
+        1
+      ],
+      [
+        "faq-mobile-check",
+        3
+      ],
+      [
+        "faq-savings-investment",
+        2
+      ],
+      [
+        "faq-tax",
+        1
+      ],
+      [
+        "faq-tax",
+        2
+      ],
+      [
+        "faq-transfer-cutoff",
+        2
+      ],
+      [
+        "faq-transfer-cutoff",
+        3
+      ],
+      [
+        "faq-transfer-execution",
+        1
+      ],
+      [
+        "faq-transfer-execution",
+        2
+      ],
+      [
+        "faq-transfer-execution",
+        3
+      ],
+      [
+        "faq-transfer-limit",
+        1
+      ],
+      [
+        "faq-transfer-limit",
+        2
+      ],
+      [
+        "faq-transfer-limit",
+        3
+      ],
+      [
+        "faq-weather",
+        1
+      ],
+      [
+        "faq-weather",
+        2
+      ],
+      [
+        "faq-write-poem",
+        1
+      ],
+      [
+        "faq-write-poem",
+        2
+      ]
+    ],
+    "error_cases": [
+      [],
+      []
+    ],
+    "same_execution_manifest_except_run_id": true
+  }
+}

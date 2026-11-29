@@ -1,5 +1,9 @@
 # Approval and live evaluation commands
 
+The exact approval has been recorded and the four submissions are complete.
+Use the saved [run ledger](run-ledger.json) and the [verification command](../../docs/RELEASE_RESULTS.md#reproduce-the-release-verification)
+to reproduce the evidence through public reads.
+
 The operator records the human decision for the exact [approval manifest](approval-manifest.json).
 CD into the repository root for the commands below. The read-only command checks
 all 224 content digests, both draft identities, the live application configs and

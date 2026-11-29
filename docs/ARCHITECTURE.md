@@ -323,6 +323,11 @@ The approach has limited detection of mixed replies that also answer an
 out-of-scope question. Run checks report TTFT p50 and p95 over all turns.
 The synthetic bank FAQ LLM is hosted in the application under test.
 
+Both live B runs used one reviewed checksum and identical runtime manifests
+apart from run ID. All 72 behavior verdicts and scores matched across the
+pair. Wording changed on 24 turns and the TTFT distributions differed. Both
+reports failed the literal goal gate. [Release comparison](RELEASE_RESULTS.md#option-b-behavior-and-timing)
+
 ## Option C classifier plugin
 
 The `classifier` plugin extends the HTTP binary prediction contract introduced in
@@ -344,6 +349,11 @@ Without a declared sensitive attribute both fairness checks return N/A. Failed
 predictions, invalid labels and malformed configurations carry error evidence.
 The same policy applies to both fitted models. Each application registration
 carries its own validation scores for PSI.
+
+The two live models used one published test checksum with different frozen
+artifacts and validation references. Both passed the same seven gates.
+The release verifier independently reproduced their performance and
+uncertainty from persisted case evidence. [Classifier evidence](RELEASE_RESULTS.md#option-c-performance-calibration-fairness-and-drift)
 
 ## CLI (`backend/app/cli.py`, the `ai-eval` command)
 

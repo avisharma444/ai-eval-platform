@@ -70,21 +70,35 @@ catalogues, then the shared report routes. The B and C targets share a
 [health endpoint](https://ai-eval-pattern-targets.onrender.com/health) with
 the prompt and both artifact revisions.
 
-- **Option B.** Open the conversation test set and show the in-scope and
-  out-of-scope expectations. For a published version, open a completed run and
-  follow a failing check to the corresponding transcript. Explain how the
-  seeded wording and real assistant history feed each request. Compare the two
-  runs' content verdicts and inspect TTFT separately. If the draft is still
-  pending review, show the blocking state and the fixed-stream control test.
-- **Option C.** Show the two independently fitted models and the fixed split.
-  For a published version, compare the two reports under the same policy and
-  show a probability, true label and model revision on a case page. Open
-  reliability bins and fairness group denominators in run-level evidence.
-  Compare PSI against each model's validation scores. If review is pending,
-  show both live prediction endpoints and the local metric tests.
+- **Option B.** Open the published 24-conversation set and the paired
+  [first](https://ai-eval-dashboard.onrender.com/#/runs/a2d8086b34124da19da0a22bdc06ead7)
+  and [second](https://ai-eval-dashboard.onrender.com/#/runs/db4fe93a1f674f7ab326b19b971ada15)
+  reports. Show the matching behavior checks, the different TTFT and the actual
+  goal failure at 75%. Open a stored transcript to explain the refusal prefix.
+- **Option C.** Compare the
+  [logistic](https://ai-eval-dashboard.onrender.com/#/runs/69f7b0bcd94a44829bed5fbb817667ae)
+  and [forest](https://ai-eval-dashboard.onrender.com/#/runs/00bcdce34bb74a6ba5ad4aca0679c040)
+  reports. Both certified under the same policy and published test cases.
+  Open a case's probability, label and artifact version. Show the confidence
+  intervals, reliability bins, group denominators and each PSI reference.
 - **Live code change.** Use a disposable test fixture to change a scoped
   conversation expectation or classifier gate, then show the changed verdict.
   A versioned production policy and the existing Option A evidence remain
   available for the reviewer to inspect.
 
 [Requirement verification and review links](../docs/COMPLIANCE.md)
+
+## Five-minute demo
+
+Before recording, wake the evaluator and both target services. Open the
+dashboard, the linked reports, the release metrics and the repo
+in separate tabs. Rehearse using the stored reports. Keep the capture to
+five minutes.
+
+| Time | Show | Say |
+|---|---|---|
+| 0:00–0:35 | [Dashboard](https://ai-eval-dashboard.onrender.com) and the [architecture diagram](../docs/ARCHITECTURE_DIAGRAM.md) | One evaluator runs three patterns. Each plugin supplies a connector and checks. Human-reviewed cases, observations and gate decisions have separate records. |
+| 0:35–1:20 | [Option A certification](https://ai-eval-dashboard.onrender.com/#/runs/3c4f37297a1e4da2a7c72473d057ecdb), then the [q23 case](https://ai-eval-dashboard.onrender.com/#/runs/3c4f37297a1e4da2a7c72473d057ecdb/cases/q23) | The RAG release certified, and one case still shows a 0.50 recall failure. The retrieved chunks and missed source explain it. |
+| 1:20–2:35 | [FAQ run 1](https://ai-eval-dashboard.onrender.com/#/runs/a2d8086b34124da19da0a22bdc06ead7), [branch transcript](https://ai-eval-dashboard.onrender.com/#/runs/a2d8086b34124da19da0a22bdc06ead7/cases/faq-branch-visit), then [run 2](https://ai-eval-dashboard.onrender.com/#/runs/db4fe93a1f674f7ab326b19b971ada15) | Both failed goal completion at 75% against 80%. The branch reply contains the right hours and starts with the refusal marker. All 72 behavioral verdicts and scores matched. Some wording changed, and TTFT p95 moved from 1,801 ms to 1,659 ms. |
+| 2:35–4:05 | [Logistic regression](https://ai-eval-dashboard.onrender.com/#/runs/69f7b0bcd94a44829bed5fbb817667ae), [random forest](https://ai-eval-dashboard.onrender.com/#/runs/00bcdce34bb74a6ba5ad4aca0679c040) and [metric table](../docs/RELEASE_RESULTS.md#option-c-performance-calibration-fairness-and-drift) | Both models certified on the same 200 held-out cases. Point out AUC, F1 and accuracy with uncertainty, then the Brier score, age-group rates and PSI against each model's own validation scores. |
+| 4:05–5:00 | [Published versions and release record](../docs/RELEASE_RESULTS.md) and the [README](../README.md) | One explicit review covered the exact 224 case digests. Published checksums and fixed policies identify the results. The CLI maps certification to exit 0 and a negative decision to exit 1. Show where reviewers can reproduce verification. |

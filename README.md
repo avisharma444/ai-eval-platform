@@ -31,6 +31,19 @@ a 0.90 gate, and the case that missed a source remains visible.
 [Stored API report](https://ai-eval-api-y9jf.onrender.com/runs/3c4f37297a1e4da2a7c72473d057ecdb/report) ·
 [Production release record](.plans/FINAL_RELEASE_CHECKLIST.md#stage-5--production-release)
 
+## Live results for Options B and C
+
+| Target | Published cases | Release decision |
+|---|---:|---|
+| Harbor Finch FAQ | 24 conversations | [Run 1](https://ai-eval-dashboard.onrender.com/#/runs/a2d8086b34124da19da0a22bdc06ead7) and [run 2](https://ai-eval-dashboard.onrender.com/#/runs/db4fe93a1f674f7ab326b19b971ada15) both **not certified**, exit 1. Goal completion was 75% against an 80% minimum. |
+| German Credit logistic regression | 200 held-out cases | [Certified](https://ai-eval-dashboard.onrender.com/#/runs/69f7b0bcd94a44829bed5fbb817667ae), exit 0. ROC AUC 0.7870, F1 0.8281, accuracy 75.5%. |
+| German Credit random forest | 200 held-out cases | [Certified](https://ai-eval-dashboard.onrender.com/#/runs/00bcdce34bb74a6ba5ad4aca0679c040), exit 0. ROC AUC 0.7863, F1 0.8401, accuracy 74.5%. |
+
+The FAQ runs matched on all 72 behavioral verdicts and scores. Reply wording
+changed on 24 of 66 turns, and first-token p95 moved from 1,801 ms to 1,659 ms.
+Both classifiers passed all seven gates, including calibration, fairness and PSI.
+[Full metrics, intervals and evidence](docs/RELEASE_RESULTS.md)
+
 ## Architecture
 
 ```mermaid
@@ -102,8 +115,8 @@ Dashboard and report reads are public. API writes and the two LLM targets requir
 separate bearer credentials. Both prediction endpoints are public for benchmark
 use. Render's free web services may take a minute to wake after inactivity.
 
-Release runs for B and C require human review and publication of their test
-sets. [Option B conversations](https://ai-eval-dashboard.onrender.com/#/versions/c7a3fa0825f74ceead4693868378613b) ·
+The B and C release runs used human-reviewed, published version 1 datasets.
+[Option B conversations](https://ai-eval-dashboard.onrender.com/#/versions/c7a3fa0825f74ceead4693868378613b) ·
 [Option C held-out cases](https://ai-eval-dashboard.onrender.com/#/versions/94d636fc0e5b4d26bb2d6aca761d7c42).
 [Deployment guide](docs/DEPLOYMENT.md)
 
@@ -208,4 +221,5 @@ PostgreSQL integration tests.
 
 - [Technical write-up](docs/TECHNICAL.md) · [Architecture diagrams](docs/ARCHITECTURE_DIAGRAM.md) · [Architecture reference](docs/ARCHITECTURE.md)
 - [AI log](AI_LOG.md) · [Research reflection](docs/REFLECTION.md) · [Requirements and submission status](docs/COMPLIANCE.md)
-- [Benchmark provenance](data/testsets/README.md) · [Deployment guide](docs/DEPLOYMENT.md)
+- [Live release results](docs/RELEASE_RESULTS.md) · [Benchmark provenance](data/testsets/README.md) · [Deployment guide](docs/DEPLOYMENT.md)
+- [Five-minute demo plan](.plans/demo-runbook.md#five-minute-demo)

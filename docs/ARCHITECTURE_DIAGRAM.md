@@ -78,7 +78,7 @@ flowchart LR
 - **The wake-up requests** come from the client, not the backend: on Render, a
   request from inside Render did not wake a sleeping free service (AI_LOG W-16).
 
-## 2. One evaluation run
+## 2. One evaluation run with Option A
 
 ```mermaid
 sequenceDiagram
@@ -123,3 +123,10 @@ sequenceDiagram
 **Where each object is stored** (invariant 4): observations, check results, metrics
 and the decision are separate tables. The report reaches a failing case and its
 evidence in two clicks (R-12): Runs → run → case.
+
+Options B and C use the same run sequence and stores. The conversation connector
+posts a seeded multi-turn history, records streaming replies and measures the
+first visible delta at each turn. The classifier connector posts one feature
+object per case. Its run checks use all predictions for calibration, fairness
+and PSI. The operator publishes a digest-reviewed dataset version before
+queuing either pattern. [Published datasets and stored reports](RELEASE_RESULTS.md)

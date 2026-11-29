@@ -1,0 +1,31 @@
+{
+  "fingerprint": "sha256:9fc9c62e28c5728c8748dfe4de193a490b109bfe7e41d9b6cac8eeff3b136809",
+  "runs": {
+    "conversation-1": {
+      "before": [],
+      "id": "a2d8086b34124da19da0a22bdc06ead7",
+      "status": "COMPLETED",
+      "exit_code": 1
+    },
+    "conversation-2": {
+      "before": [
+        "a2d8086b34124da19da0a22bdc06ead7"
+      ],
+      "id": "db4fe93a1f674f7ab326b19b971ada15",
+      "status": "COMPLETED",
+      "exit_code": 1
+    },
+    "logistic": {
+      "before": [],
+      "id": "69f7b0bcd94a44829bed5fbb817667ae",
+      "status": "COMPLETED",
+      "exit_code": 0
+    },
+    "forest": {
+      "before": [],
+      "id": "00bcdce34bb74a6ba5ad4aca0679c040",
+      "status": "COMPLETED",
+      "exit_code": 0
+    }
+  }
+}

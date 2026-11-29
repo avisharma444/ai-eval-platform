@@ -305,3 +305,21 @@ counterexamples and staged 13 conversation corrections as unreviewed draft
 edits. Both auditors reproduced the 200 live classifier content digests from
 the official source. The approval manifest checks all 224 production digests.
 [Dataset review packet](.plans/release-review/REVIEW.md)
+
+## Human approval and final live evaluation
+
+Avi Sharma explicitly approved manifest
+`sha256:9fc9c62e28c5728c8748dfe4de193a490b109bfe7e41d9b6cac8eeff3b136809`.
+Codex recorded the human review through the per-case digest API and verified
+both publication checksums. It submitted exactly four runs under the frozen
+policies. The polling client lost its last connection after submitting the
+forest run. The saved run ID recovered the completed report by read requests,
+so all four submissions and their decisions could be verified.
+
+The paired FAQ runs matched all 72 behavioral verdicts and scores. The literal
+rubric flagged a correct $2 monthly-fee answer because its wording missed the
+anchors. Codex recorded the false negative alongside the refusal-prefix
+findings and the benchmark's negative verdict. The two classifier reports
+certified. A separate check recomputed the stored scores, all performance
+intervals, calibration, fairness and PSI from the published cases and frozen
+artifacts. [Live release evidence](docs/RELEASE_RESULTS.md)

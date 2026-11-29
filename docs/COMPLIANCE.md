@@ -16,50 +16,50 @@ Original Option A evidence keys:
 
 | ID | Status | Evidence or remaining work |
 |---|---|---|
-| R-01 | Verified in production | [Live v2 report](https://ai-eval-dashboard.onrender.com/#/runs/3c4f37297a1e4da2a7c72473d057ecdb) confirms the deployed evaluator, target and dashboard at `be92682`. |
+| R-01 | Verified in production | One deployed evaluator stores live results and gate evidence for all three patterns. The original Option A certification is preserved. [Release results](RELEASE_RESULTS.md) |
 | R-02 | Verified locally | Focused architecture suite and Backend classifier plugin integration exercise the same evaluator without a core change. |
 | R-03 | Verified locally | Backend dataset lifecycle, tampering and PostgreSQL lock tests. Focused dataset checksum pin. |
-| R-04 | Verified locally | Backend review and publication tests, stale-review and publication probes, and Dashboard review cases. |
-| R-05 | Verified locally | Backend stores separate observations, results, metrics and decisions and tests interruption recovery. |
+| R-04 | Verified in production | Both versions published after 224 exact-digest human approvals. Draft execution was refused before approval. [Release evidence](RELEASE_RESULTS.md) |
+| R-05 | Verified in production | Four B/C runs completed with stored metrics, decisions, reasons and evidence. [Run links](RELEASE_RESULTS.md) |
 | R-06 | Verified locally | Backend orchestrator and stored evidence reference tests. Dashboard evidence path. |
 | R-07 | Verified locally | Backend aggregation and certification tests exclude N/A and fail a gate with insufficient evidence. |
 | R-08 | Verified locally | Backend connector and check exception tests, zero-error gate and blank-response examples. |
 | R-09 | Verified locally | Backend p50/p95 aggregation test and Dashboard successful-call latency labels. |
 | R-10 | Verified locally | Focused policy validation, old checksum pins and same-v2 pass and refusal failure on the same dataset. |
-| R-11 | Verified locally | Backend CLI suite covers certified exit 0, non-certified exit 1 and unavailable verdict exit 2. |
+| R-11 | Verified in production | The CLI returned 1 for both FAQ decisions and 0 for both classifier decisions and the stored Option A report. [Release results](RELEASE_RESULTS.md) |
 | R-12 | Verified locally | Dashboard two-click q23 navigation and Backend report/observation tests. The production walkthrough reached historical q23 evidence in two clicks. |
 | R-13 | Verified locally | Focused import boundary suite and generic contracts. |
 | R-14 | Verified locally | Backend missing-evidence, aggregation and classifier tests. |
-| R-15 | Verified for deterministic replay | Backend seeded replay, frozen policy and versioned manifest tests. Fresh hosted LLM calls and measured latency may vary. |
-| R-16 | Verified locally | Backend interval, borderline and low-confidence tests. Dashboard displays gate and metric intervals. |
-| R-17 | Verified in production | Bot health showed the pinned model and provider. The live v2 run used the deployed model across all 45 cases. |
+| R-15 | Observed repeatability and deterministic replay verified | The two fresh FAQ runs matched all 72 behavior verdicts and scores. Output wording and TTFT varied. Frozen classifier scores and seeded intervals were independently recomputed. [Release results](RELEASE_RESULTS.md) |
+| R-16 | Verified in production | Stored Wilson and seeded bootstrap intervals, borderline goal and over-refusal gates, and a low-confidence flag for all-zero under-refusal. [Intervals](RELEASE_RESULTS.md) |
+| R-17 | Verified in production | Option A and B used the deployed pinned LLM. All 66 turns completed in each of the B runs. [Release results](RELEASE_RESULTS.md) |
 | R-18 | Verified locally | Focused controlled RAG and Backend classifier checks compute the scores in code. The LLM generates target answers. |
 | R-A1 | Partial | Bot verifies retrieval and answer payloads. Uses 38 public CC0 Clef handbook documents. The brief's promised corpus was unavailable to this project. |
 | R-A2 | Verified locally | Backend RAG checks and Focused v2 examples cover document-label precision, recall and MRR. |
 | R-A3 | Verified locally | Backend refusal checks cover answerability strata and the Focused same-policy fail control. |
 | R-A4 | Verified locally | Focused dataset tests verify 45 reviewed questions, including 11 unanswerable, and the published checksum. |
 | R-A5 | Verified locally | Backend recall failure test names retrieved and missed documents. Dashboard shows the stored explanation and evidence. |
-| R-B1 | Endpoint deployed; authorized wire smoke verified locally | [Scoped synthetic FAQ and native chat-completions endpoint](../applications/assistant_demo/README.md). |
-| R-B2 | Verified locally | [Generic OpenAI-compatible streaming connector](../backend/app/plugins/conversation/README.md) with exact endpoint-bound bearer references and SSE validation. |
-| R-B3 | Verified locally | Seeded input variants and history of actual assistant replies are exercised in connector tests. |
-| R-B4 | Verified locally | Deterministic goal and refusal checks, TTFT p50/p95, and compatible policy and transcript evidence in the dashboard. |
-| R-B5 | Local replay verified; production review pending | A fixed stream replay yields identical content verdicts. The [24-case dataset](https://ai-eval-dashboard.onrender.com/#/versions/c7a3fa0825f74ceead4693868378613b) needs human review and publication before two live runs. |
-| R-C1 | Prediction endpoints verified live; human review pending | [Independent training and split provenance](../applications/credit_demo/README.md). The [200-case test draft](https://ai-eval-dashboard.onrender.com/#/versions/94d636fc0e5b4d26bb2d6aca761d7c42) needs human review. |
-| R-C2 | Verified locally | AUC, F1 and accuracy with seeded 95% bootstrap intervals. The original case-level accuracy provides per-case evidence. |
-| R-C3 | Verified locally | Brier score with a seeded bootstrap interval and reliability bins. |
-| R-C4 | Verified locally | Selection-rate ratio and equal-opportunity gap on the configured age group. Both checks report N/A when the attribute is undeclared. |
-| R-C5 | Verified locally | PSI on the score distribution against each model's separate validation reference. |
-| D-1 | Three patterns deployed; B and C certification pending | [Live evaluator](https://ai-eval-api-y9jf.onrender.com/health) lists three plugins and policies. [Combined B/C target](https://ai-eval-pattern-targets.onrender.com/health) reports both model artifacts, the pinned chat model and prompt, and configured auth. |
+| R-B1 | Verified in production | The scoped FAQ served both live OpenAI-compatible streaming evaluations. [Written scope](../applications/assistant_demo/assistant_demo/scope_faq_v1.md) · [Release results](RELEASE_RESULTS.md) |
+| R-B2 | Verified locally and in production | The generic connector streamed against the deployed FAQ with exact-endpoint bearer binding. Independent mock requests carried standard chat fields and conversation history. [Connector](../backend/app/plugins/conversation/README.md) |
+| R-B3 | Verified in production | The seeded simulator selected identical user messages across 66 turns in each live run. [Paired runs](RELEASE_RESULTS.md#option-b-behavior-and-timing) |
+| R-B4 | Verified in production | Reports contain goal completion, both refusal rates and TTFT p50/p95. Both runs failed the predeclared goal gate at 75%. [Metrics and case evidence](RELEASE_RESULTS.md#option-b-behavior-and-timing) |
+| R-B5 | Verified for the observed live pair | Both runs used 24 published conversations. All 72 behavioral verdicts and scores matched. Replies changed on 24 turns and timing varied. [Paired results](RELEASE_RESULTS.md#option-b-behavior-and-timing) |
+| R-C1 | Verified in production | Both independent frozen models completed the 200-case held-out evaluation. [Independent training and split provenance](../applications/credit_demo/README.md) · [Reports](RELEASE_RESULTS.md) |
+| R-C2 | Verified in production | Independently recomputed AUC, F1 and accuracy and the three seeded 95% bootstrap intervals for each model. [Intervals](RELEASE_RESULTS.md#option-c-performance-calibration-fairness-and-drift) |
+| R-C3 | Verified in production | Independently reproduced Brier values, seeded intervals and all ten calibration bins for each model. [Results](RELEASE_RESULTS.md#option-c-performance-calibration-fairness-and-drift) |
+| R-C4 | Verified in production | Recomputed selection-rate ratio, equal-opportunity gap and group counts for both models. Local checks cover undeclared attributes. [Fairness results](RELEASE_RESULTS.md#option-c-performance-calibration-fairness-and-drift) |
+| R-C5 | Verified in production | Recomputed all PSI bin contributions against each model's 200 validation probabilities. [Drift results](RELEASE_RESULTS.md#option-c-performance-calibration-fairness-and-drift) |
+| D-1 | Deployed and evaluated | Option A and both Option C models certified under their respective policies. Option B completed twice and returned a negative decision with inspectable evidence. [Release results](RELEASE_RESULTS.md) |
 | D-2 | Complete | [Technical documentation](TECHNICAL.md) records scope, data, flow and trade-offs. |
 | D-3 | Complete | [Architecture diagrams](ARCHITECTURE_DIAGRAM.md) parsed in Workspace D. Final integration retained the diagram source. |
 | D-4 | Complete | [AI log](../AI_LOG.md) records tools, ten consequential prompts, human decisions and the evidence behind AI corrections. |
 | D-5 | Complete | [Reflection](REFLECTION.md) chooses evaluation uncertainty and records a scope trade-off and a proposed improvement. |
-| D-6 | Walkthrough verified | [Demo runbook](../.plans/demo-runbook.md) and a verified production walkthrough. The live reviewer session remains to be delivered. |
-| S-1 | Reviewer access pending | README includes the live v2 certification, two live case links, historical rejection, local control runs and setup instructions. |
+| D-6 | Rehearsal plans ready | [Five-minute walkthrough](../.plans/demo-runbook.md#five-minute-demo) and the reviewer-session runbook cover actual stored reports. The live reviewer session remains to be delivered. |
+| S-1 | Repository and materials ready | The public README links to all reports and setup instructions. The [submission email](../.plans/submission-email.md) is prepared for delivery. |
 
-The B and C implementations use the same evaluator and review workflow.
-Live certification requires human review of both new test sets and publication
-before the evaluator will execute them. The reviewer session remains pending.
+The four new runs used the same evaluator and the authorized immutable
+versions. The seven classifier gates and both FAQ outcomes are recorded with
+their underlying observations. [Final release evidence](RELEASE_RESULTS.md)
 
 ## Rollout verification
 

@@ -85,3 +85,21 @@ earlier versions of A's review integrity, digest callers, checksum pin, tests,
 UI and mutation anchors. The integrated tree carries equivalent or expanded
 coverage, including the PostgreSQL ordering and JSONB digest tests. No unique
 release work was identified for recovery. Keep the stash available as a record.
+
+## Stage 7 · All-three-options live evidence
+
+- [x] Avi Sharma explicitly approved the exact audited manifest. The evaluator
+  recorded all 224 digest-bound human decisions. Both version 1 checksums match
+  the approved content.
+- [x] Exactly four new runs completed. The paired FAQ runs both returned exit 1
+  on the 75% goal-completion result. The logistic and forest runs both returned
+  exit 0 under the same classifier policy.
+- [x] The paired behavior comparison reproduced all 72 scores and verdicts.
+  Reply text and TTFT varied. The verifier recomputed both classifiers'
+  reported metrics and uncertainty from persisted evidence.
+- [x] Publish the release evidence and keep the original Option A report
+  available. Prepare the five-minute walkthrough and submission email draft.
+
+[Checksums, metrics and report links](../docs/RELEASE_RESULTS.md) ·
+[Machine evidence](release-review/live-evidence.json) ·
+[Run ledger](release-review/run-ledger.json)

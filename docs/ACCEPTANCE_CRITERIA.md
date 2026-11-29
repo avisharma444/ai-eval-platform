@@ -69,3 +69,9 @@ was run and passed.
 | Independent classifiers | The two endpoints return reproducible probabilities and identifiable artifacts. The 200 evaluation rows are disjoint from train and validation. A reviewer can trace data and model provenance. | R-C1, R-15 |
 | Classifier certification | Both models run under the same predeclared policy. AUC, F1 and accuracy have seeded bootstrap intervals where estimable. Brier, group fairness and PSI use the published cases and each model's validation reference. | R-C2–R-C5, R-06–R-10, R-16 |
 | Shared system | Three plugins and compatible policies load in one evaluator. The original Option A report, policy, dataset and behavior are preserved. Real B and C cases require human review before publication. | R-01–R-05, R-12, R-13 |
+
+The production acceptance check verified both approved version checksums and
+the four completed run IDs. The two FAQ results matched on all 72 behavioral
+verdicts and scores and failed the fixed goal gate. Both classifier runs passed
+their seven gates, and the independent verifier reproduced their metrics and
+confidence intervals. [Production acceptance evidence](RELEASE_RESULTS.md)

@@ -247,5 +247,8 @@ owner's Mac):
   RAG release evidence.
 - [x] Audit all 224 cases with independent review and stage 13 supported FAQ
   corrections. [Exact-content review packet](../.plans/release-review/REVIEW.md)
-- [ ] Record explicit human approval and publish both versions. Run the conversation
-  repeat and both classifier targets. Record the observed verdicts.
+- [x] Record explicit human approval and publish both versions with the approved
+  checksums. Complete the conversation pair and both classifier runs.
+- [x] Independently verify the stored metrics and intervals. Record the two
+  FAQ failures and two classifier certifications. [Release results](RELEASE_RESULTS.md)
+- [x] Prepare the five-minute walkthrough and submission email draft.
