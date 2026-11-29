@@ -46,6 +46,45 @@ async def test_connector_rejects_a_response_without_contexts():
             CASE, {"url": "http://bot/query"})
 
 
+@pytest.mark.parametrize("answer", ["", " \t\n", "\u00a0"])
+@pytest.mark.parametrize("flag", [
+    {}, {"refused": None}, {"refused": False}, {"refused": "true"}, {"refused": 1},
+])
+async def test_blank_non_refusal_is_a_validation_error(answer, flag):
+    raw = {**VALID, **flag, "answer": answer}
+    if not flag:
+        del raw["refused"]
+
+    with pytest.raises(ValidationError, match="non-refusal must contain a non-blank answer"):
+        await connector(lambda r: httpx.Response(200, json=raw)).execute(CASE, {"url": URL})
+
+
+async def test_an_explicit_refusal_can_have_an_empty_answer():
+    raw = {**VALID, "refused": True, "answer": ""}
+
+    output = await connector(lambda r: httpx.Response(200, json=raw)).execute(CASE, {"url": URL})
+
+    assert output.payload == raw
+
+
+async def test_conflicting_text_under_one_chunk_id_is_a_validation_error():
+    chunk = VALID["contexts"][0]
+    raw = {**VALID, "contexts": [chunk, {**chunk, "text": "untrusted target text"}]}
+
+    reason = "rank 2 repeats a chunk_id with different text"
+    with pytest.raises(ValidationError, match=reason) as exc:
+        await connector(lambda r: httpx.Response(200, json=raw)).execute(CASE, {"url": URL})
+    assert "untrusted target text" not in str(exc.value)
+
+
+async def test_exact_duplicate_chunks_are_preserved_in_the_observation():
+    raw = {**VALID, "contexts": VALID["contexts"] * 2}
+
+    output = await connector(lambda r: httpx.Response(200, json=raw)).execute(CASE, {"url": URL})
+
+    assert output.payload == raw
+
+
 async def test_connector_raises_on_http_errors():
     with pytest.raises(httpx.HTTPStatusError):
         await connector(lambda r: httpx.Response(500)).execute(CASE, {"url": "http://bot/query"})
@@ -56,15 +95,20 @@ async def test_connector_requires_a_url():
         await connector(lambda r: httpx.Response(200, json=VALID)).execute(CASE, {})
 
 
-def test_rag_plugin_is_registered_with_four_case_level_checks():
+def test_rag_plugin_lists_six_versioned_case_checks_in_order():
     [rag] = [p for p in build_registry().describe() if p["id"] == "rag"]
 
-    assert [c["id"] for c in rag["connectors"]] == ["http"]
+    assert rag["version"] == "1.1.0"
+    assert [(c["id"], c["version"]) for c in rag["connectors"]] == [("http", "1.1.0")]
     checks = {c["id"]: c for c in rag["checks"]}
-    assert list(checks) == ["context_precision_at_k", "context_recall", "mrr",
-                            "refusal_correctness"]
+    assert list(checks) == [
+        "context_precision_at_k", "context_recall", "mrr", "refusal_correctness",
+        "refusal_on_answerable", "refusal_on_unanswerable",
+    ]
+    assert [c["version"] for c in checks.values()] == ["1.1.0"] + ["1.0.0"] * 5
     assert all(c["scope"] == CheckScope.CASE for c in checks.values())
-    assert checks["refusal_correctness"]["aggregation"] == Aggregation.PASS_RATE
+    assert all(checks[name]["aggregation"] == Aggregation.PASS_RATE for name in
+               ("refusal_correctness", "refusal_on_answerable", "refusal_on_unanswerable"))
     assert checks["context_recall"]["aggregation"] == Aggregation.MEAN_SCORE
 
 

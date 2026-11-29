@@ -1,0 +1,20 @@
+# The owner's v1 thresholds also apply in v2 (ADR 0010).
+name: rag-release
+version: "2"
+scope: >-
+  Certifies document-label retrieval (precision@5, recall, MRR, with relevance judged by
+  whether a returned chunk comes from a labelled document), pooled refusal correctness,
+  warm-call p95 latency and zero errors, on the 45-case `rag-policy-v1` set. It does not
+  score whether the answer text is correct or supported by the retrieved passages.
+max_error_rate: 0.0
+gates:
+  - metric: context_precision_at_k
+    min: 0.4
+  - metric: context_recall
+    min: 0.9
+  - metric: mrr
+    min: 0.85
+  - metric: refusal_correctness
+    min: 0.95
+  - metric: latency_p95_ms
+    max: 5000

@@ -182,6 +182,8 @@ def _print_report(report: dict, dashboard: str) -> None:
     print(f"  application {run['application']['name']} · dataset {run['dataset']['name']} "
           f"v{run['dataset']['number']} ({run['dataset']['checksum']}) · policy "
           f"{run['policy']['name']} v{run['policy']['version']}")
+    if scope := run["policy"].get("scope"):
+        print(f"  scope: {scope}")
     if run["failure_reason"]:
         print(f"  reason: {run['failure_reason']}")
     if decision:

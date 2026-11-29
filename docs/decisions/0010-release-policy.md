@@ -20,7 +20,8 @@ Claude proposed values from the measured runs, and the owner chose each one.
   | refusal correctness | 45/45 (1.0–1.0) | ≥ 0.85 |
   | p95 latency | 3,143 ms and 3,628 ms (no interval) | ≤ 2,000 ms |
 
-**Decision.** `configs/policies/rag-release.yaml`, `rag-release` version 1, checksum
+**Original decision.** `rag-release` version 1, now archived as
+`configs/policies/superseded/rag-release-v1.yaml`, checksum
 `sha256:ebd7156cffa1dccc05f6fb62e5d4e1339de3f4c7c2cc48c7ae35d9fd73785d1f`.
 
 | Gate | New | Why |
@@ -33,15 +34,16 @@ Claude proposed values from the measured runs, and the owner chose each one.
 | error rate | 0 | Unchanged: any errored call fails the release |
 
 - **Gate placement.** Each retrieval gate sits below the lower end of the bot's
-  measured interval. The bot passes without a borderline flag, and a real regression
-  fails. The old minimums caught only a collapse.
+  measured interval. A run fails when an aggregate document-label retrieval measure
+  falls below its configured minimum. The old minimums caught only a collapse.
 - **The old policy moves aside.** `rag-illustrative` goes to
   `configs/policies/superseded/`, which the service does not load. The dashboard and
   the CLI can then only offer the release policy.
   - **Earlier runs keep their decisions.** Each run stores a copy of its policy, so
     their decisions do not change.
-  - **The local script still uses it.** `scripts/run_rag_eval.py` keeps judging by
-    it, so local runs stay comparable with the earlier ones.
+  - **The local script still uses it.** `scripts/run_rag_eval.py` loads its
+    illustrative thresholds. To compare scores, check the metric versions as well
+    as the policy checksum.
   - **Its checksum stays pinned** (`770e4868…`).
 - **Tests** (`tests/integration/test_policies.py`):
   - the service offers only `rag-release`;
@@ -58,13 +60,11 @@ Claude proposed values from the measured runs, and the owner chose each one.
   bot on this set and on free hosting, not from a product requirement. The latency
   limit is the owner's judgement of what users tolerate there.
 - **Refusal still pools two failure modes.**
-  - The metric mixes 34 answerable cases, where refusing is wrong, with 11
-    unanswerable ones (8 off-topic, 3 near-miss), where answering is likely a
-    hallucination.
-  - So at 0.95 the bot could answer 2 of the 11 unanswerable questions and still be
-    certified.
-  - Gating hallucination separately needs a split metric in the RAG plugin. That is
-    not built (TASKS).
+  - The metric combines 34 answerable cases, where the expected behavior is to
+    answer, with 11 unanswerable ones (8 off-topic, 3 near-miss), where the expected
+    behavior is to refuse.
+  - A target can answer 2 of the 11 unanswerable questions and meet the pooled 0.95
+    gate with 43/45 overall and 9/11 in the unanswerable group.
 - **Latency has no interval.** A p95 from 45 calls carries no interval, so the
   latency gate is flagged borderline only if p95 lands exactly on the limit (core
   0.2.0). The two runs differed by 485 ms.
@@ -94,3 +94,25 @@ Claude proposed values from the measured runs, and the owner chose each one.
   0.95 gate is flagged borderline (W-7 fixed). The release policy itself did not
   change.
 - **Latency:** p95 2,732 ms, so four runs have measured 2,732–3,628 ms.
+
+## Release policy v2
+
+The service loads `configs/policies/rag-release-v2.yaml` with the same thresholds
+and zero-error tolerance as v1. Its checksum includes the scope text. The text
+describes the 45-case `rag-policy-v1` benchmark with k = 5. The run identifies
+the actual dataset and evaluator configuration. The API report and CLI show the
+scope saved with the run. Stored v0 and v1 policies retain their original checksums,
+and the stored metrics can be used to replay their decisions.
+
+The gates cover document-label retrieval, pooled refusal correctness, warm-call
+p95 latency and errors. Passage support and semantic answer correctness are
+outside the release decision (ADR 0006). RAG connector and precision v1.1.0
+respectively reject invalid responses and give repeated IDs only one slot of
+precision credit. The run manifest records the scoring version.
+
+Two additional pass rates expose refusal behavior on each group when selected.
+`refusal_on_answerable` measures non-refusals among answerable cases.
+`refusal_on_unanswerable` measures refusals among unanswerable cases. Each returns
+N/A for the other group on a valid observation. Both report Wilson intervals and
+are ungated. For an invalid response, the core records an error for every selected
+check. The pooled refusal gate remains at 0.95.
