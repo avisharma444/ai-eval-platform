@@ -320,7 +320,10 @@ def test_run_wakes_the_target_from_here_before_starting(awake_api, key, monkeypa
 
 def test_a_target_that_never_wakes_is_reported_and_the_run_still_starts(awake_api, key,
                                                                         monkeypatch, capsys):
-    monkeypatch.setattr(cli, "WAKE_RETRY_S", 0)
+    # A positive retry interval bounds the attempts to about 50 in the 50 ms window, so
+    # the 1000 replies never run out; with 0 the loop could exceed 1000 (StopIteration).
+    # The replies stay finite, so a loop that ignored its deadline still fails fast.
+    monkeypatch.setattr(cli, "WAKE_RETRY_S", 0.001)
     published(awake_api)
     sleepy_application(awake_api)
     seen, wake = waker(iter([503] * 1000))
