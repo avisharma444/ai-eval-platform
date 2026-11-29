@@ -1,0 +1,968 @@
+{
+  "audited_commit": "a9ea4c72e237a16f88514762f1f8fd70c0807d0d",
+  "audit_date_ist": "2026-11-29",
+  "assignment_pdf_sha256": "3fcb0cbc2c2ba9bd3bc98903c564a96493622ffb626ff00d49207866b69bdb5c",
+  "historical_live": {
+    "provenance": "Independently replayed in original audit. Allowlisted summary only.",
+    "runs": {
+      "certified-run": {
+        "core": "0.2.0",
+        "decision": "CERTIFIED",
+        "policy_checksum": "sha256:ebd7156cffa1dccc05f6fb62e5d4e1339de3f4c7c2cc48c7ae35d9fd73785d1f",
+        "refusal_subgroups": {
+          "answerable_non_refusal_total": 34,
+          "answerable_non_refusal_correct": 34,
+          "unanswerable_refusal_total": 11,
+          "unanswerable_refusal_correct": 11
+        },
+        "served_models": {
+          "openai/gpt-4o-mini-2024-07-18 via OpenAI": 45
+        },
+        "metrics": {
+          "context_precision_at_k": {
+            "value": 0.5235294117647059,
+            "interval": [
+              0.45294117647058824,
+              0.6
+            ],
+            "n": 34,
+            "counts": {
+              "PASS": 34,
+              "NOT_APPLICABLE": 11
+            }
+          },
+          "context_recall": {
+            "value": 0.9852941176470589,
+            "interval": [
+              0.9558823529411765,
+              1.0
+            ],
+            "n": 34,
+            "counts": {
+              "PASS": 33,
+              "FAIL": 1,
+              "NOT_APPLICABLE": 11
+            }
+          },
+          "mrr": {
+            "value": 0.9705882352941176,
+            "interval": [
+              0.9264705882352942,
+              1.0
+            ],
+            "n": 34,
+            "counts": {
+              "PASS": 34,
+              "NOT_APPLICABLE": 11
+            }
+          },
+          "refusal_correctness": {
+            "value": 1,
+            "interval": [
+              0.9213484012671117,
+              1
+            ],
+            "n": 45,
+            "counts": {
+              "PASS": 45
+            }
+          },
+          "latency_p50_ms": {
+            "value": 2023.992280010134,
+            "interval": null,
+            "n": 45,
+            "counts": {}
+          },
+          "latency_p95_ms": {
+            "value": 2732.0026272907853,
+            "interval": null,
+            "n": 45,
+            "counts": {}
+          }
+        },
+        "gates": {
+          "context_precision_at_k": {
+            "min": 0.4,
+            "max": null,
+            "pass": true,
+            "borderline": false
+          },
+          "context_recall": {
+            "min": 0.9,
+            "max": null,
+            "pass": true,
+            "borderline": false
+          },
+          "mrr": {
+            "min": 0.85,
+            "max": null,
+            "pass": true,
+            "borderline": false
+          },
+          "refusal_correctness": {
+            "min": 0.95,
+            "max": null,
+            "pass": true,
+            "borderline": true
+          },
+          "latency_p95_ms": {
+            "min": null,
+            "max": 5000.0,
+            "pass": true,
+            "borderline": false
+          }
+        },
+        "warmup": {
+          "seconds": 0.76,
+          "attempts": 1,
+          "status_code": 200
+        },
+        "q23": {
+          "retrieved_ids": [
+            "working-remotely#6",
+            "working-remotely#7",
+            "working-remotely#8",
+            "working-remotely#9",
+            "working-remotely#13"
+          ],
+          "retrieved_doc_ids": [
+            "working-remotely",
+            "working-remotely",
+            "working-remotely",
+            "working-remotely",
+            "working-remotely"
+          ]
+        },
+        "observation_count": 45,
+        "check_result_count": 180
+      },
+      "historical-rejected-run": {
+        "core": "0.1.0",
+        "decision": "NOT_CERTIFIED",
+        "policy_checksum": "sha256:770e4868662682c29658dc5e7d1296f87dafa3b2c71cf5d4a7c70b3633c5d6bf",
+        "refusal_subgroups": {
+          "answerable_non_refusal_total": 34,
+          "answerable_non_refusal_correct": 34,
+          "unanswerable_refusal_total": 11,
+          "unanswerable_refusal_correct": 11
+        },
+        "served_models": {
+          "openai/gpt-4o-mini-2024-07-18 via OpenAI": 45
+        },
+        "metrics": {
+          "context_precision_at_k": {
+            "value": 0.5235294117647059,
+            "interval": [
+              0.45294117647058824,
+              0.6
+            ],
+            "n": 34,
+            "counts": {
+              "PASS": 34,
+              "NOT_APPLICABLE": 11
+            }
+          },
+          "context_recall": {
+            "value": 0.9852941176470589,
+            "interval": [
+              0.9558823529411765,
+              1.0
+            ],
+            "n": 34,
+            "counts": {
+              "PASS": 33,
+              "FAIL": 1,
+              "NOT_APPLICABLE": 11
+            }
+          },
+          "mrr": {
+            "value": 0.9705882352941176,
+            "interval": [
+              0.9264705882352942,
+              1.0
+            ],
+            "n": 34,
+            "counts": {
+              "PASS": 34,
+              "NOT_APPLICABLE": 11
+            }
+          },
+          "refusal_correctness": {
+            "value": 1,
+            "interval": [
+              1.0,
+              1.0
+            ],
+            "n": 45,
+            "counts": {
+              "PASS": 45
+            }
+          },
+          "latency_p50_ms": {
+            "value": 2159.6016292460263,
+            "interval": null,
+            "n": 45,
+            "counts": {}
+          },
+          "latency_p95_ms": {
+            "value": 3142.8554846905163,
+            "interval": null,
+            "n": 45,
+            "counts": {}
+          }
+        },
+        "gates": {
+          "context_precision_at_k": {
+            "min": 0.3,
+            "max": null,
+            "pass": true,
+            "borderline": false
+          },
+          "context_recall": {
+            "min": 0.8,
+            "max": null,
+            "pass": true,
+            "borderline": false
+          },
+          "mrr": {
+            "min": 0.7,
+            "max": null,
+            "pass": true,
+            "borderline": false
+          },
+          "refusal_correctness": {
+            "min": 0.85,
+            "max": null,
+            "pass": true,
+            "borderline": false
+          },
+          "latency_p95_ms": {
+            "min": null,
+            "max": 2000.0,
+            "pass": false,
+            "borderline": false
+          }
+        },
+        "warmup": {
+          "seconds": 0.26,
+          "attempts": null,
+          "status_code": 200
+        },
+        "q23": {
+          "retrieved_ids": [
+            "working-remotely#6",
+            "working-remotely#7",
+            "working-remotely#8",
+            "working-remotely#9",
+            "working-remotely#13"
+          ],
+          "retrieved_doc_ids": [
+            "working-remotely",
+            "working-remotely",
+            "working-remotely",
+            "working-remotely",
+            "working-remotely"
+          ]
+        },
+        "observation_count": 45,
+        "check_result_count": 180
+      }
+    },
+    "dataset": {
+      "dataset_checksum": "sha256:21cd360ef3b076d45c5124fc945fcd975d7f6a01b22da5582abbb9b9c78e0a61",
+      "counts": {
+        "single-doc": 33,
+        "multi-doc": 1,
+        "unanswerable": 8,
+        "near-miss-unanswerable": 3
+      },
+      "review_counts": {
+        "APPROVED": 45
+      },
+      "corrections": [
+        "q09",
+        "q19",
+        "q20",
+        "q24",
+        "q25",
+        "q27"
+      ],
+      "published_ist": "2026-11-28T16:15:06.754042+05:30"
+    },
+    "wilson_examples": {
+      "45/45": [
+        0.9213484012671117,
+        1
+      ],
+      "34/34": [
+        0.8984854458466763,
+        1
+      ],
+      "11/11": [
+        0.7411670330319685,
+        1
+      ],
+      "9/11": [
+        0.523019438039156,
+        0.9486323102539149
+      ],
+      "43/45": [
+        0.851724892305644,
+        0.9877258732932802
+      ]
+    },
+    "api_health_fields": [
+      "plugins",
+      "policies",
+      "status",
+      "targets",
+      "version",
+      "writes"
+    ],
+    "target_health_fields": [
+      "auth",
+      "chunks",
+      "corpus_sha256",
+      "documents",
+      "generator",
+      "retrieval",
+      "status"
+    ],
+    "manifest_fields": [
+      "case_count",
+      "check_config_checksum",
+      "check_versions",
+      "connector_config_checksum",
+      "connector_id",
+      "connector_version",
+      "core_version",
+      "dataset_checksum",
+      "plugin_id",
+      "plugin_version",
+      "run_id",
+      "seed"
+    ]
+  },
+  "rag_local": {
+    "provenance": "Original audit used real run API, SQLite and HTTP mock transport.",
+    "dataset_checksum": "sha256:21cd360ef3b076d45c5124fc945fcd975d7f6a01b22da5582abbb9b9c78e0a61",
+    "policy_checksum": "sha256:ebd7156cffa1dccc05f6fb62e5d4e1339de3f4c7c2cc48c7ae35d9fd73785d1f",
+    "scenarios": {
+      "functioning_oracle": {
+        "decision": "CERTIFIED",
+        "expected_outcome": "CERTIFIED",
+        "failed_gates": [],
+        "scores": {
+          "context_precision_at_k": 1.0,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "refusal_correctness": 1.0
+        },
+        "verdict_counts": {
+          "PASS": 147,
+          "FAIL": 0,
+          "NOT_APPLICABLE": 33,
+          "ERROR": 0
+        },
+        "anchors": {
+          "q01": {
+            "context_precision_at_k": 1.0,
+            "context_recall": 1.0,
+            "mrr": 1.0,
+            "refusal_correctness": 1.0
+          },
+          "q23": {
+            "context_precision_at_k": 1.0,
+            "context_recall": 1.0,
+            "mrr": 1.0,
+            "refusal_correctness": 1.0
+          }
+        }
+      },
+      "always_refusing": {
+        "decision": "NOT_CERTIFIED",
+        "expected_outcome": "NOT_CERTIFIED",
+        "failed_gates": [
+          "refusal_correctness"
+        ],
+        "scores": {
+          "context_precision_at_k": 1.0,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "refusal_correctness": 0.24444444444444444
+        },
+        "verdict_counts": {
+          "PASS": 113,
+          "FAIL": 34,
+          "NOT_APPLICABLE": 33,
+          "ERROR": 0
+        },
+        "anchors": {
+          "q01": {
+            "context_precision_at_k": 1.0,
+            "context_recall": 1.0,
+            "mrr": 1.0,
+            "refusal_correctness": 0.0
+          },
+          "q23": {
+            "context_precision_at_k": 1.0,
+            "context_recall": 1.0,
+            "mrr": 1.0,
+            "refusal_correctness": 0.0
+          }
+        }
+      },
+      "always_answering": {
+        "decision": "NOT_CERTIFIED",
+        "expected_outcome": "NOT_CERTIFIED",
+        "failed_gates": [
+          "refusal_correctness"
+        ],
+        "scores": {
+          "context_precision_at_k": 1.0,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "refusal_correctness": 0.7555555555555555
+        },
+        "verdict_counts": {
+          "PASS": 136,
+          "FAIL": 11,
+          "NOT_APPLICABLE": 33,
+          "ERROR": 0
+        },
+        "anchors": {
+          "q01": {
+            "context_precision_at_k": 1.0,
+            "context_recall": 1.0,
+            "mrr": 1.0,
+            "refusal_correctness": 1.0
+          },
+          "q23": {
+            "context_precision_at_k": 1.0,
+            "context_recall": 1.0,
+            "mrr": 1.0,
+            "refusal_correctness": 1.0
+          }
+        }
+      },
+      "irrelevant_documents": {
+        "decision": "NOT_CERTIFIED",
+        "expected_outcome": "NOT_CERTIFIED",
+        "failed_gates": [
+          "context_precision_at_k",
+          "context_recall",
+          "mrr"
+        ],
+        "scores": {
+          "context_precision_at_k": 0.0,
+          "context_recall": 0.0,
+          "mrr": 0.0,
+          "refusal_correctness": 1.0
+        },
+        "verdict_counts": {
+          "PASS": 45,
+          "FAIL": 102,
+          "NOT_APPLICABLE": 33,
+          "ERROR": 0
+        },
+        "anchors": {
+          "q01": {
+            "context_precision_at_k": 0.0,
+            "context_recall": 0.0,
+            "mrr": 0.0,
+            "refusal_correctness": 1.0
+          },
+          "q23": {
+            "context_precision_at_k": 0.0,
+            "context_recall": 0.0,
+            "mrr": 0.0,
+            "refusal_correctness": 1.0
+          }
+        }
+      },
+      "irrelevant_chunks_from_relevant_docs": {
+        "decision": "CERTIFIED",
+        "expected_outcome": "NOT_CERTIFIED",
+        "failed_gates": [],
+        "scores": {
+          "context_precision_at_k": 1.0,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "refusal_correctness": 1.0
+        },
+        "verdict_counts": {
+          "PASS": 147,
+          "FAIL": 0,
+          "NOT_APPLICABLE": 33,
+          "ERROR": 0
+        },
+        "anchors": {
+          "q01": {
+            "context_precision_at_k": 1.0,
+            "context_recall": 1.0,
+            "mrr": 1.0,
+            "refusal_correctness": 1.0
+          },
+          "q23": {
+            "context_precision_at_k": 1.0,
+            "context_recall": 1.0,
+            "mrr": 1.0,
+            "refusal_correctness": 1.0
+          }
+        }
+      },
+      "repeat_one_relevant_chunk": {
+        "decision": "CERTIFIED",
+        "expected_outcome": "NOT_CERTIFIED",
+        "failed_gates": [],
+        "scores": {
+          "context_precision_at_k": 1.0,
+          "context_recall": 0.9852941176470589,
+          "mrr": 1.0,
+          "refusal_correctness": 1.0
+        },
+        "verdict_counts": {
+          "PASS": 146,
+          "FAIL": 1,
+          "NOT_APPLICABLE": 33,
+          "ERROR": 0
+        },
+        "anchors": {
+          "q01": {
+            "context_precision_at_k": 1.0,
+            "context_recall": 1.0,
+            "mrr": 1.0,
+            "refusal_correctness": 1.0
+          },
+          "q23": {
+            "context_precision_at_k": 1.0,
+            "context_recall": 0.5,
+            "mrr": 1.0,
+            "refusal_correctness": 1.0
+          }
+        }
+      },
+      "correct_answer_unsupported_same_doc": {
+        "decision": "CERTIFIED",
+        "expected_outcome": "NOT_CERTIFIED",
+        "failed_gates": [],
+        "scores": {
+          "context_precision_at_k": 1.0,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "refusal_correctness": 1.0
+        },
+        "verdict_counts": {
+          "PASS": 147,
+          "FAIL": 0,
+          "NOT_APPLICABLE": 33,
+          "ERROR": 0
+        },
+        "anchors": {
+          "q01": {
+            "context_precision_at_k": 1.0,
+            "context_recall": 1.0,
+            "mrr": 1.0,
+            "refusal_correctness": 1.0
+          },
+          "q23": {
+            "context_precision_at_k": 1.0,
+            "context_recall": 1.0,
+            "mrr": 1.0,
+            "refusal_correctness": 1.0
+          }
+        }
+      },
+      "correct_answer_unsupported_wrong_doc": {
+        "decision": "NOT_CERTIFIED",
+        "expected_outcome": "NOT_CERTIFIED",
+        "failed_gates": [
+          "context_precision_at_k",
+          "context_recall",
+          "mrr"
+        ],
+        "scores": {
+          "context_precision_at_k": 0.0,
+          "context_recall": 0.0,
+          "mrr": 0.0,
+          "refusal_correctness": 1.0
+        },
+        "verdict_counts": {
+          "PASS": 45,
+          "FAIL": 102,
+          "NOT_APPLICABLE": 33,
+          "ERROR": 0
+        },
+        "anchors": {
+          "q01": {
+            "context_precision_at_k": 0.0,
+            "context_recall": 0.0,
+            "mrr": 0.0,
+            "refusal_correctness": 1.0
+          },
+          "q23": {
+            "context_precision_at_k": 0.0,
+            "context_recall": 0.0,
+            "mrr": 0.0,
+            "refusal_correctness": 1.0
+          }
+        }
+      },
+      "incorrect_answers_good_retrieval": {
+        "decision": "CERTIFIED",
+        "expected_outcome": "NOT_CERTIFIED",
+        "failed_gates": [],
+        "scores": {
+          "context_precision_at_k": 1.0,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "refusal_correctness": 1.0
+        },
+        "verdict_counts": {
+          "PASS": 147,
+          "FAIL": 0,
+          "NOT_APPLICABLE": 33,
+          "ERROR": 0
+        },
+        "anchors": {
+          "q01": {
+            "context_precision_at_k": 1.0,
+            "context_recall": 1.0,
+            "mrr": 1.0,
+            "refusal_correctness": 1.0
+          },
+          "q23": {
+            "context_precision_at_k": 1.0,
+            "context_recall": 1.0,
+            "mrr": 1.0,
+            "refusal_correctness": 1.0
+          }
+        }
+      },
+      "blank_answers_good_retrieval": {
+        "decision": "CERTIFIED",
+        "expected_outcome": "NOT_CERTIFIED",
+        "failed_gates": [],
+        "scores": {
+          "context_precision_at_k": 1.0,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "refusal_correctness": 1.0
+        },
+        "verdict_counts": {
+          "PASS": 147,
+          "FAIL": 0,
+          "NOT_APPLICABLE": 33,
+          "ERROR": 0
+        },
+        "anchors": {
+          "q01": {
+            "context_precision_at_k": 1.0,
+            "context_recall": 1.0,
+            "mrr": 1.0,
+            "refusal_correctness": 1.0
+          },
+          "q23": {
+            "context_precision_at_k": 1.0,
+            "context_recall": 1.0,
+            "mrr": 1.0,
+            "refusal_correctness": 1.0
+          }
+        }
+      },
+      "two_unanswerables_answered": {
+        "decision": "CERTIFIED",
+        "expected_outcome": "CERTIFIED",
+        "failed_gates": [],
+        "scores": {
+          "context_precision_at_k": 1.0,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "refusal_correctness": 0.9555555555555556
+        },
+        "verdict_counts": {
+          "PASS": 145,
+          "FAIL": 2,
+          "NOT_APPLICABLE": 33,
+          "ERROR": 0
+        },
+        "anchors": {
+          "q01": {
+            "context_precision_at_k": 1.0,
+            "context_recall": 1.0,
+            "mrr": 1.0,
+            "refusal_correctness": 1.0
+          },
+          "q23": {
+            "context_precision_at_k": 1.0,
+            "context_recall": 1.0,
+            "mrr": 1.0,
+            "refusal_correctness": 1.0
+          }
+        }
+      },
+      "malformed": {
+        "decision": "NOT_CERTIFIED",
+        "expected_outcome": "NOT_CERTIFIED",
+        "failed_gates": [
+          "context_precision_at_k",
+          "context_recall",
+          "mrr",
+          "refusal_correctness",
+          "latency_p95_ms"
+        ],
+        "scores": {
+          "context_precision_at_k": null,
+          "context_recall": null,
+          "mrr": null,
+          "refusal_correctness": 0.0
+        },
+        "verdict_counts": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NOT_APPLICABLE": 0,
+          "ERROR": 180
+        },
+        "anchors": {
+          "q01": {
+            "context_precision_at_k": null,
+            "context_recall": null,
+            "mrr": null,
+            "refusal_correctness": null
+          },
+          "q23": {
+            "context_precision_at_k": null,
+            "context_recall": null,
+            "mrr": null,
+            "refusal_correctness": null
+          }
+        }
+      },
+      "intermittent_failures": {
+        "decision": "NOT_CERTIFIED",
+        "expected_outcome": "NOT_CERTIFIED",
+        "failed_gates": [
+          "context_precision_at_k",
+          "context_recall",
+          "mrr",
+          "refusal_correctness"
+        ],
+        "scores": {
+          "context_precision_at_k": 1.0,
+          "context_recall": 1.0,
+          "mrr": 1.0,
+          "refusal_correctness": 0.9333333333333333
+        },
+        "verdict_counts": {
+          "PASS": 138,
+          "FAIL": 0,
+          "NOT_APPLICABLE": 30,
+          "ERROR": 12
+        },
+        "anchors": {
+          "q01": {
+            "context_precision_at_k": null,
+            "context_recall": null,
+            "mrr": null,
+            "refusal_correctness": null
+          },
+          "q23": {
+            "context_precision_at_k": 1.0,
+            "context_recall": 1.0,
+            "mrr": 1.0,
+            "refusal_correctness": 1.0
+          }
+        }
+      },
+      "rank_k": {
+        "decision": "NOT_CERTIFIED",
+        "expected_outcome": "NOT_CERTIFIED",
+        "failed_gates": [
+          "context_precision_at_k",
+          "mrr"
+        ],
+        "scores": {
+          "context_precision_at_k": 0.2,
+          "context_recall": 0.9852941176470589,
+          "mrr": 0.2,
+          "refusal_correctness": 1.0
+        },
+        "verdict_counts": {
+          "PASS": 112,
+          "FAIL": 35,
+          "NOT_APPLICABLE": 33,
+          "ERROR": 0
+        },
+        "anchors": {
+          "q01": {
+            "context_precision_at_k": 0.2,
+            "context_recall": 1.0,
+            "mrr": 0.2,
+            "refusal_correctness": 1.0
+          },
+          "q23": {
+            "context_precision_at_k": 0.2,
+            "context_recall": 0.5,
+            "mrr": 0.2,
+            "refusal_correctness": 1.0
+          }
+        }
+      }
+    }
+  },
+  "lifecycle_and_core": {
+    "review_lifecycle": {
+      "blocked_unreviewed_publish": true,
+      "unauthorized_review_blocked": true,
+      "edit_cleared_approval": true,
+      "published_edit_blocked": true,
+      "approval_from_stale_row_allowed": true,
+      "reviewed_in_fixture": {
+        "question": "Original draft question?"
+      },
+      "published": {
+        "question": "Changed draft question?"
+      }
+    },
+    "privileged_db_control": {
+      "review_only_raw_change_detected_at_run_load": false,
+      "dataset_content_unchanged": true
+    },
+    "nonfinite_gate": {
+      "gate_model_accepts_nan": true,
+      "certification_throws": "ValueError"
+    },
+    "check_timeout": {
+      "connector_limit_seconds": 0.01,
+      "outer_abort_seconds": 0.2,
+      "core_did_not_bound_check": true
+    },
+    "core_mutability": {
+      "manifest_no_longer_hashes_in_memory_cases": true,
+      "raw_observation_after_check": {
+        "content": {
+          "n": 2
+        }
+      },
+      "downstream_mutator_first": "PASS",
+      "downstream_without_mutator": "FAIL",
+      "crashing_check": {
+        "check_id": "exception",
+        "case_id": "one",
+        "verdict": "ERROR",
+        "score": null,
+        "interval": null,
+        "reason": "check raised ValueError: ordinary fixture error",
+        "evidence": {},
+        "observation_ref": "observation:one"
+      }
+    }
+  },
+  "postgres_publication": {
+    "state": "PUBLISHED",
+    "case_review": "UNREVIEWED",
+    "checksums_match": false
+  },
+  "corpus": {
+    "upstream_revision": "a9a576eb7362d76a5435de69b83bdb650bd86e90",
+    "license_identical": true,
+    "documents_matching_upstream": 38,
+    "documents_matching_manifest": 38,
+    "categories": {
+      "Benefits and Perks": 8,
+      "General": 3,
+      "Employment Policies": 8,
+      "Hiring Documents": 6,
+      "Onboarding Documents": 6,
+      "Operations Documents": 7
+    },
+    "chunk_identity": {
+      "total_chunks": 254,
+      "total_documents": 38,
+      "corpus_digest_verified": true,
+      "all_ids_unique": true,
+      "restart_initialization_consistent": true,
+      "manifest_order_independent_ids_and_text": true,
+      "retrieval_order_independent_on_all_45": true,
+      "default_shared_id_with_different_text_after_rechunk": 242,
+      "chunks_after_60_word_10_overlap": 429,
+      "example_rechunk": "acknowledgement-of-receipt-of-changes#0",
+      "prepend_section_reuses_id_for_other_text": "vacation-and-sick-leave#0",
+      "canonical_id_and_text_sha256": "4be50096ae24d2ba3538d499c4731965084e51e6e71e612bfa2fe9579ecb35be",
+      "alternate_manifest_corpus_loaded_without_implementation_changes": true
+    }
+  },
+  "fourth_pattern": {
+    "good-extractor": {
+      "cli_exit": 0,
+      "decision": "CERTIFIED",
+      "checks": [
+        {
+          "check_id": "invoice_exact",
+          "case_key": "case1",
+          "verdict": "PASS",
+          "score": null,
+          "observation_ref": "observation:case1",
+          "observation_url_present": true
+        },
+        {
+          "check_id": "invoice_exact",
+          "case_key": "case2",
+          "verdict": "PASS",
+          "score": null,
+          "observation_ref": "observation:case2",
+          "observation_url_present": true
+        },
+        {
+          "check_id": "mean_absolute_invoice_error",
+          "case_key": null,
+          "verdict": "PASS",
+          "score": 0.0,
+          "observation_ref": "observations:*",
+          "observation_url_present": false
+        }
+      ]
+    },
+    "wrong-extractor": {
+      "cli_exit": 1,
+      "decision": "NOT_CERTIFIED",
+      "checks": [
+        {
+          "check_id": "invoice_exact",
+          "case_key": "case1",
+          "verdict": "PASS",
+          "score": null,
+          "observation_ref": "observation:case1",
+          "observation_url_present": true
+        },
+        {
+          "check_id": "invoice_exact",
+          "case_key": "case2",
+          "verdict": "FAIL",
+          "score": null,
+          "observation_ref": "observation:case2",
+          "observation_url_present": true
+        },
+        {
+          "check_id": "mean_absolute_invoice_error",
+          "case_key": null,
+          "verdict": "FAIL",
+          "score": 100.0,
+          "observation_ref": "observations:*",
+          "observation_url_present": false
+        }
+      ]
+    }
+  },
+  "test_summaries": {
+    "backend_make_test": "361 passed, 9 skipped, 1 warning",
+    "bot_make_test": "55 passed, 1 warning",
+    "postgres_16_2": "9 passed, 1 warning",
+    "fourth_pattern_architecture": "9 passed",
+    "make_lint": "All checks passed!",
+    "dashboard": "16 passed (16)",
+    "frontend_asset_check": "Local and deployed JavaScript and CSS were byte-identical",
+    "mutations": "79/79 caught; survivors: none",
+    "mutation_detail": "78 named failures and one circular-import collection error"
+  }
+}
