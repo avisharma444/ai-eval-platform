@@ -9,27 +9,12 @@ workstreams (A to D) that can run in separate workspaces.
 - **Parallel workspaces replace spec D21** ("one session, in order"), at the owner's
   request on 29 November 2026. Every other spec decision stands.
 
-**State when this was written** (29 November 2026):
-- **Base commit:** `a9ea4c7` on `main`, which is also `origin/main`. Nothing has been
-  pushed since.
-- **The integration branch is `submission/hardening`.** It is local, has no upstream, and
-  was created by the owner from `a9ea4c7`. It holds one commit, `6c4d71c` "docs: plan
-  submission hardening from independent audit", which adds:
-  - `.plans/`: the audit, handoff, spec, this plan and the workspace prompts;
-  - the `jmo-workflow@jmo-skills` plugin entry in `.claude/settings.json`. The owner
-    chose to commit it, which supersedes spec D26's move to `settings.local.json`.
-- **Every workstream merges back into `submission/hardening`,** and only the
-  coordinator does the merging (§5). `main` changes only in Stage 5.
-- **Workstream A is implemented, but uncommitted,** in the coordinator checkout
-  `~/Desktop/github_projects/ai-eval-platform`, on top of `submission/hardening`. The
-  independent reviewer has reviewed it.
-  - **Backend:** 384 passed, 22 skipped.
-  - **Dashboard:** 19 passed.
-  - **The audit's `review.py` probe** passes in fixed mode.
-  - **PostgreSQL 16.16:** 22 of 22 passed. The AUD-002 probe passes in fixed mode.
-  - **Mutation check:** 84 of 84 caught (83 by a named test, 1 by a collection error).
-  - **Not yet done:** one owner decision (OD-1); ADR 0011.
-- **B, C and D have not started.**
+**Current checkpoint (29 November 2026).** A, B and C are integrated and
+Workspace D is unblocked. See §9 for the verified commit history, test outcomes
+and remaining release verification. The plan started at `6c4d71c` above
+`a9ea4c7`, the audited main revision. The owner kept the
+`jmo-workflow@jmo-skills` entry in `.claude/settings.json` in `6c4d71c`,
+superseding spec D26.
 
 ---
 
@@ -464,29 +449,61 @@ Then the audit probes, from the repo root, with `backend/.venv/bin/python -W ign
 
 ## 9. Status
 
-- [ ] Stage 0.1: A's PostgreSQL suite and AUD-002 probe, the full mutation run, OD-1,
-  and ADR 0011.
-  - [x] **PostgreSQL** (2026-11-29, local 16.16): `tests/postgres` 22 passed. The
-    audit's AUD-002 probe passes with `--expect fixed` (its review call given the digest,
-    in a scratch copy). With the row lock removed in a disposable copy, all 8 waiting
-    tests fail.
-  - [x] **The full mutation run** (2026-11-29, in a disposable copy, on A's code):
-    `84/84 caught; survivors: none`.
-    - 83 were caught by a named failing test.
-    - 1, "core imports a plugin", was caught by a collection error (the known circular
-      import). D's runner change will report that kind separately.
-    - All 5 new A entries were caught by named tests.
-  - [ ] OD-1;
-  - [ ] ADR 0011.
-- [x] Stage 0.2: the plugin entry is kept in the committed `.claude/settings.json`
-  (`6c4d71c`; the owner's choice, superseding D26).
-- [x] Stage 0.3: the plan committed on `submission/hardening` (`6c4d71c`).
-- [ ] Stage 0.4: `remediation/a-review-integrity` created and A1–A4 (+A5) committed (OD-4).
-- [ ] Stage 0.5: A merged into `submission/hardening` and verified (OD-4).
-- [ ] Stage 0.6: worktrees B, C and D created from `submission/hardening`.
-- [ ] Stage 1: B done, C done, D-early done.
-- [ ] Stage 2: B, then C, merged into `submission/hardening` and verified.
-- [ ] Stage 3: D-late done, merged into `submission/hardening` and verified.
-- [ ] Stage 4: full verification, independent review, and the Codex re-audit.
-- [ ] Stage 5: the owner-gated release: `submission/hardening` into `main`, push, live
-  steps (OD-3, OD-5).
+### A+B+C integration checkpoint (29 November 2026)
+
+- A merged in `c3eaedd`, B in `99064c8`, and C in `c4f9a74`. The
+  integration-only test fixes are `cd62405` (exact scope assertion),
+  `97dab26` (bounded retry fixture), and `3e1c3d2` (required review digest).
+  `631dee158b7f67876518e139ab293f01291019bc` carries seven pre-existing
+  plan edits. It contains no implementation or test changes.
+- **Workspace D is unblocked.** Use the coordinator handoff commit on local
+  `submission/hardening` as the D base. The verified runtime tree is the one
+  at `631dee1`. API 0.2.0 and core 0.3.0 implement the shared contracts
+  in §4. Workstream D remains responsible for its dashboard, harness and
+  documentation.
+- The focused independent integration review found no blocker for D. Run and
+  report scope comes from the stored policy snapshot, and historical runs
+  return null for missing scope. The dataset checksum and policy v0/v1 hashes
+  match their pins, and the unchanged v1 gates are pinned under a new v2 hash.
+  The version-row lock serializes draft writes and publication on PostgreSQL.
+  Runs verify the published checksum and use the stored configuration and
+  policy. The core normalizes connector JSON while retaining the raw ranked
+  RAG chunks, and each check gets its own copy. Health stays additive and
+  the 404/409/422/428 handler contracts remain distinct.
+- The integration fixes preserve the CLI deadline assertions, retain an exact
+  policy-object comparison and require the digest in the scope test. The
+  mutation catalog retains all 79 baseline entries and adds 19 (A 8, B 6,
+  C 5). All 98 names and source anchors are unique. The completed copy
+  predates the test-only tightening in `3e1c3d2`. The named mutation
+  failures did not come from that test, and the tightened test passed in both
+  full backend runs.
+
+| Check | Result on the combined A+B+C code |
+|---|---|
+| Ordinary backend via `make test` | `493 passed, 25 skipped, 2 warnings in 10.05s`. The skips require PostgreSQL. |
+| All backend tests with a disposable PostgreSQL 16 cluster | `518 passed, 1 warning in 9.42s`. Includes all 25 PostgreSQL tests. |
+| Demo bot via `make test` | `58 passed, 2 warnings in 0.56s`. |
+| Frontend with the existing installed dependencies | `Tests 21 passed (21)`. TypeScript and Vite production build succeeded. |
+| Architecture and lint | `9 passed in 0.29s`. Ruff reported `All checks passed!`. |
+| Audit reproduction | Stale review returns 409. The PostgreSQL publication race leaves the version DRAFT and the edited case UNREVIEWED. Evidence isolation and finite bounds pass. Both health endpoints report the synthetic revision, and persisted-run tests verify the manifest. |
+| RAG stress | 14 scenarios. Blank non-refusals and repeated relevant chunks now fail certification. The other 12 decisions match the historical probe baseline. |
+| Workspace D API probe | `31/31 contract checks passed` using a local API and a synthetic target. |
+| Mutation run | `98/98 caught; survivors: none`, `exit=0` in `/tmp/integ_mutation.log`. 97 named failing tests and one known collection error (`core imports a plugin`). |
+
+### Remaining release verification
+
+- A's changes and ADR 0011 are merged. OD-1 remains open for same-content
+  review races. A later decision can supersede an earlier one on unchanged
+  content. PostgreSQL serializes these writes, and the content digest protects
+  against reviews of edited content.
+- OD-2 remains open for the frozen v2 scope wording. It describes the 45-case
+  reference dataset at k=5. The API also accepts other published RAG datasets
+  and check settings. D should display the actual run dataset with the scope.
+- D and Stage 4 remain open. Reconcile the shared docs and W-19 after D.
+  Run the final suites, assignment verification and whole-remediation review
+  on the combined A+B+C+D tree. Update the mutation runner to report
+  collection errors separately and rerun it there. Review coverage for the
+  merged scope and health surfaces and for PostgreSQL JSONB reply digests,
+  which have direct tests outside the current mutation catalog.
+- Stage 5 remains owner-gated (OD-3 and OD-5). This checkpoint uses local
+  fixtures and a disposable database.

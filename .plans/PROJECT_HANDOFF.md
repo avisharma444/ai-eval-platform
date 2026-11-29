@@ -1,13 +1,45 @@
 # Project handoff: ai-eval-platform
 
-> **A snapshot from the morning of 29 November 2026.** For the live plan and status,
-> read `.plans/TASKS.md`. Since this was written:
-> - this file and the rest of `.plans/` are committed (`6c4d71c`) on the integration
->   branch `submission/hardening`;
-> - the `jmo-workflow` plugin entry in `.claude/settings.json` is committed, by the
->   owner's choice;
-> - workstream A (AUD-001, AUD-002) is implemented and verified, but not yet
->   committed.
+
+## Current handoff (29 November 2026)
+
+**Workspace D is unblocked.** Base D on the coordinator handoff commit at the
+tip of local `submission/hardening`. The verified runtime tree is
+`631dee158b7f67876518e139ab293f01291019bc`. The workstream merges are A
+`c3eaedd`, B `99064c8` and C `c4f9a74`, followed by test fixes
+`cd62405`, `97dab26` and `3e1c3d2`. Commit `631dee1` contains seven
+pre-existing plan edits. The coordinator fast-forward preserves the merged
+history. The Desktop checkout's 27 pre-integration edits are preserved in
+the Git stash titled "Pre-A+B+C integration Desktop worktree".
+
+| Check | Result on the combined A+B+C code |
+|---|---|
+| Ordinary backend via `make test` | `493 passed, 25 skipped, 2 warnings in 10.05s`. The skips require PostgreSQL. |
+| All backend tests with a disposable PostgreSQL 16 cluster | `518 passed, 1 warning in 9.42s`. Includes all 25 PostgreSQL tests. |
+| Demo bot via `make test` | `58 passed, 2 warnings in 0.56s`. |
+| Frontend with the existing installed dependencies | `Tests 21 passed (21)`. TypeScript and Vite production build succeeded. |
+| Architecture and lint | `9 passed in 0.29s`. Ruff reported `All checks passed!`. |
+| Audit reproduction | Stale review returns 409. The PostgreSQL publication race leaves the version DRAFT and the edited case UNREVIEWED. Evidence isolation and finite bounds pass. Both health endpoints report the synthetic revision, and persisted-run tests verify the manifest. |
+| RAG stress | 14 scenarios. Blank non-refusals and repeated relevant chunks now fail certification. The other 12 decisions match the historical probe baseline. |
+| Workspace D API probe | `31/31 contract checks passed` using a local API and a synthetic target. |
+| Mutation run | `98/98 caught; survivors: none`, `exit=0` in `/tmp/integ_mutation.log`. 97 named failing tests and one known collection error (`core imports a plugin`). |
+
+The focused integration review checked scope and checksum compatibility, JSON
+evidence isolation and RAG scoring, the publication lock and run snapshots,
+API health and review errors, mutation coverage, and changes to assertions.
+No issue blocks D. D's contract details and open items are in §9 of
+`.plans/TASKS.md`. OD-1 (same-content review overwrites) and OD-2 (policy
+scope wording) remain with the owner. The 45-case benchmark wording in the
+policy is frozen, so pair it with the actual run dataset in the dashboard.
+The Stage 4 verification must account for the collection error and rerun
+mutation verification after D changes the runner. Stage 5 is owner-gated.
+
+## Historical audit handoff
+
+The material below describes the morning audit at `a9ea4c7`. Its pre-fix
+findings, checkout state and test claims are retained as historical evidence.
+Use the current handoff and `.plans/TASKS.md` for active work.
+
 
 **Purpose.** This document lets a new Claude Code or Codex session continue the project
 without the earlier conversation. It reconciles the project's own record (docs, ADRs,
