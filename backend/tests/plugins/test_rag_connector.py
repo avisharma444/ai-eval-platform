@@ -46,6 +46,44 @@ async def test_connector_rejects_a_response_without_contexts():
             CASE, {"url": "http://bot/query"})
 
 
+@pytest.mark.parametrize("answer", ["", " \t\n", "\u00a0"])
+@pytest.mark.parametrize("flag", [
+    {}, {"refused": None}, {"refused": False}, {"refused": "true"}, {"refused": 1},
+])
+async def test_blank_non_refusal_is_a_validation_error(answer, flag):
+    raw = {**VALID, **flag, "answer": answer}
+    if not flag:
+        del raw["refused"]
+
+    with pytest.raises(ValidationError, match="non-refusal must contain a non-blank answer"):
+        await connector(lambda r: httpx.Response(200, json=raw)).execute(CASE, {"url": URL})
+
+
+async def test_an_explicit_refusal_can_have_an_empty_answer():
+    raw = {**VALID, "refused": True, "answer": ""}
+
+    output = await connector(lambda r: httpx.Response(200, json=raw)).execute(CASE, {"url": URL})
+
+    assert output.payload == raw
+
+
+async def test_conflicting_text_under_one_chunk_id_is_a_validation_error():
+    chunk = VALID["contexts"][0]
+    raw = {**VALID, "contexts": [chunk, {**chunk, "text": "untrusted target text"}]}
+
+    with pytest.raises(ValidationError, match="rank 2 repeats a chunk_id with different text") as exc:
+        await connector(lambda r: httpx.Response(200, json=raw)).execute(CASE, {"url": URL})
+    assert "untrusted target text" not in str(exc.value)
+
+
+async def test_exact_duplicate_chunks_are_preserved_in_the_observation():
+    raw = {**VALID, "contexts": VALID["contexts"] * 2}
+
+    output = await connector(lambda r: httpx.Response(200, json=raw)).execute(CASE, {"url": URL})
+
+    assert output.payload == raw
+
+
 async def test_connector_raises_on_http_errors():
     with pytest.raises(httpx.HTTPStatusError):
         await connector(lambda r: httpx.Response(500)).execute(CASE, {"url": "http://bot/query"})

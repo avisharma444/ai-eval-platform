@@ -10,6 +10,8 @@ response fields are allowed and kept in the raw observation.
 
 from __future__ import annotations
 
+from typing import Any
+
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
@@ -49,8 +51,26 @@ class RetrievedContext(BaseModel):
 
 
 class RagResponse(BaseModel):
-    model_config = ConfigDict(extra="allow")
+    model_config = ConfigDict(extra="allow", hide_input_in_errors=True)
 
     answer: str
     refused: bool | None = None  # optional explicit flag; otherwise detected from the text
     contexts: list[RetrievedContext]
+
+    @model_validator(mode="before")
+    @classmethod
+    def _require_non_blank_answer(cls, raw: Any) -> Any:
+        if isinstance(raw, dict):
+            answer = raw.get("answer")
+            # The blank-answer exception requires a literal JSON true before bool coercion.
+            if isinstance(answer, str) and not answer.strip() and raw.get("refused") is not True:
+                raise ValueError("a non-refusal must contain a non-blank answer")
+        return raw
+
+    @model_validator(mode="after")
+    def _consistent_chunk_text(self) -> RagResponse:
+        text_by_id: dict[str, str] = {}
+        for rank, chunk in enumerate(self.contexts, start=1):
+            if text_by_id.setdefault(chunk.chunk_id, chunk.text) != chunk.text:
+                raise ValueError(f"rank {rank} repeats a chunk_id with different text")
+        return self

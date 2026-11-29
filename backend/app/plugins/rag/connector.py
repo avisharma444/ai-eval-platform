@@ -77,7 +77,7 @@ def _finite_float(literal: str) -> float:
 
 class HttpRagConnector(Connector):
     id = "http"
-    version = "1.0.0"
+    version = "1.1.0"
 
     def __init__(self, transport: httpx.AsyncBaseTransport | None = None) -> None:
         self._transport = transport  # injectable for in-process targets and tests
