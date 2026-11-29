@@ -251,6 +251,23 @@ MUTATIONS = [
     ("run check's point interval passed through", "core/aggregation.py",
      "    if _zero_width(interval):\n        notes.append(",
      "    if False:\n        notes.append("),
+    # -- remediation C: evidence isolation and provenance
+    ("case check sees canonical evidence", "core/orchestrator.py",
+     "result = await check.evaluate(context.model_copy(deep=True))\n",
+     "result = await check.evaluate(context)\n"),
+    ("run check sees canonical evidence", "core/orchestrator.py",
+     "result = await check.evaluate(context.model_copy(deep=True))  # type: ignore[arg-type]",
+     "result = await check.evaluate(context)  # type: ignore[arg-type]"),
+    ("connector output trusts custom copy hooks", "core/orchestrator.py",
+     "encoded = json.dumps((output.payload, output.metadata), allow_nan=False)\n"
+     "            payload, metadata = json.loads(encoded)",
+     "payload, metadata = deepcopy((output.payload, output.metadata))"),
+    ("manifest drops build revisions", "core/orchestrator.py",
+     "        evaluator_revision=spec.evaluator_revision,\n"
+     "        target_revision=spec.target_revision,\n", ""),
+    ("unsafe target revision is accepted", "services/runs.py",
+     'revision != "unknown" and _BUILD_REVISION.fullmatch(revision):',
+     'revision != "unknown":'),
     # -- classifier plugin (ADR 0004) --------------------------------------------------
     ("AUC counts ties as wins", "plugins/classifier/checks.py",
      "mean_rank = (i + 1 + j) / 2", "mean_rank = j"),

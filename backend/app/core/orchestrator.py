@@ -15,8 +15,10 @@ Certification is a separate step (`app.core.certification.certify`).
 from __future__ import annotations
 
 import asyncio
+import json
 import time
 from collections.abc import Sequence
+from copy import deepcopy
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -38,7 +40,9 @@ from app.core.exceptions import RunConfigurationError
 from app.core.hashing import dataset_checksum, sha256_of
 from app.core.registry import RESERVED_METRIC_IDS, PluginRegistry
 
-CORE_VERSION = "0.2.0"  # 0.2.0: Wilson intervals, zero-width intervals not reported (W-7)
+# 0.3.0: evidence isolation (AUD-006), finite gate bounds (AUD-007), policy scope,
+# and manifest build revisions (AUD-008).
+CORE_VERSION = "0.3.0"
 
 
 class RunSpec(BaseModel):
@@ -55,6 +59,8 @@ class RunSpec(BaseModel):
     seed: int = 0
     concurrency: int = Field(default=4, ge=1)
     timeout_s: float = Field(default=30.0, gt=0)
+    evaluator_revision: str | None = None
+    target_revision: str | None = None
 
 
 class RunManifest(BaseModel):
@@ -72,6 +78,8 @@ class RunManifest(BaseModel):
     connector_config_checksum: str
     check_config_checksum: str
     seed: int
+    evaluator_revision: str | None = None
+    target_revision: str | None = None
 
 
 class RunResult(BaseModel):
@@ -101,9 +109,22 @@ async def _observe(
     gate: asyncio.Semaphore,
 ) -> Observation:
     async with gate:
+        connector_case = case.model_copy(deep=True)
+        connector_config = deepcopy(config)
         start = time.perf_counter()
         try:
-            output = await asyncio.wait_for(connector.execute(case, config), timeout=timeout_s)
+            async with asyncio.timeout(timeout_s):
+                output = await connector.execute(connector_case, connector_config)
+            latency_ms = (time.perf_counter() - start) * 1000
+            if not isinstance(output, ConnectorOutput):
+                return Observation(case_id=case.id, payload=None, latency_ms=latency_ms,
+                                   error=f"ContractViolation: connector returned "
+                                         f"{type(output).__name__}, expected ConnectorOutput")
+            # Capture only JSON data, even if a connector returned custom containers.
+            encoded = json.dumps((output.payload, output.metadata), allow_nan=False)
+            payload, metadata = json.loads(encoded)
+            return Observation(case_id=case.id, payload=payload, latency_ms=latency_ms,
+                               metadata=metadata)
         except TimeoutError:
             return Observation(case_id=case.id, payload=None, latency_ms=None,
                                error=f"TimeoutError: no response within {timeout_s:g}s")
@@ -111,13 +132,6 @@ async def _observe(
             return Observation(case_id=case.id, payload=None,
                                latency_ms=(time.perf_counter() - start) * 1000,
                                error=_describe_exception(exc))
-        latency_ms = (time.perf_counter() - start) * 1000
-    if not isinstance(output, ConnectorOutput):
-        return Observation(case_id=case.id, payload=None, latency_ms=latency_ms,
-                           error=f"ContractViolation: connector returned {type(output).__name__}, "
-                                 "expected ConnectorOutput")
-    return Observation(case_id=case.id, payload=output.payload, latency_ms=latency_ms,
-                       metadata=output.metadata)
 
 
 def _error(check: Check, case_id: str | None, reason: str, ref: str | None) -> CheckResult:
@@ -144,7 +158,8 @@ async def _evaluate_case(check: CaseCheck, case: TestCase, obs: Observation,
     if not obs.ok:
         return _error(check, case.id, f"not evaluated: the connector failed ({obs.error})", ref)
     try:
-        result = await check.evaluate(CaseContext(case=case, observation=obs, check_config=config))
+        context = CaseContext(case=case, observation=obs, check_config=config)
+        result = await check.evaluate(context.model_copy(deep=True))
     except Exception as exc:
         return _error(check, case.id, f"check raised {_describe_exception(exc)}", ref)
     problem = _contract_problem(check, result, case.id)
@@ -156,7 +171,7 @@ async def _evaluate_case(check: CaseCheck, case: TestCase, obs: Observation,
 async def _evaluate_run(check: Check, context: RunContext) -> CheckResult:
     ref = "observations:*"
     try:
-        result = await check.evaluate(context)  # type: ignore[arg-type]
+        result = await check.evaluate(context.model_copy(deep=True))  # type: ignore[arg-type]
     except Exception as exc:
         return _error(check, None, f"check raised {_describe_exception(exc)}", ref)
     problem = _contract_problem(check, result, None)
@@ -202,12 +217,16 @@ def _freeze(spec: RunSpec, registry: PluginRegistry) -> tuple[Connector, list[Ch
         connector_config_checksum=sha256_of(spec.connector_config),
         check_config_checksum=sha256_of(spec.check_config),
         seed=spec.seed,
+        evaluator_revision=spec.evaluator_revision,
+        target_revision=spec.target_revision,
     )
     return connector, checks, manifest
 
 
 async def run_evaluation(spec: RunSpec, registry: PluginRegistry) -> RunResult:
     """Execute a run. Raises only for invalid configuration, before any target call."""
+    # Serialize the Pydantic containers before hashing to detach caller-owned data.
+    spec = RunSpec.model_validate(spec.model_dump())
     connector, checks, manifest = _freeze(spec, registry)
 
     gate = asyncio.Semaphore(spec.concurrency)

@@ -5,7 +5,9 @@ from app.core.enums import Verdict
 from app.core.exceptions import RegistryError, RunConfigurationError
 from app.core.hashing import dataset_checksum
 from app.core.orchestrator import run_evaluation
+from app.core.registry import PluginRegistry
 from tests.fixtures.lookup_plugin import ANSWERS, make_cases, make_registry, make_spec
+from tests.fixtures.mutating_plugin import MutatingPlugin, RetainedList, evidence_case
 
 
 def _config(**extra):
@@ -98,6 +100,89 @@ async def test_contract_violating_check_result_becomes_error():
                for r in result.results)
 
 
+@pytest.mark.parametrize("mutators", [["case_mutator"], ["run_mutator"],
+                                      ["case_mutator", "run_mutator"]])
+async def test_nested_check_mutations_do_not_reach_other_checks_or_canonical_evidence(mutators):
+    plugin = MutatingPlugin()
+    registry = PluginRegistry()
+    registry.register(plugin)
+    cases = [evidence_case("first"), evidence_case("second")]
+    checksum = dataset_checksum(cases)
+    sentinels = ["case_sentinel", "run_sentinel"]
+    shared_config = {"steps": ["original"]}
+    spec = make_spec(plugin_id=plugin.id, connector_id=plugin.connector.id, cases=cases,
+                     check_ids=[*mutators, *sentinels], dataset_checksum=checksum,
+                     check_config=dict.fromkeys([*mutators, *sentinels], shared_config))
+    control = await run_evaluation(spec.model_copy(update={
+        "check_ids": sentinels, "check_config": {},
+    }), registry)
+
+    result = await run_evaluation(spec, registry)
+
+    assert [r for r in result.results if r.check_id in sentinels] == control.results
+    assert all(r.verdict is Verdict.PASS for r in result.results)
+    for observation, output in zip(result.observations, plugin.connector.outputs[-2:], strict=True):
+        assert observation.payload == output.payload == {"nested": {"values": [1]}}
+        assert observation.metadata == output.metadata == {"tags": ["original"]}
+    assert result.manifest.dataset_checksum == dataset_checksum(cases) == checksum
+    assert spec.cases == cases == [evidence_case("first"), evidence_case("second")]
+    assert shared_config == {"steps": ["original"]}
+
+
+async def test_connector_cannot_mutate_hashed_case_or_keep_a_reference_to_raw_evidence():
+    plugin = MutatingPlugin()
+    registry = PluginRegistry()
+    registry.register(plugin)
+    case = evidence_case("first")
+    spec = make_spec(plugin_id=plugin.id, connector_id=plugin.connector.id, cases=[case],
+                     connector_config={"mutate_case": True, "reuse_output": True},
+                     check_ids=["case_sentinel"])
+
+    result = await run_evaluation(spec, registry)
+    [output] = plugin.connector.outputs
+    assert output.payload["nested"]["values"] == [1, 2]
+    output.metadata["tags"].append("changed")
+
+    assert case == spec.cases[0] == evidence_case("first")
+    assert result.manifest.dataset_checksum == dataset_checksum([case])
+    assert result.results[0].verdict is Verdict.PASS
+    assert result.observations[0].payload == {"nested": {"values": [1]}}
+    assert result.observations[0].metadata == {"tags": ["original"]}
+
+
+async def test_json_container_with_custom_copy_cannot_share_canonical_case_or_observation():
+    plugin = MutatingPlugin()
+    registry = PluginRegistry()
+    registry.register(plugin)
+    case = evidence_case("first")
+    labels = RetainedList(["original"])
+    case.metadata["labels"] = labels
+    spec = make_spec(plugin_id=plugin.id, connector_id=plugin.connector.id, cases=[case],
+                     connector_config={"aliased_output": True}, check_ids=None)
+
+    result = await run_evaluation(spec, registry)
+
+    assert labels == ["original"]
+    assert result.manifest.dataset_checksum == dataset_checksum([case])
+    assert result.observations[0].payload == {"nested": {"values": [1]}}
+    assert all(r.verdict is Verdict.PASS for r in result.results)
+
+
+async def test_connector_payload_that_cannot_be_stored_as_json_is_an_error():
+    plugin = MutatingPlugin()
+    registry = PluginRegistry()
+    registry.register(plugin)
+    spec = make_spec(plugin_id=plugin.id, connector_id=plugin.connector.id,
+                     cases=[evidence_case("first")], connector_config={"invalid_output": True},
+                     check_ids=["case_sentinel"])
+
+    result = await run_evaluation(spec, registry)
+
+    [observation] = result.observations
+    assert observation.payload is None and observation.error.startswith("TypeError:")
+    assert result.results[0].verdict is Verdict.ERROR
+
+
 async def test_mean_score_check_without_score_becomes_error():
     result = await run_evaluation(make_spec(check_ids=["scoreless_mean"]), make_registry())
 
@@ -181,6 +266,20 @@ async def test_manifest_records_versions_and_checksums():
     assert m.connector_config_checksum.startswith("sha256:")
 
 
+async def test_manifest_build_revisions_come_only_from_the_run_spec(monkeypatch):
+    monkeypatch.setenv("RENDER_GIT_COMMIT", "ambient-revision")
+
+    unset = await run_evaluation(make_spec(), make_registry())
+    explicit = await run_evaluation(
+        make_spec(evaluator_revision="evaluator-123", target_revision="target-456"),
+        make_registry(),
+    )
+
+    assert unset.manifest.evaluator_revision is unset.manifest.target_revision is None
+    assert explicit.manifest.evaluator_revision == "evaluator-123"
+    assert explicit.manifest.target_revision == "target-456"
+
+
 async def test_latency_is_measured_by_the_core():
     cases = make_cases()
     spec = make_spec(connector_config=_config(delay_ms={c.input["text"]: 20 for c in cases}))
@@ -191,9 +290,10 @@ async def test_latency_is_measured_by_the_core():
     assert all("latency" not in o.payload for o in result.observations)
 
 
-def test_the_manifest_records_the_core_version_that_changed_aggregation():
-    """W-7 changed the intervals the same observations produce, so a run's manifest must
-    say which core produced it (invariant 14)."""
+async def test_the_manifest_records_the_core_version_for_evidence_isolation_and_provenance():
+    """The manifest identifies the core that produced the evidence (invariant 14)."""
     from app.core.orchestrator import CORE_VERSION
 
-    assert CORE_VERSION == "0.2.0"
+    result = await run_evaluation(make_spec(), make_registry())
+
+    assert result.manifest.core_version == CORE_VERSION == "0.3.0"

@@ -6,9 +6,11 @@ import httpx
 import pytest
 from sqlalchemy import func, select, text
 
+from app.api.runs import run_json
 from app.core.aggregation import MetricResult
 from app.core.certification import CertificationPolicy, Gate, certify
 from app.core.enums import CertificationStatus, Verdict
+from app.core.orchestrator import RunManifest
 from app.core.registry import PluginRegistry
 from app.persistence import models  # noqa: F401
 from app.persistence.database import Base, make_engine, make_session_factory
@@ -24,6 +26,7 @@ from app.persistence.models import (
 from app.services import datasets, runs
 from app.services.errors import ConflictError, InvalidInputError
 from tests.fixtures.lookup_plugin import ANSWERS, QA, WELL_BEHAVED, LookupPlugin
+from tests.fixtures.mutating_plugin import MutatingPlugin
 
 POLICY = CertificationPolicy(name="lookup-release", version="1",
                              gates=[Gate(metric="exact_match", min=0.9),
@@ -122,6 +125,45 @@ async def test_every_stored_result_has_a_reason_and_points_at_its_observation(db
             if result.case_key is not None:
                 assert result.observation_ref == f"observation:{result.case_key}"
                 assert result.case_key in observed
+
+
+async def test_mutating_plugin_leaves_persisted_observations_and_cases_intact(db, registry):
+    plugin = MutatingPlugin()
+    registry.register(plugin)
+    version_id = published_version(db, plugin_id=plugin.id)
+    with db() as s:
+        app = runs.register_application(
+            s, registry, name="mutating-target", plugin_id=plugin.id,
+            connector_id=plugin.connector.id, connector_config={"aliased_output": True},
+        )
+        policy = CertificationPolicy(name="fixture", gates=[Gate(metric="case_sentinel", min=1)])
+        run = runs.create_run(s, registry, application_id=app.id, dataset_version_id=version_id,
+                              policy=policy)
+        run_id = run.id
+        s.commit()
+
+    await runs.execute_run(db, registry, run_id)
+
+    with db() as s:
+        run = runs.get_run(s, run_id)
+        assert run.decision.status is CertificationStatus.CERTIFIED
+        assert run.manifest["dataset_checksum"] == run.dataset_version.checksum
+        cases, _ = datasets.cases_for_run(s, version_id)
+        assert [case.expected for case in cases] == [{"answer": answer} for _, answer in QA]
+        assert all(o.payload == {"nested": {"values": [1]}} for o in run.observations)
+        assert all(o.meta == {"tags": ["original"]} for o in run.observations)
+
+
+async def test_lookup_observation_keeps_its_existing_stored_json(db, registry):
+    run_id = queued_run(db, registry)
+    await runs.execute_run(db, registry, run_id)
+
+    with db() as s:
+        payload, metadata = s.execute(text(
+            "SELECT payload, metadata FROM observations WHERE run_id = :run_id AND position = 0"
+        ), {"run_id": run_id}).one()
+        assert payload.encode() == b'{"answer": "answer number 0"}'
+        assert metadata.encode() == b"{}"
 
 
 async def test_the_stored_decision_can_be_recomputed_from_stored_metrics_and_policy(db, registry):
@@ -516,6 +558,89 @@ async def test_without_a_warm_up_url_there_is_no_warm_up(db, registry):
 
     with db() as s:
         assert runs.get_run(s, run_id).warmup is None
+
+
+async def test_run_persists_build_revisions_from_claim_and_target_health(db, registry, monkeypatch):
+    monkeypatch.setenv("RENDER_GIT_COMMIT", "  evaluator-abc123  ")
+
+    def health(request):
+        monkeypatch.setenv("RENDER_GIT_COMMIT", "a-later-build")
+        return httpx.Response(200, json={"build": {"revision": "abc123", "other": "ignore"},
+                                         "extra": "ignore"})
+
+    run_id = queued_run(db, registry, warmup_url="https://bot.test/health")
+    await runs.execute_run(db, registry, run_id, http_transport=httpx.MockTransport(health))
+
+    with db() as s:
+        run = runs.get_run(s, run_id)
+        assert run.manifest["evaluator_revision"] == "evaluator-abc123"
+        assert run.manifest["target_revision"] == run.warmup["target_revision"] == "abc123"
+        assert "ignore" not in str(run.warmup)
+
+
+@pytest.mark.parametrize(("status", "content_type", "body"), [
+    (200, "application/json", b'{"build":{"revision":"unknown"}}'),
+    (200, "application/json", b'{"build":{"revision":"bad value/secret"}}'),
+    (200, "application/json", b'{"build":{"revision":123}}'),
+    (200, "application/json", b'{"build":{"revision":"' + b"a" * 65 + b'"}}'),
+    (200, "application/json", b'{"build":{"revision":"abc123"}}' + b" " * 65536),
+    (200, "application/json", b'{"build":'),
+    (200, "application/json", b'{"build":[]}'),
+    (200, "text/plain", b'{"build":{"revision":"abc123"}}'),
+    (404, "application/json", b'{"build":{"revision":"abc123"}}'),
+])
+async def test_warm_up_ignores_unsafe_or_unavailable_build_metadata(
+        db, registry, monkeypatch, status, content_type, body):
+    monkeypatch.delenv("RENDER_GIT_COMMIT", raising=False)
+    run_id = queued_run(db, registry, warmup_url="https://bot.test/health")
+    transport = httpx.MockTransport(lambda _: httpx.Response(
+        status, headers={"content-type": content_type}, content=body))
+
+    await runs.execute_run(db, registry, run_id, http_transport=transport)
+
+    with db() as s:
+        run = runs.get_run(s, run_id)
+        assert run.status is RunStatus.COMPLETED
+        assert run.warmup["status_code"] == status
+        assert run.manifest["evaluator_revision"] is None
+        assert run.manifest["target_revision"] is run.warmup["target_revision"] is None
+        assert "secret" not in str(run.warmup)
+
+
+async def test_warm_up_does_not_consume_a_body_beyond_the_provenance_limit(db, registry):
+    class OversizedBody(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            yield b" " * 65537
+            pytest.fail("warm-up kept reading after the provenance limit")
+
+    run_id = queued_run(db, registry, warmup_url="https://bot.test/health")
+    transport = httpx.MockTransport(lambda _: httpx.Response(
+        200, headers={"content-type": "application/json"}, stream=OversizedBody()))
+
+    await runs.execute_run(db, registry, run_id, http_transport=transport)
+
+    with db() as s:
+        run = runs.get_run(s, run_id)
+        assert run.status is RunStatus.COMPLETED
+        assert run.manifest["target_revision"] is None
+
+
+async def test_historical_manifest_remains_readable_without_build_revision_fields(db, registry):
+    run_id = queued_run(db, registry)
+    await runs.execute_run(db, registry, run_id)
+    with db() as s:
+        run = runs.get_run(s, run_id)
+        legacy = {key: value for key, value in run.manifest.items()
+                  if key not in {"evaluator_revision", "target_revision"}}
+        run.manifest = {**legacy, "core_version": "0.2.0"}
+        s.commit()
+
+    with db() as s:
+        run = runs.get_run(s, run_id)
+        manifest = RunManifest.model_validate(run.manifest)
+        assert manifest.core_version == "0.2.0"
+        assert manifest.evaluator_revision is manifest.target_revision is None
+        assert run_json(run)["manifest"] == {**legacy, "core_version": "0.2.0"}
 
 
 @pytest.mark.parametrize("url", ["ftp://bot.test/health", "bot.test/health",

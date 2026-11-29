@@ -156,6 +156,7 @@ def create_app(
     @app.get("/health")
     def health() -> dict:
         return {"status": "ok", "version": API_VERSION,
+                "build": {"revision": os.environ.get("RENDER_GIT_COMMIT", "").strip() or "unknown"},
                 "writes": "operator key required" if key else "open (no EVAL_API_KEY set)",
                 "plugins": [p["id"] for p in registry.describe()],
                 "policies": sorted(policies),

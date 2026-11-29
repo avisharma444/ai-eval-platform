@@ -24,7 +24,9 @@ transaction. `execute_run` opens its own sessions because it runs in the backgro
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
+import os
 import re
 import time
 from collections.abc import Sequence
@@ -67,6 +69,8 @@ _ENV_REFERENCE = re.compile(r"EVAL_TARGET_[A-Z0-9_]+")
 
 WARMUP_TIMEOUT_S = 120.0  # a free Render instance takes about a minute to wake
 WARMUP_RETRY_S = 5.0  # Render may answer 5xx at once while the instance boots
+_MAX_HEALTH_JSON_BYTES = 64 * 1024
+_BUILD_REVISION = re.compile(r"[0-9A-Za-z._-]{1,64}")
 
 INTERRUPTED_REASON = (
     "interrupted: the service stopped before this run finished (for example a restart "
@@ -247,40 +251,78 @@ def _claim(factory: sessionmaker[Session], run_id: str) -> tuple[RunSpec, str | 
             run_id=run.id, plugin_id=run.plugin_id, connector_id=run.connector_id,
             connector_config=run.connector_config, check_ids=run.check_ids,
             check_config=run.check_config, cases=cases, dataset_checksum=checksum,
-            seed=run.seed, concurrency=run.concurrency, timeout_s=run.timeout_s
+            seed=run.seed, concurrency=run.concurrency, timeout_s=run.timeout_s,
+            evaluator_revision=os.environ.get("RENDER_GIT_COMMIT", "").strip() or None,
         ), run.warmup_url
 
 
+async def _read_target_revision(reply: httpx.Response, remaining: float) -> str | None:
+    """Read only bounded JSON health metadata from a successful response."""
+    media_type = reply.headers.get("content-type", "").partition(";")[0].strip().lower()
+    is_json = media_type == "application/json" or (
+        media_type.startswith("application/") and media_type.endswith("+json")
+    )
+    encoding = reply.headers.get("content-encoding", "identity").strip().lower()
+    if not reply.is_success or not is_json or encoding != "identity" or remaining <= 0:
+        return None
+
+    body = bytearray()
+    try:
+        async with asyncio.timeout(remaining):
+            async for part in reply.aiter_bytes():
+                if len(body) + len(part) > _MAX_HEALTH_JSON_BYTES:
+                    return None
+                body.extend(part)
+        health = json.loads(body)
+    except (httpx.HTTPError, TimeoutError, ValueError, RecursionError):
+        # Headers established liveness. An unreadable body supplies no build metadata.
+        return None
+
+    build = health.get("build") if isinstance(health, dict) else None
+    revision = build.get("revision") if isinstance(build, dict) else None
+    if isinstance(revision, str) and revision != "unknown" and _BUILD_REVISION.fullmatch(revision):
+        return revision
+    return None
+
+
 async def _warm_up(factory: sessionmaker[Session], run_id: str, url: str,
-                   transport: httpx.AsyncBaseTransport | None) -> None:
+                   transport: httpx.AsyncBaseTransport | None) -> str | None:
     """GET the warm-up URL before the timed calls, so a sleeping target's start-up is not
     measured as its latency or turned into timeouts. A server error or a failed
     connection is retried until WARMUP_TIMEOUT_S: Render answers 502 at once while a
     sleeping instance boots. Any other reply means the target is awake. The outcome is
     stored on the run either way; a failed warm-up does not stop the run, whose cases
-    then show what the target really did."""
+    then show what the target really did. Return any valid build revision it reported."""
     start = time.perf_counter()
     status, error, attempts = None, None, 0
-    async with httpx.AsyncClient(transport=transport) as client:
+    target_revision = None
+    async with httpx.AsyncClient(transport=transport,
+                                 headers={"Accept-Encoding": "identity"}) as client:
         while True:
             attempts += 1
             remaining = WARMUP_TIMEOUT_S - (time.perf_counter() - start)
             try:
-                reply = await client.get(url, timeout=max(remaining, 1.0))
-                status, error = reply.status_code, None
+                async with client.stream("GET", url, timeout=max(remaining, 1.0)) as reply:
+                    status, error = reply.status_code, None
+                    target_revision = await _read_target_revision(
+                        reply, WARMUP_TIMEOUT_S - (time.perf_counter() - start),
+                    )
             except httpx.HTTPError as exc:
                 status, error = None, type(exc).__name__
+                target_revision = None
             if status is not None and status < 500:
                 break
             if time.perf_counter() - start + WARMUP_RETRY_S >= WARMUP_TIMEOUT_S:
                 break
             await asyncio.sleep(WARMUP_RETRY_S)
     outcome = {"url": url, "status_code": status, "error": error, "attempts": attempts,
-               "seconds": round(time.perf_counter() - start, 3)}
+               "seconds": round(time.perf_counter() - start, 3),
+               "target_revision": target_revision}
     with factory() as session:
         session.execute(update(Run).where(Run.id == run_id).values(warmup=outcome)
                         .execution_options(synchronize_session=False))
         session.commit()
+    return target_revision
 
 
 def _still_running(run_id: str):
@@ -351,7 +393,8 @@ async def execute_run(factory: sessionmaker[Session], registry: PluginRegistry,
             return
         spec, warmup_url = claimed
         if warmup_url:
-            await _warm_up(factory, run_id, warmup_url, http_transport)
+            target_revision = await _warm_up(factory, run_id, warmup_url, http_transport)
+            spec = spec.model_copy(update={"target_revision": target_revision})
         result = await run_evaluation(spec, registry)
         _store(factory, run_id, result)
     except RunConfigurationError as exc:  # e.g. checksum mismatch: refused before any call

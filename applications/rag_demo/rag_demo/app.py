@@ -129,6 +129,7 @@ def create_app(
     @app.get("/health")
     def health() -> dict:
         return {"status": "ok", "documents": len(documents), "chunks": len(chunks),
+                "build": {"revision": os.environ.get("RENDER_GIT_COMMIT", "").strip() or "unknown"},
                 "corpus_sha256": corpus_checksum(corpus_dir), "retrieval": settings,
                 "generator": generator.describe(),
                 "auth": "bearer token required for /query" if api_token else "none"}
