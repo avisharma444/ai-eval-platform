@@ -154,7 +154,17 @@ async def stream(
                 continue
             choice = chunk.choices[0]
             if finish is not None:
-                raise UpstreamProtocolError("OpenRouter sent choices after the finish chunk")
+                # OpenRouter can repeat the terminal choice on its accounting frame.
+                first = finish.choices[0]
+                if (
+                    chunk.id != finish.id
+                    or chunk.model != finish.model
+                    or choice.finish_reason != first.finish_reason
+                    or choice.delta.content not in (None, "", first.delta.content)
+                    or choice.delta.refusal not in (None, "", first.delta.refusal)
+                ):
+                    raise UpstreamProtocolError("OpenRouter sent a conflicting choice after finish")
+                continue
             visible |= choice.delta.visible
             if choice.finish_reason is not None:
                 finish = chunk

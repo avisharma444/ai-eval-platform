@@ -301,6 +301,59 @@ def test_stream_rejects_empty_text_even_with_finish_and_done(api, fake_upstream)
     assert '"type": "upstream_error"' in response.text
 
 
+@pytest.mark.parametrize(("first_delta", "repeated_delta"), [
+    ({"role": "assistant", "content": ""}, {"role": "assistant", "content": ""}),
+    ({"role": "assistant", "content": None}, {"role": "assistant", "content": ""}),
+    ({"content": " continue."}, {"role": "assistant", "content": " continue."}),
+    ({"content": " continue."}, {"role": "assistant", "content": ""}),
+])
+def test_stream_emits_one_terminal_chunk_for_repeated_stop(
+    api, fake_upstream, first_delta, repeated_delta,
+):
+    reported_usage = {"prompt_tokens": 100, "completion_tokens": 10, "total_tokens": 110}
+    fake_upstream(lambda _: stream_response(
+        sse(chunk({"role": "assistant", "content": ""})),
+        sse(chunk({"content": "Recurring payments"})),
+        sse(chunk(first_delta, "stop")),
+        sse({**chunk(repeated_delta, "stop"), "usage": reported_usage}),
+        b"data: [DONE]\n\n",
+    ))
+    response = TestClient(api).post(URL, json={**BODY, "stream": True}, headers=AUTH)
+    assert response.status_code == 200
+    frames = response.text.strip().split("\n\n")
+    assert frames[-1] == "data: [DONE]"
+    assert len(frames) == 4
+    terminal = json.loads(frames[-2].removeprefix("data: "))["choices"][0]
+    assert terminal == {
+        "index": 0, "finish_reason": "stop",
+        "delta": {field: value for field, value in first_delta.items() if value is not None},
+    }
+
+
+@pytest.mark.parametrize("late_frame", [
+    chunk({"role": "assistant", "content": ""}, "length"),
+    chunk({"role": "assistant", "content": "New visible text"}, "stop"),
+    chunk({"role": "assistant", "refusal": "New refusal"}, "stop"),
+    chunk({"role": "assistant", "content": ""}),
+    {**chunk({"role": "assistant", "content": ""}, "stop"),
+     "error": {"code": 502, "message": "private upstream text"}},
+])
+def test_stream_rejects_conflicting_or_failed_frames_after_stop(api, fake_upstream, late_frame):
+    fake_upstream(lambda _: stream_response(
+        sse(chunk({"content": "Partial."})),
+        sse(chunk({"role": "assistant", "content": ""}, "stop")),
+        sse(late_frame),
+        b"data: [DONE]\n\n",
+    ))
+    response = TestClient(api).post(URL, json={**BODY, "stream": True}, headers=AUTH)
+    assert response.status_code == 200
+    assert "Partial." in response.text
+    assert "private upstream text" not in response.text
+    frames = response.text.strip().split("\n\n")
+    assert "data: [DONE]" not in frames
+    assert json.loads(frames[-1].removeprefix("data: "))["error"]["type"] == "upstream_error"
+
+
 @pytest.mark.parametrize("tail", [
     b"",
     b"data: [DONE]\n\n",

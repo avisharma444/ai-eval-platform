@@ -44,8 +44,9 @@ and latency can vary across runs.
 
 With `stream: true` the target relays text and structured refusal deltas
 incrementally and emits the finish chunk followed by `[DONE]` after upstream
-completion. Without streaming it returns an OpenAI chat completion object
-with an assistant message and any reported token counts. For history, send
+completion. An equivalent repeated finish, including one carrying usage,
+produces a single outgoing finish chunk. A non-streaming reply is an OpenAI
+chat completion object with an assistant message and any reported token counts. For history, send
 prior visible text as the assistant message's `content`, including refusal text
 if it was returned only in `refusal`. The target supports text-only history,
 one response choice, and fixed server-managed prompt and sampling settings.
@@ -57,9 +58,9 @@ error and end without `[DONE]`. [OpenRouter streaming reference](https://openrou
 
 [The JSONL draft](../../data/testsets/conversation-faq-v1.jsonl) contains 24
 synthetic scenarios with two phrasings per turn and eight each of in-scope,
-out-of-scope, and scope-switching conversations. GPT-6 via Codex drafted and
-labeled the file. Import with `--generator-model gpt-6` for `GENERATED` and
-`UNREVIEWED` status. Human review is required before publication.
+out-of-scope, and scope-switching conversations. GPT-6.2-Sol via Codex drafted
+and labeled the file. Import with `--generator-model gpt-6.2-sol` for
+`GENERATED` and `UNREVIEWED` status. Human review is required before publication.
 
 Install `applications/assistant_demo[dev]` and run
 `python -m pytest -q applications/assistant_demo/tests` from the repository root.
