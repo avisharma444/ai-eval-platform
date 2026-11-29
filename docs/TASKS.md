@@ -184,3 +184,27 @@ owner's Mac):
   stated the vacation notice from a remote-work passage it retrieved. Candidates: a grounding
   check computed in code (answer claims must come from retrieved text) or a pinned LLM judge
   (R-18); not built
+
+## Phase 6 — Submission hardening (independent audit remediation)
+
+- [x] **Step 1, review and publication integrity (AUD-001, AUD-002; ADR 0011; API
+  0.2.0), 2026-11-29:**
+  - a review names the content it reviewed (`content_sha256`): 428 if it is missing,
+    409 with the current digest if it is stale;
+  - every draft change and publish locks the version row, then re-reads what it judges;
+  - the dashboard reloads a refused review and shows what was reviewed beside the
+    current content;
+  - case content must use finite numbers (NaN and infinity get 422).
+
+  Verified on 2026-11-29:
+  - backend: 406 passed, 25 skipped, with the pre-existing timing-dependent
+    `test_cli.py::test_a_target_that_never_wakes_is_reported_and_the_run_still_starts`
+    deselected. It fails in some `make test` runs and passes in others, and it is not
+    related to this change;
+  - `applications/rag_demo`: 55 passed;
+  - dashboard: 21 passed, and the build succeeds;
+  - local PostgreSQL 16.16: `tests/postgres` 25 passed;
+  - both audit probes pass in fixed mode;
+  - the mutation check, run in a disposable copy: 87/87 caught, 8 of them new.
+
+  Open: owner decision OD-1 (ADR 0011).
