@@ -7,7 +7,7 @@ choices behind it. It does not repeat the detail kept elsewhere:
 |---|---|
 | Module design, contracts, verdict and certification semantics | `ARCHITECTURE.md` |
 | The architecture diagram (D-3) | `ARCHITECTURE_DIAGRAM.md` |
-| Each decision with its alternatives | `decisions/0001` to `0010` |
+| Each decision with its alternatives | `decisions/0001` to `0012` |
 | Every requirement mapped to the test that proves it | `ACCEPTANCE_CRITERIA.md` |
 | How AI was used, and where it was wrong | `../AI_LOG.md` |
 | Research and reflection (D-5) | `REFLECTION.md` |
@@ -66,9 +66,10 @@ it, and from there to the target's raw answer.
 
 **Option A, the RAG chatbot, built in full:**
 - a demo bot over 38 policy documents, answering with a pinned LLM;
-- an HTTP connector, plus checks for precision@k, context recall, MRR and refusal;
+- an HTTP connector, three document-label retrieval checks, pooled refusal and
+  two ungated refusal subgroups;
 - a reviewed and published set of 45 questions, 11 of them unanswerable;
-- a certified run and a not-certified run, both on the deployed service.
+- historical live decisions and local same-policy controls under `rag-release` v2.
 
 **Why A:**
 - **Its scores can be computed in code.** Precision@k, recall and MRR are
@@ -77,8 +78,8 @@ it, and from there to the target's raw answer.
 - **It needs an LLM in the application** (R-17), which puts the parts of evaluation
   that are hard to make reproducible in plain view: model pinning, failed
   generations, latency.
-- **Its main failure mode, hallucination, is directly testable** with questions the
-  documents cannot answer.
+- **Failure to refuse is directly testable** with questions the documents cannot
+  answer. Semantic correctness and support for an answer require separate evidence.
 
 **The second plugin (ADR 0004)** comes from Option C, a classifier, because its
 shape is the opposite of RAG's:
@@ -107,9 +108,8 @@ complete. See `ARCHITECTURE.md` (the classifier section).
     it would match almost any query.
   - **Integrity:** files are copied byte for byte with a SHA-256 manifest, and the bot
     refuses to start if any document changed.
-  - **Why not the documents the brief promised:** the reviewers will not supply them
-    (Q-2). A real handbook is more convincing than 40 generated documents, and more
-    consistent (ADR 0006).
+  - **Corpus assumption:** the team used a public CC0 handbook. Confirmation of
+    the substitute is pending (Q-2, ADR 0006).
 - **Test set:** `rag-policy-v1`, 45 questions, in `data/testsets/rag-policy-v1.jsonl`.
 
   | Kind | Count | Tests |
@@ -140,6 +140,9 @@ Test set → connector → checks → verdict → report. The diagram is in
 1. **Freeze the test set.**
    - Cases are added to a draft version and reviewed one by one; there is no
      "approve all".
+   - Each decision sends the digest of the case shown to the reviewer. A stale
+     decision is refused and the dashboard asks the reviewer to compare revisions.
+     PostgreSQL serializes publication and draft writes on the version row.
    - Publishing is refused while any case is unreviewed or rejected.
    - A published version is immutable and content-addressed: a SHA-256 over the
      canonical case content, never timestamps or ids.
@@ -164,6 +167,8 @@ Test set → connector → checks → verdict → report. The diagram is in
      reported by the target.
    - **A failed call is an observation too.** A network error, a timeout or malformed
      output is stored with the error, not dropped.
+   - **Canonical evidence is isolated.** Each check gets its own copy of the
+     observations and cases. Stored output comes from the normalized capture.
 5. **Score each case** (checks). Each RAG check turns one observation into PASS,
    FAIL or NOT_APPLICABLE, with a reason and evidence that points at the
    observation. A failed call gives ERROR for every check on that case, without
@@ -172,20 +177,23 @@ Test set → connector → checks → verdict → report. The diagram is in
    - NOT_APPLICABLE is excluded from every numerator and denominator.
    - ERROR is excluded from score means but counts as a failure in pass rates, error
      rates and certification.
-   - Every score carries a 95% interval and a low-confidence flag. Pass rates use a
-     Wilson interval and mean scores a seeded bootstrap.
+   - Pass rates use a 95% Wilson interval. Mean scores use a seeded bootstrap.
+     Metrics carry a low-confidence flag for small or degenerate samples.
    - A zero-width interval is not reported; the metric is flagged instead (W-7).
-   - Latency is reported as p50 and p95, never a mean.
+   - Latency is p50 and p95 over successful calls after warm-up.
 7. **Certify** (core, generic). Each gate in the policy compares one metric with its
    threshold:
    - a gate whose interval straddles the threshold is flagged borderline;
    - a gated metric with no applicable results is INSUFFICIENT_EVIDENCE, which fails;
    - any errored result fails the release under `max_error_rate: 0`.
+   - the point estimate determines the gate. The interval and borderline flag
+     communicate uncertainty separately.
 8. **Store and report.**
    - **Storage:** observations, results, metrics and the decision are written in one
      transaction, and only if the run is still RUNNING.
-   - **The report:** the dashboard reaches a failing case and its evidence in two
-     clicks (R-12).
+   - **The report:** tracks the actual dataset, frozen policy scope and build
+     revisions. A failed case is two clicks from the run list (R-12). Run-level
+     checks expose the stored evidence and reference in the same report.
    - **The CLI:** `ai-eval` turns the decision into exit code 0 (certified), 1 (not
      certified) or 2 (no verdict could be obtained).
 
@@ -200,9 +208,23 @@ Test set → connector → checks → verdict → report. The diagram is in
   - refusal PASS (answered an answerable question);
   - context recall **FAIL** (0.5): "retrieved 5 chunks from 'Working Remotely' and
     none from 'vacation-and-sick-leave', which holds the answer".
-- **Metric:** recall over the 34 answerable cases is 0.985, interval 0.956–1.0.
+- **Metric:** document recall over the 34 answerable cases is 0.985, interval
+  0.956–1.0 under historical `rag-release` v1 with core 0.1.0.
 - **Gate:** recall ≥ 0.9 passes, so the run is certified with q23 still failing. A
   release gate is about the aggregate; the report keeps the failing case visible.
+
+**Scope of v2.** The frozen scope covers document-label retrieval, pooled refusal,
+warm successful-call p95 and zero errors on the 45-case reference set. Precision
+uses returned slots up to k. Zero returns score zero, one matching return scores
+1.0, and at least k returns use the first k slots. Each ID can earn credit once.
+Additional occurrences still occupy slots and remain in the raw response. A
+chunk can belong to a labelled document even when its passage lacks the answer.
+Recall measures labelled documents found, and MRR uses the first matching rank.
+
+The two ungated refusal checks report 34 answerable and 11 unanswerable cases
+on the reference set, with Wilson intervals where available. Two missed refusals
+can give 43/45 pooled and 9/11 unanswerable. The aggregate still meets 0.95.
+The dashboard identifies the frozen policy and actual dataset separately.
 
 ## 6. Key design decisions and trade-offs
 
@@ -214,7 +236,7 @@ Test set → connector → checks → verdict → report. The diagram is in
 | **Content-addressed, immutable published versions,** guarded in every ORM session, and checksum-verified at run time | A verdict must point at exactly the questions it was computed on (R-03) | Any fix, even a typo, is a new version and a new review cycle | ADR 0005, W-3 |
 | **Every case starts unreviewed, whatever its origin; no "approve all"** | One rule is easier to trust than an exception per origin | Reviewing 45 cases is 45 decisions | ADR 0005 |
 | **Scores computed in code; no LLM judge** | Reproducible, cheap, explainable failure reasons (R-18) | The answer text is never scored. q23's answer took the vacation notice from the remote-work passage, and nothing flags it | ADR 0006, TASKS |
-| **Relevance per document; precision divides by chunks returned** | Labels survive chunking changes; the extra chunks are noise in the model's context | A long document's irrelevant section counts as relevant. Perfect retrieval of a one-chunk document scores 0.2 | ADR 0006 |
+| **Document-level relevance with returned-slot precision** | Labels survive chunking changes and repeat IDs cannot inflate credit | A passage from a labelled document can lack the answer. A single matching return can score 1.0 | ADR 0006 |
 | **An LLM pinned as far as the provider allows:** dated snapshot, single provider, temperature 0, seed, strict JSON schema, hashed prompt | Get as close to reproducible as a hosted model allows (R-15) | It is not bit-reproducible. The model was chosen for pinnability, not quality | ADR 0007 |
 | **A failed generation is an ERROR, never a refusal** | Counting a crash as a refusal would inflate refusal correctness | A flaky provider fails releases; that is intended | ADR 0007 |
 | **Wilson intervals for pass rates, a seeded bootstrap for mean scores, borderline flags** | State uncertainty instead of a bare number (R-16), including at 0% and 100% (W-7) | Identical mean scores get no interval, only a low-confidence flag. Latency and the fairness ratio have no interval | ADR 0002, 0010 |
@@ -229,34 +251,36 @@ Test set → connector → checks → verdict → report. The diagram is in
 |---|---|---|
 | **Options B and C in depth** | Depth on one option beats three shallow ones; the brief's mandatory deliverable is the core plus one option | Separate plugins and demo targets (ADR 0004) |
 | **Scoring the answer itself** (correctness, grounding) | Retrieval and refusal scores are computable in code; an answer score needs a judge or careful string rules | A grounding check: does the answer's content come from the chunk it cites? (TASKS) |
-| **Refusal split into over-refusal and answered-unanswerable** | One pooled metric is what the brief names | Two metrics, so hallucination can be gated on its own. Today 0.95 lets 2 of the 11 unanswerable be answered (ADR 0010) |
+| **A separate unanswerable-only release gate** | v2 retains the approved pooled threshold and displays both subgroups | A policy version with an explicit subgroup threshold supported by a larger reviewed sample |
 | **The rest of Option C** (F1, calibration, PSI, the equal-opportunity gap) and a deployed classifier | The classifier plugin exists only to prove R-02 | More run-level checks in the same plugin; a target and a policy |
 | **Paraphrase or metamorphic robustness tests** | Research extension, not a requirement | Reworded questions to expose the BM25 wording bias (ADR 0006) |
 | **Resumable runs, and leases between processes** | One instance; an interrupted run is honestly marked | A worker and a heartbeat (TASKS) |
 | **User accounts and per-reviewer authentication** | One operator in this prototype | An identity provider; reviews tied to accounts |
-| **A run that fails `rag-release`** | The bot passes it. The not-certified example was judged by the superseded placeholder policy | A weaker version of the bot deployed beside it, such as the extractive baseline. On the draft set it over-refused 5 times (refusal 0.89 < 0.95) |
+| **A deployed failure under `rag-release` v2** | The local always-answering control demonstrates failure under the same policy as the oracle pass | An approved deployment and test run against a failing target |
 
 ## 8. How it is verified
 
 - **Tests:**
-  - `make test`: 361 backend and 55 bot tests pass. Another 9 PostgreSQL tests skip
-    without a database URL; they passed 9/9 on Neon.
-  - `make frontend-test`: 16 dashboard tests, plus the type-check and build.
+  - The verified integration base passed all 518 backend tests with disposable
+    PostgreSQL and 58 bot tests.
+  - `make frontend-test` runs dashboard workflows, TypeScript and the production build.
   - CI runs both on every push.
-- **`scripts/mutation_check.py`** injects 79 deliberate bugs, one at a time: N/A
-  scored as 0, errors ignored, a mean latency, an unseeded bootstrap and so on.
-  Every one is caught, so the tests do not merely pass.
-- **Acceptance rows 1–42** in `ACCEPTANCE_CRITERIA.md` map each required behaviour to
+- **`scripts/mutation_check.py`** injects deliberate bugs one at a time in a
+  disposable checkout. The runner reports named test failures and collection
+  errors separately.
+- **Acceptance rows** in `ACCEPTANCE_CRITERIA.md` map required behaviours to
   the test that proves it.
 - **An independent reviewer agent** (read-only) reviewed two pieces of work, and its
   findings were fixed with tests:
   - the stored-runs and API work (ADR 0009 §6);
   - the W-7 fix and the classifier plugin (AI_LOG W-18).
-- **Live checks on the deployed service:**
+- **Historical deployed evidence:**
   - the certified runs `dc34a04b` (core 0.1.0) and `494a6424` (core 0.2.0, refusal
     borderline), and the not-certified run `667702c8`;
-  - the two-click path, checked in a browser;
   - CLI exit codes 0, 1 and 2.
+- **Local same-policy examples:** the oracle certifies and the always-answering
+  fixture fails under `rag-release` v2, core 0.3.0. Both use the same test set and
+  configuration. Run `cd backend && .venv/bin/python -m pytest -q tests/integration/test_release_policy_examples.py`.
 
 ## 9. Known limitations
 
@@ -272,6 +296,17 @@ Test set → connector → checks → verdict → report. The diagram is in
 - **The thresholds are fitted to today's bot.** They come from two runs on free
   hosting (ADR 0010).
 - **Fresh LLM calls are not bit-reproducible.** Only the scoring of stored
-  observations is.
+  observations is, with deterministic checks and the same seed and versions.
+  Target revision reflects the warm-up response. Older runs can lack build
+  provenance, and a target may omit it.
+- **Trusted execution.** Checks run inside the evaluator process. The connector
+  timeout does not bound a stalled check. A restart marks unfinished runs
+  interrupted with no stored results or decision.
+- **Review identity and data access.** The operator key is shared and reviewer
+  names are self-declared. A later review on the same content can supersede an
+  earlier one. Reads are public. Checksums address case content under the
+  service's trusted-database-writer assumption.
+- **Corpus and benchmark scope.** The substitute corpus and assignment scope await
+  reviewer confirmation. Chunk IDs are ordinal within a chunker build.
 - **The test set favours BM25,** because the same model that read the documents wrote
   the questions.

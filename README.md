@@ -10,7 +10,7 @@ that caused it and the application's raw answer.
 
 | What | URL |
 |---|---|
-| Dashboard (runs, reports, case evidence, dataset review) | <https://ai-eval-dashboard.onrender.com> |
+| Dashboard (test sets, runs, certification and evidence) | <https://ai-eval-dashboard.onrender.com> |
 | Evaluation API (reads public; writes need the operator key) | <https://ai-eval-api-y9jf.onrender.com>, OpenAPI docs at [`/docs`](https://ai-eval-api-y9jf.onrender.com/docs) |
 | Application under test: the demo RAG bot | <https://clef-rag-bot.onrender.com> (`/health` public; `/query` needs a bearer token) |
 
@@ -22,12 +22,18 @@ sleeps, so the first request can take up to a minute. The database is Neon Postg
 **Option A, the RAG chatbot, in full:**
 - **The bot.** It answers over 38 public policy documents, with a pinned LLM
   (`openai/gpt-4o-mini-2024-07-18` via OpenRouter) writing the answers.
-- **The plugin.** An HTTP connector plus four checks computed in code: context
-  precision@k, context recall, MRR and refusal correctness.
+- **The plugin.** An HTTP connector plus six checks computed in code: document-label
+  precision among returned chunks, document recall at k, MRR at k by document label,
+  pooled refusal correctness and two refusal subgroups.
 - **The test set.** 45 questions, 11 of them unanswerable, reviewed by a person and
   published.
-- **Example runs.** One certified and one not-certified run on the deployed service
-  (below).
+- **Example runs.** Historical live results and a local same-policy pass and fail.
+
+`rag-release` v2 gates document-label retrieval, pooled refusal, p95 latency of
+successful calls after warm-up, and zero errors on the 45-case reference benchmark.
+Semantic answer correctness and passage support are outside this scope. The report
+shows the frozen scope statement, the dataset version actually evaluated and the
+recorded build revisions.
 
 **The core does not know it is evaluating a RAG bot.** Option A lives entirely in
 `backend/app/plugins/rag`, and a test fails the build if the core imports it.
@@ -74,9 +80,9 @@ These come from the deployed service, run
 
 | Check | Verdict | Reason |
 |---|---|---|
-| `context_precision_at_k` | PASS 0.40 | 2 of 5 top-5 chunks come from relevant documents (case minimum 0.2) |
-| `context_recall` | PASS 1.0 | all 1 relevant document(s) retrieved in the top 5 |
-| `mrr` | PASS 1.0 | first relevant chunk at rank 1 |
+| `context_precision_at_k` | PASS 0.40 | 2 of 5 returned chunks came from a labelled document (case minimum 0.2) |
+| `context_recall` | PASS 1.0 | The one labelled document appears in the top five |
+| `mrr` | PASS 1.0 | The first chunk from a labelled document is at rank one |
 | `refusal_correctness` | PASS | answered an answerable question |
 
 **An unanswerable question** ("What is the daily meal per diem when travelling on
@@ -86,12 +92,27 @@ business?"):
 - The three retrieval checks are **NOT_APPLICABLE**, with the reason "there is
   nothing relevant to retrieve". They are not scored 0.
 
-### A certified run and a not-certified run
+For answerable cases, precision divides by the number of returned slots up to k.
+Zero returns score zero. One matching slot gives precision 1.0 and can still miss
+other labelled documents. With at least k returns, only the first k slots count.
+Each chunk ID can earn credit once, at its first occurrence. Repeats occupy slots
+and remain visible in the raw response. A passage from a labelled document can
+lack support for the answer. See [the relevance decision](docs/decisions/0006-option-a-corpus-and-relevance.md).
 
-Both runs use the same bot and the same published question set (`rag-policy-v1` v1).
+Pooled refusal compares the reported refusal flag with answerability, using
+configured refusal phrases when the flag is absent. The 45-case benchmark
+contains 34 answerable and 11 unanswerable cases. The two ungated subgroup rates
+show their own denominators and Wilson intervals. With two missed refusals, the
+pooled 43/45 passes the 0.95 gate while the subgroup reports 9/11.
+
+### Historical deployed runs
+
+Both runs use the same bot and published question set (`rag-policy-v1` v1), with
+different policies and evaluator versions. The p95 gate measures successful
+calls after warm-up.
 
 ```console
-$ EVAL_API_KEY=... ai-eval run --app clef-rag-bot --dataset rag-policy-v1 --policy rag-release
+$ EVAL_API_KEY=... ai-eval run --app clef-rag-bot --dataset rag-policy-v1 --policy rag-release  # historical v1
 waking clef-rag-bot (https://clef-rag-bot.onrender.com/health)
 clef-rag-bot answered HTTP 200
 started run 494a64248c5b43db9866cc42e75431c1 (clef-rag-bot · rag-policy-v1 v1 · rag-release)
@@ -129,18 +150,29 @@ Abridged: the full output also names the dataset checksum and the policy.
 - **The not-certified run, core 0.1.0.** It shows the old point interval 1.000–1.000
   (W-7). Each run's manifest records its core version.
 
-| Run | Policy | Decision |
-|---|---|---|
-| [`494a6424`](https://ai-eval-dashboard.onrender.com/#/runs/494a64248c5b43db9866cc42e75431c1) | `rag-release` v1, the owner's release thresholds | **Certified**, exit 0; refusal borderline |
-| [`667702c8`](https://ai-eval-dashboard.onrender.com/#/runs/667702c8faaf4db086d2b493b79526cd) | `rag-illustrative` v0, the placeholder policy it replaced | **Not certified** on latency, exit 1 |
+| Run | Policy | Core | Decision |
+|---|---|---|---|
+| [`494a6424`](https://ai-eval-dashboard.onrender.com/#/runs/494a64248c5b43db9866cc42e75431c1) | `rag-release` v1 | 0.2.0 | **Certified**, exit 0, refusal borderline |
+| [`667702c8`](https://ai-eval-dashboard.onrender.com/#/runs/667702c8faaf4db086d2b493b79526cd) | `rag-illustrative` v0 | 0.1.0 | **Not certified** on latency, exit 1 |
 
 - **Certified does not mean every case passed.** q23 fails recall in both runs. The
   release gate is on the aggregate, and the report keeps the failing case visible:
   it is two clicks from the runs list.
-- **The not-certified run was judged by the superseded policy.** No run has yet
-  failed `rag-release`.
 - **Exit code 2** means no verdict could be obtained: an unreachable API, a refused
   key, an unknown name, or a run that did not finish in time.
+
+### Local pass and fail under the same policy
+
+Both controls use `rag-release` v2, core 0.3.0, the same 45-case benchmark, seed,
+and check configuration. The label-based oracle certifies. The always-answering
+fixture fails pooled refusal (34/45). These are synthetic target responses.
+
+```bash
+(cd backend && .venv/bin/python -m pytest -q tests/integration/test_release_policy_examples.py)
+```
+
+**Stage 5 live example under v2** is pending an approved deployment and a fresh
+run with recorded revisions.
 
 ## Run it locally
 
@@ -172,8 +204,10 @@ backend/.venv/bin/ai-eval result <run-id>   # the verdict of an existing run; no
 
 A local run needs three things in its API:
 - **a registered application** (`POST /applications`);
-- **a published dataset version:** import, review every case in the dashboard, then
-  publish;
+- **a published dataset version:** use **Create test set** on Runs or import a
+  draft with the CLI script. Review each case in Datasets and publish the version.
+  A review applies to the displayed case revision. A stale review prompts a
+  comparison and a fresh decision;
 - **a policy** from `configs/policies/`.
 
 `docs/DEPLOYMENT.md` covers the deployed set-up step by step.
@@ -209,14 +243,15 @@ observations.
 ## Run the tests
 
 ```bash
-make test           # backend (361; 9 PostgreSQL tests skip without TEST_DATABASE_URL) + demo bot (55)
+make test           # backend and demo bot; PostgreSQL tests need TEST_DATABASE_URL
 make lint           # ruff
-make frontend-test  # dashboard tests (16), type-check and production build
-backend/.venv/bin/python scripts/mutation_check.py   # injects 79 deliberate bugs; every one must be caught
+make frontend-test  # dashboard tests, typecheck and production build
 ```
 
 - **PostgreSQL tests.** They run with `TEST_DATABASE_URL` set to a disposable
-  PostgreSQL database, and passed 9/9 on Neon.
+  PostgreSQL database. The hardening integration suite included all 25 PostgreSQL tests.
+- **Mutation check.** Run `backend/.venv/bin/python scripts/mutation_check.py`
+  in a disposable checkout because it temporarily modifies source files.
 - **CI.** `.github/workflows/ci.yml` runs the backend and dashboard jobs on every
   push.
 - **Requirement coverage.** `docs/ACCEPTANCE_CRITERIA.md` maps every required
@@ -231,7 +266,7 @@ backend/.venv/bin/python scripts/mutation_check.py   # injects 79 deliberate bug
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Module design, contracts, verdict and certification semantics |
 | [docs/REFLECTION.md](docs/REFLECTION.md) | Research and reflection |
 | [AI_LOG.md](AI_LOG.md) | AI tools used, the prompts that mattered, where the AI was wrong and how it was caught |
-| [docs/decisions/](docs/decisions/) | Ten decision records |
+| [docs/decisions/](docs/decisions/) | Architecture decision records |
 | [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md), [docs/ACCEPTANCE_CRITERIA.md](docs/ACCEPTANCE_CRITERIA.md) | The brief as numbered requirements, and the tests that prove them |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | How the three services and the database are deployed |
 | [docs/TASKS.md](docs/TASKS.md) | Progress and open items |

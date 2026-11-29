@@ -116,24 +116,24 @@ interval (e.g. bootstrap AUC). A zero-width one, such as AUC at perfect separati
 is dropped and flagged the same way.
 
 The core also emits `latency_p50_ms` and `latency_p95_ms` (linear-interpolation
-percentiles over successful observations). There is no mean latency anywhere.
+percentiles over successful connector calls after warm-up).
 p95 from fewer than 20 samples is flagged low-confidence, because at that size it
 is close to the maximum.
 
 ## Certification (`certification.py`)
 
-A policy is configuration (YAML in `configs/policies/`), checksummed like a
-dataset:
+A policy is YAML configuration in `configs/policies/`. This excerpt shows two
+gates from `rag-release` v2:
 
 ```yaml
 name: rag-release
-version: "1"
+version: "2"
 max_error_rate: 0.0
 gates:
   - metric: context_recall
-    min: 0.85
+    min: 0.9
   - metric: latency_p95_ms
-    max: 3000
+    max: 5000
 ```
 
 Rules, applied per gate in this order:
@@ -143,19 +143,26 @@ Rules, applied per gate in this order:
 3. No value (nothing applicable) → `INSUFFICIENT_EVIDENCE`, which fails.
 4. Compare the value with `min` / `max` → pass or fail.
 
-A policy must have at least one gate. `validate_policy` rejects gates on metrics
+A policy must have at least one gate and finite bounds. `validate_policy` rejects gates on metrics
 the selected checks cannot produce, before the run starts. A gate whose interval
 straddles its threshold is marked `borderline` (the verdict stays binary, but
 the report says it could flip with more cases). So is a gate whose metric has no
 interval and whose value sits exactly on the bound. Identical mean scores strictly
 inside a bound (all 1.0 against ≥ 0.95, say) are only flagged low-confidence:
 without an interval there is no evidence to call them borderline. `CERTIFIED` only if every gate
-passes. The CLI maps `CERTIFIED` → exit 0 and everything else → exit 1.
+passes. The CLI maps `CERTIFIED` to exit 0 and a completed negative decision to exit 1.
+The v2 policy hashes its scope statement with its thresholds. Policies without
+scope keep their historical checksums. The dashboard displays the frozen scope
+alongside the actual dataset and policy version for the run.
 
 ## Reproducibility
 
 Every run records a manifest: plugin, connector and check versions, dataset
-checksum, case count, connector-config checksum, seed and core version. Core
+checksum, case count, connector-config checksum, seed and core version. Core 0.3.0
+also records the evaluator's deployed revision and the target revision reported
+by its warm-up endpoint. Both services expose `build.revision` in `/health`.
+A null manifest value means the revision was unavailable. Older manifests
+without either field predate revision recording. Core
 0.2.0 changed the intervals (W-7), so the same observations give different
 intervals and flags under 0.1.0 and 0.2.0, and the manifest says which applied.
 Certification decisions record the policy checksum. Guarantees:
@@ -242,21 +249,28 @@ Run FAILED       refused (e.g. checksum mismatch) or crashed: reason, no decisio
 Run INTERRUPTED  still QUEUED/RUNNING when the service started: no results, no decision
 ```
 
+The core snapshots cases before hashing and passes copy-isolated inputs to the
+connector and checks. The connector's JSON is normalized at capture. Every case
+and run check receives its own copy, and persistence uses the canonical
+observation. Checks are trusted in-process code and must terminate promptly.
+The per-call timeout bounds the connector only.
+
 Policies are YAML files in `configs/policies/`, loaded and validated at startup. The
-RAG bot's release policy is `rag-release` v1, with the owner's thresholds (ADR 0010).
+RAG bot's release policy is `rag-release` v2. It retains v1's thresholds and
+adds a frozen scope statement (ADR 0010).
 Superseded policies stay in `configs/policies/superseded/`, which the service does not
 load.
 
 | Endpoint | Purpose |
 |---|---|
-| `GET /health`, `/plugins`, `/policies` | Service status, plugin catalogue, policies with checksums |
+| `GET /health`, `/plugins`, `/policies` | Service status with build revision, plugin catalogue, policies with checksums and scope |
 | `POST /datasets`, `GET /datasets[/{id}]`, `POST /datasets/{id}/drafts` | Datasets and new draft versions |
 | `GET /versions/{id}`, `POST /versions/{id}/cases`, `POST /versions/{id}/publish` | A version with its cases; add cases (generated cases need their generator model); publish |
 | `PATCH /cases/{id}`, `DELETE /cases/{id}`, `POST /cases/{id}/review` | Edit (clears review), delete, approve or reject. A review must send the `content_sha256` it reviewed: 428 if missing, 409 with the current digest if stale (API 0.2.0, ADR 0011) |
 | `POST /applications`, `GET /applications[/{id}]` | Register a target; config keys that look like secrets are refused |
 | `POST /runs` (202), `GET /runs[/{id}]` | Start a run; status, manifest, metrics, decision, `exit_code` |
-| `GET /runs/{id}/results?verdict=&check_id=` | Filtered check results |
-| `GET /runs/{id}/report` | Decision, gates, metrics, then every FAIL/ERROR with its reason and `observation_url` |
+| `GET /runs/{id}/results?verdict=&check_id=&case_key=` | Filtered check results. A null case key denotes a run-level check |
+| `GET /runs/{id}/report` | Decision, frozen policy scope, gates, metrics, then every FAIL/ERROR with its reason, evidence and case observation URL where available |
 | `GET /runs/{id}/observations/{case_key}` | What the target returned for one case (the second click, R-12) |
 
 Every write needs `Authorization: Bearer <EVAL_API_KEY>`; reads are open.
@@ -276,15 +290,17 @@ and keeps only in the tab's `sessionStorage`.
 
 | Page | What it shows |
 |---|---|
-| Runs `#/runs` | Every run with status, decision and exit code; a form to start a run (operator key) |
-| Run report `#/runs/<id>` | Decision and exit code; each release gate with observed value, 95% interval, threshold, borderline / low-confidence flags and reason; **every FAIL and ERROR with its cause**; metrics with verdict counts; warm-up; manifest |
-| Case evidence `#/runs/<id>/cases/<key>` | The case (question, expected, reviewer); every check's verdict, reason and evidence; exactly what the application returned (answer, retrieved chunks in rank order, latency, error); the raw stored observation |
+| Runs `#/runs` | Run history, application selection, compatible published versions, policy selection and creation of draft test sets |
+| Run report `#/runs/<id>` | Decision, scope, evaluated dataset, build revisions, gates, confidence intervals, all failures and an on-demand run-level check list |
+| Case evidence `#/runs/<id>/cases/<key>` | Reviewed case revision, check verdicts and evidence, raw stored observation, and ranked retrieval with document labels where applicable |
 | Datasets `#/datasets` | Datasets and versions with review counts and checksums |
-| Version `#/versions/<id>` | The review screen: approve or reject each case by name (a rejection needs a note), then publish; a published version shows its checksum and offers no controls |
+| Version `#/versions/<id>` | Review the displayed case revision, compare old and new content after a stale decision, and publish the reviewed version with its checksum |
 
 **R-12, two clicks.** From the runs list:
 1. **Open a run.** Its report lists each failing case with its cause.
-2. **Open the case.** Its page shows the evidence behind that cause.
+2. **Open the case.** Its page shows the evidence behind that cause. Run-level
+   failures open their stored evidence and observation reference directly in
+   the report.
 
 `frontend/src/test/pages.test.tsx` walks exactly this path.
 
@@ -368,7 +384,7 @@ Anything other than 0 should block a release.
 data/testsets/rag-policy-v1.jsonl ──► core orchestrator ──► HttpRagConnector ──HTTP──► rag_demo (/query)
                                               │                                        BM25 over
                                               ▼                                        data/corpus/clef-handbook
-                       context_precision_at_k · context_recall · mrr · refusal_correctness
+                         document-label retrieval and refusal checks
 ```
 
 **Contract** (`backend/app/plugins/rag/schemas.py`). Any endpoint that accepts
@@ -379,10 +395,19 @@ fields are kept in the raw observation. Test cases carry
 
 | Check | Aggregation | Per case | Not applicable when |
 |-------|-------------|----------|---------------------|
-| `context_precision_at_k` | mean score | relevant chunks in top k / chunks returned (≤ k); pass ≥ 0.2 | question is unanswerable |
-| `context_recall` | mean score | relevant documents found in top k / relevant documents; pass = 1.0 | question is unanswerable |
-| `mrr` | mean score | 1 / rank of first relevant chunk in top k (0 if none); pass ≥ 0.5 | question is unanswerable |
-| `refusal_correctness` | pass rate | answers answerable, refuses unanswerable; uses `refused` flag, else refusal phrases | never |
+| `context_precision_at_k` | mean score | Document-label matches among returned slots (at most k), passing at ≥ 0.2 | Unanswerable question |
+| `context_recall` | mean score | Labelled documents found in the top k divided by labelled documents, passing at 1.0 | Unanswerable question |
+| `mrr` | mean score | Reciprocal rank of the first chunk from a labelled document at k, zero if absent, passing at ≥ 0.5 | Unanswerable question |
+| `refusal_correctness` | pass rate | Pooled across both groups. Uses `refused` when present, otherwise refusal phrases | Never |
+| `refusal_on_answerable` | pass rate | Non-refusal on answerable questions (ungated) | Unanswerable question |
+| `refusal_on_unanswerable` | pass rate | Refusal on unanswerable questions (ungated) | Answerable question |
+
+For answerable cases, zero returned slots give zero precision, one matching return
+gives 1.0, and at least k returns use the first k slots. Only the first occurrence
+of an ID can earn credit. Later repeats keep their slots, and the stored observation
+keeps the original order. Conflicting identities and blank non-refusals produce
+connector errors. Retrieval measures document membership, and the policy gates
+exclude passage support and semantic answer correctness.
 
 Per-case pass thresholds and `k` are set per run in `check_config`; release
 thresholds on the aggregated metrics live in the certification policy.
