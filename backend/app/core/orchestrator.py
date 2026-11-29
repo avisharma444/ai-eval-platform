@@ -39,7 +39,9 @@ from app.core.exceptions import RunConfigurationError
 from app.core.hashing import dataset_checksum, sha256_of
 from app.core.registry import RESERVED_METRIC_IDS, PluginRegistry
 
-CORE_VERSION = "0.2.0"  # 0.2.0: Wilson intervals, zero-width intervals not reported (W-7)
+# 0.3.0: evidence isolation (AUD-006), finite gate bounds (AUD-007), policy scope,
+# and manifest build revisions (AUD-008).
+CORE_VERSION = "0.3.0"
 
 
 class RunSpec(BaseModel):

@@ -257,9 +257,10 @@ async def test_latency_is_measured_by_the_core():
     assert all("latency" not in o.payload for o in result.observations)
 
 
-def test_the_manifest_records_the_core_version_that_changed_aggregation():
-    """W-7 changed the intervals the same observations produce, so a run's manifest must
-    say which core produced it (invariant 14)."""
+async def test_the_manifest_records_the_core_version_for_evidence_isolation_and_provenance():
+    """The manifest identifies the core that produced the evidence (invariant 14)."""
     from app.core.orchestrator import CORE_VERSION
 
-    assert CORE_VERSION == "0.2.0"
+    result = await run_evaluation(make_spec(), make_registry())
+
+    assert result.manifest.core_version == CORE_VERSION == "0.3.0"
