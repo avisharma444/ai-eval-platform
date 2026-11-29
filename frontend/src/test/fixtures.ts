@@ -85,6 +85,7 @@ export function caseRecord(key: string, status: Case["review"]["status"] = "UNRE
     input: { question: `Question ${key}?` },
     expected: { answerable: true, relevant_doc_ids: ["working-remotely"], reference_answer: `Answer ${key}` },
     metadata: { kind: "single-doc" },
+    content_sha256: `sha256:digest-of-${key}`,
     origin: "GENERATED",
     generator: { model: "claude-opus-5-5" },
     review: { status, by: status === "UNREVIEWED" ? null : "Avi Sharma", at: null, note: null },

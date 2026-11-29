@@ -10,6 +10,15 @@ Rules (R-03, R-04):
 - Published versions refuse every change. Changes happen in a new draft, which
   starts as a copy of the latest published version.
 - Only published versions can be run, and the run re-verifies the checksum.
+- A review names the content it reviewed: the `content_digest` the reviewer was shown.
+  It applies only while that is still the case's content (AUD-001, ADR 0011).
+
+Concurrency (AUD-002, ADR 0011): every draft change (add, edit, delete, review) and
+publish first locks the version row (`SELECT ... FOR UPDATE`), then re-reads from the
+database whatever it judges. So they run one at a time per version, each sees what the
+one before it committed, and nothing is trusted from a session's cache. The lock lasts
+until the caller's transaction ends. SQLite has no row locks; there the re-read still
+applies, but concurrent requests are not serialised (single-user and tests only).
 
 Functions flush but never commit; the caller owns the transaction.
 """
@@ -24,7 +33,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.contracts import TestCase
-from app.core.hashing import canonical_json, dataset_checksum
+from app.core.hashing import canonical_json, dataset_checksum, sha256_of
 from app.persistence.database import utcnow
 from app.persistence.models import (
     CaseOrigin,
@@ -34,7 +43,13 @@ from app.persistence.models import (
     TestCaseRecord,
     VersionStatus,
 )
-from app.services.errors import ConflictError, InvalidInputError, NotFoundError
+from app.services.errors import (
+    ConflictError,
+    InvalidInputError,
+    NotFoundError,
+    PreconditionRequiredError,
+    StaleReviewError,
+)
 
 _UNSET: Any = object()
 
@@ -79,6 +94,72 @@ def to_core_case(record: TestCaseRecord) -> TestCase:
     """The content the core sees and the checksum covers. Review metadata is not content."""
     return TestCase(id=record.case_key, input=record.input, expected=record.expected,
                     metadata=record.meta or {})
+
+
+def _require_finite(**content: Any) -> None:
+    """JSON has no NaN or infinity, and the digest would read them as null, so a review
+    of {"x": null} would also cover {"x": inf} (ADR 0011). PostgreSQL's JSONB refuses
+    them anyway; SQLite would store them."""
+    try:
+        canonical_json(content)
+    except ValueError:
+        raise InvalidInputError(
+            "case content must use finite numbers only: NaN and infinity are not JSON"
+        ) from None
+
+
+def content_digest(record: TestCaseRecord) -> str:
+    """`sha256:<hex>` of the case's content: exactly the per-case object the dataset
+    checksum hashes (case key, input, expected, metadata). A review must name it."""
+    return sha256_of(to_core_case(record).model_dump(mode="json"))
+
+
+# -- the version row lock --------------------------------------------------------
+
+
+def _lock_version(session: Session, version_id: str) -> DatasetVersion:
+    """Lock the version row until the transaction ends, and reload it from the database.
+
+    Every draft change and publish starts here, so they are serialised per version. Once
+    the lock is held, every later statement sees what the previous holder committed
+    (READ COMMITTED). `populate_existing` replaces anything this session cached earlier,
+    and the cases collection is expired so it is re-read on next use.
+    """
+    version = session.scalars(
+        select(DatasetVersion).where(DatasetVersion.id == version_id).with_for_update()
+        .execution_options(populate_existing=True)
+    ).one_or_none()
+    if version is None:
+        raise NotFoundError(f"dataset version '{version_id}' not found")
+    session.expire(version, ["cases"])
+    return version
+
+
+def _stored_cases(session: Session, version: DatasetVersion) -> list[TestCaseRecord]:
+    """The version's cases as stored now, in dataset order. Call with the lock held."""
+    return list(session.scalars(
+        select(TestCaseRecord).where(TestCaseRecord.version_id == version.id)
+        .order_by(TestCaseRecord.position, TestCaseRecord.case_key)
+        .execution_options(populate_existing=True)
+    ))
+
+
+def _locked_case(session: Session, case_id: str) -> tuple[DatasetVersion, TestCaseRecord]:
+    """Lock the case's version, then reload the case as stored now."""
+    version_id = session.scalar(
+        select(TestCaseRecord.version_id).where(TestCaseRecord.id == case_id))
+    if version_id is None:
+        raise NotFoundError(f"test case '{case_id}' not found")
+    version = _lock_version(session, version_id)
+    case = session.scalars(
+        select(TestCaseRecord).where(TestCaseRecord.id == case_id)
+        .execution_options(populate_existing=True)
+    ).one_or_none()
+    if case is None:  # deleted while this request waited for the lock
+        raise NotFoundError(f"test case '{case_id}' not found")
+    if case.version_id != version_id:  # moved; never done by this service
+        raise ConflictError(f"test case '{case_id}' changed version; reload and retry")
+    return version, case
 
 
 # -- datasets and versions -----------------------------------------------------
@@ -146,14 +227,15 @@ def add_case(
     origin: CaseOrigin = CaseOrigin.MANUAL,
     generator: dict[str, Any] | None = None,
 ) -> TestCaseRecord:
-    version = get_version(session, version_id)
+    version = _lock_version(session, version_id)
     _draft_only(version, "add a case")
     if not _CASE_KEY.fullmatch(case_key):
         raise InvalidInputError(
             f"case key {case_key!r} is not allowed: use 1-200 letters, digits, '.', '_' or "
             "'-', starting with a letter or digit")
-    if any(c.case_key == case_key for c in version.cases):
+    if any(c.case_key == case_key for c in _stored_cases(session, version)):
         raise ConflictError(f"case key '{case_key}' already exists in version {version.number}")
+    _require_finite(input=input, expected=expected, metadata=metadata)
     record = TestCaseRecord(
         case_key=case_key, position=_next_position(session, version_id), input=input,
         expected=expected, meta=metadata or {}, origin=origin, generator=generator,
@@ -191,8 +273,11 @@ def update_case(
     expected: dict[str, Any] | None = _UNSET,
     metadata: dict[str, Any] = _UNSET,
 ) -> TestCaseRecord:
-    case = get_case(session, case_id)
-    _draft_only(case.version, "edit a case")
+    version, case = _locked_case(session, case_id)
+    _draft_only(version, "edit a case")
+    _require_finite(**{name: value for name, value in
+                       (("input", input), ("expected", expected), ("metadata", metadata))
+                       if value is not _UNSET})
     before = canonical_json(to_core_case(case).model_dump(mode="json"))
     if input is not _UNSET:
         case.input = input
@@ -208,8 +293,8 @@ def update_case(
 
 
 def delete_case(session: Session, case_id: str) -> None:
-    case = get_case(session, case_id)
-    _draft_only(case.version, "delete a case")
+    version, case = _locked_case(session, case_id)
+    _draft_only(version, "delete a case")
     session.delete(case)
     session.flush()
 
@@ -221,13 +306,29 @@ def review_case(
     reviewer: str,
     decision: ReviewStatus,
     note: str | None = None,
+    content_sha256: str | None,
 ) -> TestCaseRecord:
+    """Approve or reject the content the reviewer saw, named by its `content_sha256`.
+
+    Checked in this order, with the version locked: the case exists, its version is a
+    draft, a digest was sent, and it is exactly the digest of the stored content. A stale
+    digest changes nothing and raises `StaleReviewError` carrying the current digest.
+    """
     if decision not in (ReviewStatus.APPROVED, ReviewStatus.REJECTED):
         raise InvalidInputError("a review decision is APPROVED or REJECTED")
     if not reviewer.strip():
         raise InvalidInputError("a review needs the reviewer's name")
-    case = get_case(session, case_id)
-    _draft_only(case.version, "review a case")
+    version, case = _locked_case(session, case_id)
+    _draft_only(version, "review a case")
+    if content_sha256 is None or not content_sha256.strip():
+        raise PreconditionRequiredError(
+            "a review must name the content it reviewed: send the case's content_sha256 "
+            "as it was shown to the reviewer")
+    current = content_digest(case)
+    if content_sha256 != current:
+        raise StaleReviewError(
+            f"case '{case.case_key}' changed after it was loaded for review; nothing was "
+            "recorded. Reload it and review the current content.", current_sha256=current)
     case.review_status = decision
     case.reviewed_by = reviewer.strip()
     case.reviewed_at = utcnow()
@@ -240,14 +341,17 @@ def review_case(
 
 
 def publish(session: Session, version_id: str, *, publisher: str) -> DatasetVersion:
-    version = get_version(session, version_id)
+    """Freeze a draft whose stored cases are all approved, with the checksum of exactly
+    those cases. Judged and hashed from rows re-read under the version lock."""
+    version = _lock_version(session, version_id)
     _draft_only(version, "publish")
     if not publisher.strip():
         raise InvalidInputError("publishing needs the publisher's name")
-    if not version.cases:
+    cases = _stored_cases(session, version)
+    if not cases:
         raise ConflictError(f"version {version.number} has no cases to publish")
-    unreviewed = [c.case_key for c in version.cases if c.review_status is ReviewStatus.UNREVIEWED]
-    rejected = [c.case_key for c in version.cases if c.review_status is ReviewStatus.REJECTED]
+    unreviewed = [c.case_key for c in cases if c.review_status is ReviewStatus.UNREVIEWED]
+    rejected = [c.case_key for c in cases if c.review_status is ReviewStatus.REJECTED]
     if unreviewed or rejected:
         problems = []
         if unreviewed:
@@ -258,7 +362,7 @@ def publish(session: Session, version_id: str, *, publisher: str) -> DatasetVers
             f"cannot publish version {version.number}: {'; '.join(problems)}. "
             "Every case must be approved by a reviewer; fix or delete rejected cases."
         )
-    version.checksum = dataset_checksum(to_core_case(c) for c in version.cases)
+    version.checksum = dataset_checksum(to_core_case(c) for c in cases)
     version.status = VersionStatus.PUBLISHED
     version.published_at = utcnow()
     version.published_by = publisher.strip()

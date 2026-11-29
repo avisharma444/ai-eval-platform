@@ -52,7 +52,8 @@ def published_version(db, *, plugin_id="lookup", name="lookup-set") -> str:
         for i, (question, answer) in enumerate(QA):
             case = datasets.add_case(s, version.id, case_key=f"c{i:02d}",
                                      input={"text": question}, expected={"answer": answer})
-            datasets.review_case(s, case.id, reviewer="Reviewer", decision=ReviewStatus.APPROVED)
+            datasets.review_case(s, case.id, reviewer="Reviewer", decision=ReviewStatus.APPROVED,
+                                 content_sha256=datasets.content_digest(case))
         datasets.publish(s, version.id, publisher="Reviewer")
         s.commit()
         return version.id

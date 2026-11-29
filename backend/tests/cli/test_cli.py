@@ -61,7 +61,8 @@ def published(client, name="lookup-set", cases=QA) -> str:
         for i, (q, a) in enumerate(cases)]}).json()
     for case in added:
         client.post(f"/cases/{case['id']}/review", headers=AUTH,
-                    json={"reviewer": "Reviewer", "decision": "APPROVED"})
+                    json={"reviewer": "Reviewer", "decision": "APPROVED",
+                          "content_sha256": case["content_sha256"]}).raise_for_status()
     client.post(f"/versions/{version_id}/publish", headers=AUTH, json={"publisher": "Reviewer"})
     return version_id
 

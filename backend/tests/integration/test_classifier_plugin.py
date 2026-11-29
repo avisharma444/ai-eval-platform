@@ -67,7 +67,8 @@ def publish(client, cases, name="applicants") -> None:
                         json={"cases": cases}).json()
     for case in added:
         client.post(f"/cases/{case['id']}/review", headers=AUTH,
-                    json={"reviewer": "Reviewer", "decision": "APPROVED"})
+                    json={"reviewer": "Reviewer", "decision": "APPROVED",
+                          "content_sha256": case["content_sha256"]}).raise_for_status()
     assert client.post(f"/versions/{version_id}/publish", headers=AUTH,
                        json={"publisher": "Reviewer"}).status_code == 200
 

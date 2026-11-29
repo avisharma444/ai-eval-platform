@@ -1,6 +1,8 @@
 """The REST API: the dataset lifecycle and runs over HTTP, with an operator key on every
 write. Reads stay open so a reviewer can follow a report without an account."""
 
+import hashlib
+import json
 import os
 
 import pytest
@@ -53,13 +55,37 @@ def published_version(client, cases=QA) -> str:
                   for i, (q, a) in enumerate(cases)]})
     assert added.status_code == 201
     for case in added.json():
-        reviewed = client.post(f"/cases/{case['id']}/review", headers=AUTH,
-                               json={"reviewer": "Avi", "decision": "APPROVED"})
+        reviewed = review(client, case)
         assert reviewed.status_code == 200
     published = client.post(f"/versions/{version_id}/publish", headers=AUTH,
                             json={"publisher": "Avi"})
     assert published.status_code == 200, published.text
     return version_id
+
+
+def review(client, case, decision="APPROVED", *, digest=None, note=None):
+    """Review `case` as shown in an earlier reply, echoing its digest unless told otherwise."""
+    return client.post(f"/cases/{case['id']}/review", headers=AUTH, json={
+        "reviewer": "Avi", "decision": decision, "note": note,
+        "content_sha256": case["content_sha256"] if digest is None else digest})
+
+
+def draft_case(client, case_input=None) -> tuple[str, dict]:
+    dataset = client.post("/datasets", json={"name": "d", "plugin_id": "lookup"},
+                          headers=AUTH).json()
+    version_id = dataset["versions"][0]["id"]
+    [case] = client.post(f"/versions/{version_id}/cases", headers=AUTH, json={"cases": [
+        {"case_key": "c00", "input": case_input or {"text": "x"}}]}).json()
+    return version_id, case
+
+
+def digest_of(case: dict) -> str:
+    """The case digest, computed here independently of the service: SHA-256 of canonical
+    JSON (sorted keys, no whitespace) of {id, input, expected, metadata}."""
+    content = {"id": case["case_key"], "input": case["input"], "expected": case["expected"],
+               "metadata": case["metadata"]}
+    text = json.dumps(content, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return "sha256:" + hashlib.sha256(text.encode()).hexdigest()
 
 
 def application(client, answers=ANSWERS, name="lookup-target") -> str:
@@ -181,8 +207,7 @@ def test_editing_a_case_clears_its_review(client):
     version_id = dataset["versions"][0]["id"]
     [case] = client.post(f"/versions/{version_id}/cases", headers=AUTH,
                          json={"cases": [{"case_key": "c00", "input": {"text": "x"}}]}).json()
-    client.post(f"/cases/{case['id']}/review", headers=AUTH,
-                json={"reviewer": "Avi", "decision": "APPROVED"})
+    assert review(client, case).status_code == 200
 
     edited = client.patch(f"/cases/{case['id']}", headers=AUTH, json={"input": {"text": "y"}})
 
@@ -211,6 +236,105 @@ def test_a_new_draft_copies_the_published_version(client):
     assert draft.status_code == 201
     assert draft.json()["number"] == 2 and draft.json()["status"] == "DRAFT"
     assert len(client.get(f"/versions/{draft.json()['id']}").json()["cases"]) == len(QA)
+
+
+# -- a review names the content it reviewed (AUD-001, ADR 0011) ----------------------
+
+
+def test_every_case_read_carries_the_digest_of_its_stored_content(client):
+    version_id, added = draft_case(client, {"text": "ünïcödé ✓", "n": 1.5})
+    listed = client.get(f"/versions/{version_id}").json()["cases"][0]
+    edited = client.patch(f"/cases/{added['id']}", headers=AUTH,
+                          json={"metadata": {"kind": "edited"}}).json()
+    reviewed = review(client, edited).json()
+
+    assert added["content_sha256"] == listed["content_sha256"] == digest_of(listed)
+    assert edited["content_sha256"] == reviewed["content_sha256"] == digest_of(edited)
+    assert edited["content_sha256"] != added["content_sha256"]
+
+
+@pytest.mark.parametrize("body", [{}, {"content_sha256": None}, {"content_sha256": ""},
+                                  {"content_sha256": "  "}],
+                         ids=["missing", "null", "empty", "blank"])
+def test_a_review_without_the_digest_is_428_and_records_nothing(client, body):
+    version_id, case = draft_case(client)
+
+    response = client.post(f"/cases/{case['id']}/review", headers=AUTH,
+                           json={"reviewer": "Avi", "decision": "APPROVED", **body})
+
+    assert response.status_code == 428
+    assert "content_sha256" in response.json()["detail"]
+    assert client.get(f"/versions/{version_id}").json()["cases"][0]["review"]["status"] == \
+        "UNREVIEWED"
+
+
+@pytest.mark.parametrize("decision", ["APPROVED", "REJECTED"])
+def test_a_stale_review_is_409_with_the_current_digest_and_a_fresh_one_is_recorded(client,
+                                                                                   decision):
+    version_id, _ = draft_case(client)
+    stale = client.get(f"/versions/{version_id}").json()["cases"][0]  # the reviewer's view
+    edited = client.patch(f"/cases/{stale['id']}", headers=AUTH,
+                          json={"input": {"text": "edited meanwhile"}}).json()
+
+    refused = review(client, stale, decision, note="checked")
+
+    assert refused.status_code == 409
+    assert refused.json()["content_sha256"] == edited["content_sha256"]
+    assert "changed after it was loaded" in refused.json()["detail"]
+    current = client.get(f"/versions/{version_id}").json()["cases"][0]
+    assert current["review"] == {"status": "UNREVIEWED", "by": None, "at": None, "note": None}
+    assert client.post(f"/versions/{version_id}/publish", headers=AUTH,
+                       json={"publisher": "Avi"}).status_code == 409
+
+    fresh = review(client, current, decision, note="checked")
+
+    assert fresh.status_code == 200 and fresh.json()["review"]["status"] == decision
+    published = client.post(f"/versions/{version_id}/publish", headers=AUTH,
+                            json={"publisher": "Avi"})
+    assert published.status_code == (200 if decision == "APPROVED" else 409)
+
+
+def test_the_audit_sequence_a_replayed_approval_does_not_cover_an_edit(client):
+    """AUD-001 as found: approve, edit (clears it), replay the first approval."""
+    version_id, case = draft_case(client)
+    assert review(client, case).status_code == 200
+    client.patch(f"/cases/{case['id']}", headers=AUTH, json={"input": {"text": "edited"}})
+
+    assert review(client, case).status_code == 409
+    publish = client.post(f"/versions/{version_id}/publish", headers=AUTH,
+                          json={"publisher": "Avi"})
+    assert publish.status_code == 409 and "unreviewed" in publish.json()["detail"]
+
+
+def test_review_refusals_come_in_order_unknown_then_published_then_missing_digest(client):
+    assert client.post("/cases/missing/review", headers=AUTH,
+                       json={"reviewer": "Avi", "decision": "APPROVED"}).status_code == 404
+    version_id = published_version(client, QA[:1])
+    case = client.get(f"/versions/{version_id}").json()["cases"][0]
+
+    for digest in ("", case["content_sha256"]):
+        response = review(client, case, "REJECTED", digest=digest)
+        assert response.status_code == 409, digest
+        assert "published" in response.json()["detail"]
+        assert "content_sha256" not in response.json()
+
+
+def test_a_case_with_a_non_finite_number_is_422(client):
+    version_id, case = draft_case(client)
+    raw = {"Content-Type": "application/json", **AUTH}
+
+    added = client.post(f"/versions/{version_id}/cases", headers=raw, content=(
+        '{"cases": [{"case_key": "c01", "input": {"x": NaN}}]}'))
+    edited = client.patch(f"/cases/{case['id']}", headers=raw,
+                          content='{"input": {"x": Infinity}}')
+
+    assert (added.status_code, edited.status_code) == (422, 422)
+    assert "finite" in added.json()["detail"] and "finite" in edited.json()["detail"]
+
+
+def test_the_api_version_says_the_review_contract_changed(client):
+    assert client.get("/health").json()["version"] == "0.2.0"
+    assert client.get("/openapi.json").json()["info"]["version"] == "0.2.0"
 
 
 # -- what the API refuses -----------------------------------------------------------

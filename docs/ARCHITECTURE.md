@@ -186,9 +186,28 @@ Dataset ──< DatasetVersion (number, DRAFT | PUBLISHED, checksum) ──< Tes
 - A review is APPROVED or REJECTED by a named reviewer, with time and note.
   Any change to a case's content (input, expected, metadata) clears its review;
   an edit that changes nothing does not.
-- Publish requires at least one case, none UNREVIEWED and none REJECTED. It stores
-  `dataset_checksum()` over the content only (review metadata and position are not
-  content) and freezes the version.
+- **A review names the content it reviewed (ADR 0011).**
+  - Every case the API returns has `content_sha256`: the SHA-256 of `{id, input,
+    expected, metadata}`, the same per-case object the dataset checksum hashes. It is
+    computed from the stored row, because JSONB can rewrite numbers. After a write, the
+    row is re-read before the commit, while the lock is held.
+  - Case content must use finite numbers: NaN and infinity are refused (422), because
+    the digest would read them as `null`.
+  - The review request must send it back:
+    - a missing or blank digest gives 428;
+    - a different digest gives 409 with the current digest, and nothing is recorded.
+  - The comparison is exact.
+- **One lock protocol (ADR 0011).**
+  - Add, edit, delete, review and publish each first lock the version row
+    (`SELECT … FOR UPDATE`).
+  - Each then re-reads from the database what it judges, never a session's cache.
+  - So on PostgreSQL they run one at a time per version, and each sees what the previous
+    one committed.
+  - SQLite has no row locks, so there only the re-read applies.
+- Publish requires at least one case, none UNREVIEWED and none REJECTED, judged on the
+  cases re-read under the lock. It stores `dataset_checksum()` over the content of those
+  same rows only (review metadata and position are not content) and freezes the
+  version.
 - A published version refuses every change, enforced twice:
   1. the service raises `ConflictError` before touching anything;
   2. a `before_flush` guard (`persistence/guards.py`) raises
@@ -233,7 +252,7 @@ load.
 | `GET /health`, `/plugins`, `/policies` | Service status, plugin catalogue, policies with checksums |
 | `POST /datasets`, `GET /datasets[/{id}]`, `POST /datasets/{id}/drafts` | Datasets and new draft versions |
 | `GET /versions/{id}`, `POST /versions/{id}/cases`, `POST /versions/{id}/publish` | A version with its cases; add cases (generated cases need their generator model); publish |
-| `PATCH /cases/{id}`, `DELETE /cases/{id}`, `POST /cases/{id}/review` | Edit (clears review), delete, approve or reject |
+| `PATCH /cases/{id}`, `DELETE /cases/{id}`, `POST /cases/{id}/review` | Edit (clears review), delete, approve or reject. A review must send the `content_sha256` it reviewed: 428 if missing, 409 with the current digest if stale (API 0.2.0, ADR 0011) |
 | `POST /applications`, `GET /applications[/{id}]` | Register a target; config keys that look like secrets are refused |
 | `POST /runs` (202), `GET /runs[/{id}]` | Start a run; status, manifest, metrics, decision, `exit_code` |
 | `GET /runs/{id}/results?verdict=&check_id=` | Filtered check results |
