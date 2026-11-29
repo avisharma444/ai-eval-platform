@@ -1,0 +1,3 @@
+source/german.data -text
+artifacts/*.json text eol=lf
+credit_demo/models/*.json text eol=lf
