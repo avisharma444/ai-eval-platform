@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from app.core.aggregation import MetricResult, wilson_interval
-from app.core.certification import certify, validate_policy
+from app.core.certification import CertificationPolicy, certify, validate_policy
 from app.core.enums import Aggregation, CertificationStatus, GateStatus, Verdict
 from app.core.orchestrator import available_metric_ids
 from app.plugins import build_registry
@@ -14,8 +14,11 @@ from app.services.policies import DEFAULT_POLICY_DIR, PolicyConfigError, load_po
 
 SUPERSEDED = DEFAULT_POLICY_DIR / "superseded"
 DEPLOYED_RUN = Path(__file__).resolve().parents[1] / "fixtures" / "deployed_run_metrics.json"
-RELEASE_CHECKSUM = (  # pinned: a change to any threshold must be deliberate
+AUDIT_BASELINE = DEFAULT_POLICY_DIR.parents[1] / ".plans/audit/evidence/baseline.json"
+RELEASE_V1_CHECKSUM = (
     "sha256:ebd7156cffa1dccc05f6fb62e5d4e1339de3f4c7c2cc48c7ae35d9fd73785d1f")
+RELEASE_V2_CHECKSUM = (  # pinned: threshold and scope changes change the policy identity
+    "sha256:75600b5302f35b392b8d50b3e0e6ef87f482da74f84547d753156c295808dbda")
 
 
 def test_the_shipped_rag_policy_loads_and_gates_only_metrics_the_rag_checks_produce():
@@ -73,15 +76,26 @@ def test_the_superseded_rag_policy_keeps_the_checksum_every_earlier_run_used():
 
 
 def test_the_service_offers_only_the_release_policy_not_the_superseded_one():
-    """The illustrative policy stays for comparing earlier runs, but a run started from the
-    dashboard or the CLI must not be judged by thresholds the owner has replaced."""
-    assert set(load_policies(DEFAULT_POLICY_DIR)) == {"rag-release"}
+    assert {name: policy.version for name, policy in load_policies(DEFAULT_POLICY_DIR).items()} == {
+        "rag-release": "2",
+    }
+
+
+def test_the_superseded_release_v1_keeps_its_checksum_and_thresholds():
+    v1 = load_policies(SUPERSEDED)["rag-release"]
+    v2 = load_policies(DEFAULT_POLICY_DIR)["rag-release"]
+
+    assert v1.version == "1"
+    assert v1.scope is None
+    assert v1.checksum == RELEASE_V1_CHECKSUM
+    assert v2.gates == v1.gates
+    assert v2.max_error_rate == v1.max_error_rate
 
 
 def test_the_release_policy_has_exactly_the_owner_s_thresholds():
     policy = load_policies(DEFAULT_POLICY_DIR)["rag-release"]
 
-    assert policy.version == "1"
+    assert policy.version == "2"
     assert policy.max_error_rate == 0.0
     assert {g.metric: (g.min, g.max) for g in policy.gates} == {
         "context_precision_at_k": (0.4, None),
@@ -90,8 +104,8 @@ def test_the_release_policy_has_exactly_the_owner_s_thresholds():
         "refusal_correctness": (0.95, None),
         "latency_p95_ms": (None, 5000),
     }
-    assert policy.checksum == RELEASE_CHECKSUM
-
+    assert policy.scope
+    assert policy.checksum == RELEASE_V2_CHECKSUM
 
 
 def deployed_run() -> dict[str, MetricResult]:
@@ -118,16 +132,59 @@ def with_value(metrics, metric_id, value, **changes):
     return {**metrics, metric_id: metrics[metric_id].model_copy(update={"value": value, **changes})}
 
 
+def audited_certified_run():
+    return json.loads(AUDIT_BASELINE.read_text())["historical_live"]["runs"]["certified-run"]
+
+
+def audited_certified_metrics(run):
+    metrics = deployed_run()
+    for metric_id, recorded in run["metrics"].items():
+        metric = metrics[metric_id]
+        interval = metric.interval
+        if interval is not None:
+            low, high = recorded["interval"]
+            interval = interval.model_copy(update={"low": low, "high": high})
+        metrics[metric_id] = metric.model_copy(update={
+            "value": recorded["value"], "interval": interval,
+        })
+    return metrics
+
+
 def test_the_release_policy_certifies_the_deployed_bot_with_only_refusal_borderline():
     """45/45 refusals cannot rule out a true rate of about 0.92 (Wilson), so the 0.95 gate
     passes but is borderline. Every retrieval gate sits below its interval (ADR 0010)."""
-    decision = certify(deployed_run(), load_policies(DEFAULT_POLICY_DIR)["rag-release"])
+    recorded = audited_certified_run()  # 494a6424, already scored with Wilson intervals.
+    decision = certify(
+        audited_certified_metrics(recorded), load_policies(DEFAULT_POLICY_DIR)["rag-release"],
+    )
 
     assert decision.status is CertificationStatus.CERTIFIED
     assert decision.reasons == []
     assert [g.metric for g in decision.gates if g.borderline] == ["refusal_correctness"]
     refusal = next(g for g in decision.gates if g.metric == "refusal_correctness")
     assert refusal.interval.low == pytest.approx(0.9213, abs=1e-4)
+
+
+def test_a_historical_policy_snapshot_replays_its_stored_decision_and_checksum():
+    recorded = audited_certified_run()
+    snapshot = {
+        "name": "rag-release",
+        "version": "1",
+        "max_error_rate": 0.0,
+        "gates": [{"metric": name, "min": gate["min"], "max": gate["max"]}
+                  for name, gate in recorded["gates"].items()],
+    }
+
+    decision = certify(
+        audited_certified_metrics(recorded), CertificationPolicy.model_validate(snapshot),
+    )
+
+    assert decision.status.value == recorded["decision"]
+    assert decision.policy_checksum == recorded["policy_checksum"] == RELEASE_V1_CHECKSUM
+    assert [(gate.metric, gate.status is GateStatus.PASS, gate.borderline)
+            for gate in decision.gates] == [
+        (name, gate["pass"], gate["borderline"]) for name, gate in recorded["gates"].items()
+    ]
 
 
 def test_the_superseded_policy_does_not_certify_the_same_run_on_latency():

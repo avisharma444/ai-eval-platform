@@ -90,6 +90,22 @@ def test_a_certified_run_exits_0_and_says_where_the_report_is(client, key, capsy
     assert code == 0
     assert "CERTIFIED" in out and "NOT CERTIFIED" not in out
     assert "#/runs/" in out  # the dashboard link
+    assert "  scope:" not in out
+
+
+def test_report_prints_the_policy_scope_under_the_policy_line(capsys):
+    scope = "Certifies the measured checks."
+    run = {
+        "id": "run-id", "status": "COMPLETED", "exit_code": 0, "failure_reason": None,
+        "application": {"name": "target"},
+        "dataset": {"name": "cases", "number": 1, "checksum": "sha256:fixture"},
+        "policy": {"name": "rag-release", "version": "2", "scope": scope},
+    }
+
+    cli._print_report({"run": run, "decision": {"status": "CERTIFIED", "gates": []},
+                       "failures": []}, "http://dashboard.test")
+
+    assert f"policy rag-release v2\n  scope: {scope}\n" in capsys.readouterr().out
 
 
 def test_a_not_certified_run_exits_1_and_names_the_failing_cases(client, key, capsys):

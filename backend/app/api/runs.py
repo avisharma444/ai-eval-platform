@@ -93,7 +93,7 @@ def run_json(run: Run, *, detail: bool = True) -> dict:
                     "name": version.dataset.name, "number": version.number,
                     "checksum": version.checksum},
         "policy": {"name": run.policy["name"], "version": run.policy["version"],
-                   "checksum": run.policy_checksum},
+                   "checksum": run.policy_checksum, "scope": run.policy.get("scope")},
         "created_at": run.created_at, "started_at": run.started_at,
         "finished_at": run.finished_at, "failure_reason": run.failure_reason,
         "decision": decision_json(run.decision),
