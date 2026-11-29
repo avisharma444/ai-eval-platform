@@ -172,9 +172,11 @@ fixture fails pooled refusal (34/45). These are synthetic target responses.
 (cd backend && .venv/bin/python -m pytest -q tests/integration/test_release_policy_examples.py)
 ```
 
-**Stage 5 live example under v2** is pending an approved deployment and a fresh
-run with recorded revisions. See the [requirements status](docs/COMPLIANCE.md)
-and [release checklist](.plans/FINAL_RELEASE_CHECKLIST.md).
+**Live v2 example.** The [production run](https://ai-eval-dashboard.onrender.com/#/runs/3c4f37297a1e4da2a7c72473d057ecdb)
+certified with exit 0 on the published 45-case set. Warm-call p95 was 2,621 ms,
+with zero errors and borderline pooled refusal at 45/45. q23 still failed
+document recall, with its evidence linked from the report. The evaluator and
+target both recorded build `be92682`. See the [release record](.plans/FINAL_RELEASE_CHECKLIST.md#stage-5--production-release).
 
 ## Run it locally
 

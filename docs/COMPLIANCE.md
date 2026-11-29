@@ -16,7 +16,7 @@ Local evidence keys used below:
 
 | ID | Status | Evidence or remaining work |
 |---|---|---|
-| R-01 | Partial for this candidate | Historical hosted runs are recorded in README. Backend and dashboard pass locally. Deploy and verify this build under Stage 5. |
+| R-01 | Verified in production | [Live v2 report](https://ai-eval-dashboard.onrender.com/#/runs/3c4f37297a1e4da2a7c72473d057ecdb) confirms the deployed evaluator, target and dashboard at `be92682`. |
 | R-02 | Verified locally | Focused architecture suite and Backend classifier plugin integration exercise the same evaluator without a core change. |
 | R-03 | Verified locally | Backend dataset lifecycle, tampering and PostgreSQL lock tests. Focused dataset checksum pin. |
 | R-04 | Verified locally | Backend review and publication tests, stale-review and publication probes, and Dashboard review cases. |
@@ -27,12 +27,12 @@ Local evidence keys used below:
 | R-09 | Verified locally | Backend p50/p95 aggregation test and Dashboard successful-call latency labels. |
 | R-10 | Verified locally | Focused policy validation, old checksum pins and same-v2 pass and refusal failure on the same dataset. |
 | R-11 | Verified locally | Backend CLI suite covers certified exit 0, non-certified exit 1 and unavailable verdict exit 2. |
-| R-12 | Verified locally | Dashboard two-click q23 navigation and Backend report/observation tests. Production walkthrough pending. |
+| R-12 | Verified locally | Dashboard two-click q23 navigation and Backend report/observation tests. The production walkthrough reached historical q23 evidence in two clicks. |
 | R-13 | Verified locally | Focused import boundary suite and generic contracts. |
 | R-14 | Verified locally | Backend missing-evidence, aggregation and classifier tests. |
 | R-15 | Verified for deterministic replay | Backend seeded replay, frozen policy and versioned manifest tests. Fresh hosted LLM calls and measured latency may vary. |
 | R-16 | Verified locally | Backend interval, borderline and low-confidence tests. Dashboard displays gate and metric intervals. |
-| R-17 | Verified locally with fixture model responses | Bot generator suite checks pinned model/provider settings and output validation. Fresh deployed model calls are Stage 5. |
+| R-17 | Verified in production | Bot health showed the pinned model and provider. The live v2 run used the deployed model across all 45 cases. |
 | R-18 | Verified locally | Focused controlled RAG and Backend classifier checks compute the scores in code. The LLM generates target answers. |
 | R-A1 | Partial | Bot verifies retrieval and answer payloads. Uses 38 public CC0 Clef handbook documents. The brief's promised corpus was unavailable to this project. |
 | R-A2 | Verified locally | Backend RAG checks and Focused v2 examples cover document-label precision, recall and MRR. |
@@ -49,15 +49,15 @@ Local evidence keys used below:
 | R-C3 | Outside chosen scope | Calibration is unimplemented. |
 | R-C4 | Partial | Backend verifies selection-rate ratio with a declared group and N/A without one. Equal-opportunity gap is outside scope. |
 | R-C5 | Outside chosen scope | PSI is unimplemented. |
-| D-1 | Candidate verified locally | Hosted remediation and new v2 run are pending authorization. |
+| D-1 | Verified in production | The evaluator, target and dashboard deploy `be92682`. The single v2 demonstration certified. |
 | D-2 | Complete locally | [Technical documentation](TECHNICAL.md) records scope, data, flow and trade-offs. |
 | D-3 | Complete locally | [Architecture diagrams](ARCHITECTURE_DIAGRAM.md) parsed in Workspace D. Final integration retained the diagram source. |
-| D-4 | Owner input pending | [AI log](../AI_LOG.md) records tools, prompts, rules and audit corrections. Human-review placeholders remain. |
-| D-5 | Owner input pending | [Reflection](REFLECTION.md) has three candidate concepts. The owner chooses one and finalizes the reflection. |
-| D-6 | Rehearsed locally | [Demo runbook](../.plans/demo-runbook.md) and Workspace D's browser evidence. Live walkthrough and reviewer session pending. |
-| S-1 | Partial | README includes historical live outcomes, local v2 controls and run instructions. Reviewer access and fresh live evidence remain to be confirmed. |
+| D-4 | Complete locally | [AI log](../AI_LOG.md) records tools, ten consequential prompts, human decisions and the evidence behind AI corrections. |
+| D-5 | Complete locally | [Reflection](REFLECTION.md) chooses evaluation uncertainty and records a scope trade-off and a proposed improvement. |
+| D-6 | Walkthrough verified | [Demo runbook](../.plans/demo-runbook.md) and a verified production walkthrough. The live reviewer session remains to be delivered. |
+| S-1 | Reviewer access pending | README includes the live v2 certification, historical rejection, local control runs and setup instructions. The final written materials and release records are integrated locally. |
 
-The remaining submission work is the authorized Stage 5 release and live
-evidence, the owner's D-4 and D-5 text, and reviewer access. If the recruiter
+The remaining submission steps are publishing the final documentation,
+confirming reviewer access, and delivering the reviewer session. If the recruiter
 requires the full Options B and C or the supplied corpus, the corresponding
 rows above describe the remaining scope gap.

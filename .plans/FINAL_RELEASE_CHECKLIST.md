@@ -24,8 +24,7 @@
 
 The owner decisions are committed in `ca40f5c`. Merge `c032abe` includes
 Workspace D `8e804f8da32e5f691a51c16c8a5064b5c9a8ae04` and preserves both
-AI log entries. The final verification commit is the local
-`submission/hardening` tip at handoff.
+AI log entries. The verified code candidate is `be92682f02bdbc46f984433ec00b428c20ee0ee0`.
 
 | Gate | Evidence |
 |---|---|
@@ -38,39 +37,38 @@ AI log entries. The final verification commit is the local
 | Browser and demo | Reused D's Chromium rehearsal. The targeted tests for the two-click report path and stale-review reload passed. The release reran all frontend tests after aligning draft key validation with the API. The report and evidence pages match D. |
 | Review and assignment | The independent reviewer found no blocking runtime issue. The reported scope documentation drift and draft case-key mismatch were fixed. The runner follows the approved pytest exit classification, which can count a usage or no-tests exit as collection evidence. D's recorded collection case is the known core/plugin import error. The local re-audit found no new blocking issue. Full status is in [requirements status](../docs/COMPLIANCE.md). |
 
-The local candidate is ready for owner review. Production release requires
-OD-5, the preflight checks below, and CI on the pushed SHA. The owner still needs
-to fill the AI_LOG human-review entries and select and finalize one reflection
-concept. Reviewer access and recruiter scope/corpus confirmations are pending.
 The approved review model keeps the latest valid decision on identical
 content. Scope remains limited to the measured checks. Refusal subgroups are
 diagnostic, and fresh LLM responses and timing can vary.
 
-## Stage 5 · Owner-gated deployment
+## Stage 5 · Production release
 
-- [ ] Obtain release authorization (OD-5). Confirm Render service settings
-  and credentials, database backup or restore point, expected Alembic head (`0003`)
-  and a known-good deployment SHA. The candidate adds no schema migration or
-  backfill. The API still runs `alembic upgrade head` on startup. Check for
-  database revision drift before release, and rehearse rollback on disposable
-  infrastructure. OD-3 is a separately authorized dataset-description edit.
-- [ ] After authorization, merge to main, push, and verify CI and Render build
-  status for the release SHA. Confirm both health endpoints report that SHA.
-  Check dashboard/API compatibility once all three services converge. During a
-  staggered rollout, an older dashboard can send reviews without the digest and
-  receive HTTP 428. Schedule around in-flight runs, which a restart can interrupt.
-- [ ] Smoke-test read access, historical reports, the dashboard origin and API
-  URL, and the configured target URL and token binding. Check for cold starts,
-  provider/model availability and database connectivity before the paid run.
-  If a rollout fails, coordinate redeployment of compatible known-good service
-  versions and retain the run records.
-- [ ] With approval, register `clef-rag-bot-v2` with all six checks and run the
-  single approved live evaluation against published dataset v1. Record the
-  actual decision, CLI exit code, intervals, subgroup counts, revisions and
-  policy checksum. Investigate unexpected outcomes before using the run as
-  submission evidence. Complete the approved OD-3 description edit separately.
-- [ ] Record the live run and evidence in README and TASKS, complete the
-  manual two-click walkthrough, and rehearse the demo with both services warmed.
+- [x] Preflight confirmed Alembic `0003`, no active evaluations and known-good
+  prior deployments. The read-only backup restored in disposable PostgreSQL
+  with matching hashes for all 10 tables.
+- [x] Fast-forwarded `main` and deployed the API, bot and dashboard at
+  `be92682f02bdbc46f984433ec00b428c20ee0ee0`. [GitHub Actions](https://github.com/avisharma444/ai-eval-platform/actions/runs/46257377171)
+  passed both jobs, with 98 mutations caught, one of them by a known collection
+  error, and no survivors.
+- [x] Verified both health revisions, dashboard/API compatibility, the published
+  test set, historical reports and evidence, and the current v2 policy. Exact
+  review revision tests used disposable cases. The live authenticated review
+  route was checked without writing to an existing case.
+- [x] Ran one [live v2 demonstration](https://ai-eval-dashboard.onrender.com/#/runs/3c4f37297a1e4da2a7c72473d057ecdb)
+  on published dataset v1. Run `3c4f37297a1e4da2a7c72473d057ecdb` certified
+  with exit 0, both revisions at `be92682`, zero errors and 2,621 ms warm-call
+  p95. Pooled refusal was 45/45 (95% Wilson interval 0.921–1.000, borderline).
+  Answerable was 34/34 (0.898–1.000) and unanswerable was 11/11 (0.741–1.000).
+  q23 failed document recall at 0.50 and remains visible in the report.
+- [x] Completed the deployed two-click walkthrough and verified every
+  pre-release table snapshot still matched after the run. No migration or
+  backfill was required. The separate OD-3 description edit was left alone.
+- [x] Integrated the completed AI log and reflection from
+  `12fc9bd86d2a8d9387bc4f2227e76b5c57191462` locally. This production record,
+  README and TASKS carry live v2 evidence separately from the AI log checkpoint.
+
+The final documentation is local. Reviewer access, the reviewer session, and
+recruiter scope/corpus confirmations remain outstanding.
 
 ## Preserved stash
 

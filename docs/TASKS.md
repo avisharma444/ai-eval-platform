@@ -232,5 +232,7 @@ owner's Mac):
 - [x] **Final local verification:** all four workstreams integrated with the
   approved scope and checksum. See the [release checklist](../.plans/FINAL_RELEASE_CHECKLIST.md)
   and [requirements status](COMPLIANCE.md).
-- [ ] **Stage 5, owner approval:** release the remediation, verify the revisions
-  in deployment, run the fresh live v2 example and record the walkthrough.
+- [x] **Stage 5 production release, 2026-11-29:** all three services deployed
+  `be92682` and CI passed. The [single live v2 run](https://ai-eval-dashboard.onrender.com/#/runs/3c4f37297a1e4da2a7c72473d057ecdb)
+  certified with exit 0. The deployed two-click walkthrough passed and Neon
+  remained at Alembic `0003`. The optional description edit remains under OD-3.
