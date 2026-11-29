@@ -5,7 +5,7 @@
 - Path-scoped rules live in `.claude/rules/` and load when you touch matching files.
 - Hooks in `.claude/settings.json`:
   - `protect-files.sh` blocks edits to `.env*`, published dataset snapshots
-    (`data/datasets/published/**`) and `docs/REQUIREMENTS.md`. If one blocks you,
+    (`data/testsets/rag-policy-v1.jsonl`) and `docs/REQUIREMENTS.md`. If one blocks you,
     stop and ask the human; do not work around it.
   - `post-edit-check.sh` runs ruff on edited Python files and the import-boundary
     test after any edit under `backend/app/core/`. Fix what it reports before
