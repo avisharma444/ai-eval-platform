@@ -273,3 +273,9 @@ integration and cross-pattern verification. Codex froze the contracts in
 The workers received disjoint ownership for the FAQ target, conversation
 plugin, German Credit target and classifier metrics. The coordinator staged
 the generated conversation and imported credit cases as unreviewed drafts.
+
+The first local smoke test with the deployed provider failed after valid text
+deltas. A direct probe captured two empty terminal stop frames, the second with
+usage, before `[DONE]`. The original parser rejected the second frame. B1
+reproduced the wire format in a test and normalized the pair to one terminal
+frame. Conflicting terminal reasons, new content and stream errors still fail.

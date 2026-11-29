@@ -1,10 +1,10 @@
 # Release candidate requirements status
 
-Scope follows ADR 0004. The submission implements Option A and uses a minimal
-classifier to demonstrate the plugin boundary. Recruiter confirmation of this
-reading and the public corpus substitution is pending. See [open questions](OPEN_QUESTIONS.md).
+StatusNeo HR confirmed all three application patterns. [ADR 0013](decisions/0013-require-all-three-options.md)
+updates the scope. The public substitute corpus for Option A remains an open
+question. [Open questions](OPEN_QUESTIONS.md)
 
-Local evidence keys used below:
+Original Option A evidence keys:
 
 - **Backend** — full candidate suite on disposable PostgreSQL 16,
   `518 passed, 1 warning in 12.12s`. This includes the migration and locking tests.
@@ -39,17 +39,17 @@ Local evidence keys used below:
 | R-A3 | Verified locally | Backend refusal checks cover answerability strata and the Focused same-policy fail control. |
 | R-A4 | Verified locally | Focused dataset tests verify 45 reviewed questions, including 11 unanswerable, and the published checksum. |
 | R-A5 | Verified locally | Backend recall failure test names retrieved and missed documents. Dashboard shows the stored explanation and evidence. |
-| R-B1 | Outside chosen scope | Full conversational option depends on recruiter clarification. |
-| R-B2 | Outside chosen scope | No conversational connector. |
-| R-B3 | Outside chosen scope | No simulated multi-turn user. |
-| R-B4 | Outside chosen scope | No conversational metrics. |
-| R-B5 | Outside chosen scope | No conversational test set. |
-| R-C1 | Partial | Backend verifies a minimal HTTP classifier plugin. Two trained deployed models are outside the chosen scope. |
-| R-C2 | Partial | Backend verifies AUC with a stratified bootstrap and accuracy with a Wilson interval. F1 is outside the chosen scope. |
-| R-C3 | Outside chosen scope | Calibration is unimplemented. |
-| R-C4 | Partial | Backend verifies selection-rate ratio with a declared group and N/A without one. Equal-opportunity gap is outside scope. |
-| R-C5 | Outside chosen scope | PSI is unimplemented. |
-| D-1 | Verified in production | The evaluator, target and dashboard deploy `be92682`. The single v2 demonstration certified. |
+| R-B1 | Verified locally | [Scoped synthetic FAQ and native chat-completions endpoint](../applications/assistant_demo/README.md). |
+| R-B2 | Verified locally | [Generic OpenAI-compatible streaming connector](../backend/app/plugins/conversation/README.md) with exact endpoint-bound bearer references and SSE validation. |
+| R-B3 | Verified locally | Seeded input variants and history of actual assistant replies are exercised in connector tests. |
+| R-B4 | Verified locally | Deterministic goal and refusal checks, TTFT p50/p95, and compatible policy and transcript evidence in the dashboard. |
+| R-B5 | Local replay verified; production review pending | A fixed stream replay yields identical content verdicts. The [24-case dataset](https://ai-eval-dashboard.onrender.com/#/versions/c7a3fa0825f74ceead4693868378613b) needs human review and publication before two live runs. |
+| R-C1 | Predictions and reproducibility verified locally; production review pending | [Independent training and split provenance](../applications/credit_demo/README.md). The [200-case test draft](https://ai-eval-dashboard.onrender.com/#/versions/94d636fc0e5b4d26bb2d6aca761d7c42) needs human review. |
+| R-C2 | Verified locally | AUC, F1 and accuracy with seeded 95% bootstrap intervals. The original case-level accuracy provides per-case evidence. |
+| R-C3 | Verified locally | Brier score with a seeded bootstrap interval and reliability bins. |
+| R-C4 | Verified locally | Selection-rate ratio and equal-opportunity gap on the configured age group. Both checks report N/A when the attribute is undeclared. |
+| R-C5 | Verified locally | PSI on the score distribution against each model's separate validation reference. |
+| D-1 | Option A certified in production; B and C rollout underway | One evaluator serves all patterns. The preserved live evidence applies to the original Option A release. |
 | D-2 | Complete | [Technical documentation](TECHNICAL.md) records scope, data, flow and trade-offs. |
 | D-3 | Complete | [Architecture diagrams](ARCHITECTURE_DIAGRAM.md) parsed in Workspace D. Final integration retained the diagram source. |
 | D-4 | Complete | [AI log](../AI_LOG.md) records tools, ten consequential prompts, human decisions and the evidence behind AI corrections. |
@@ -57,6 +57,6 @@ Local evidence keys used below:
 | D-6 | Walkthrough verified | [Demo runbook](../.plans/demo-runbook.md) and a verified production walkthrough. The live reviewer session remains to be delivered. |
 | S-1 | Reviewer access pending | README includes the live v2 certification, two live case links, historical rejection, local control runs and setup instructions. |
 
-The remaining submission steps are confirming reviewer access and delivering
-the reviewer session. If the recruiter requires the full Options B and C or the
-supplied corpus, the corresponding rows above describe the remaining scope gap.
+The B and C implementations use the same evaluator and review workflow.
+Live certification requires human review of both new test sets and publication
+before the evaluator will execute them. The reviewer session remains pending.

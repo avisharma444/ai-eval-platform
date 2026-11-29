@@ -242,7 +242,7 @@ owner's Mac):
 - [x] Freeze workstream ownership and connector, case and metric contracts.
 - [x] Stage 24 generated conversation cases and 200 imported German Credit cases
   as unreviewed production drafts.
-- [ ] Verify and integrate B1, B2, C1 and C2 through the shared evaluator.
+- [x] Verify and integrate B1, B2, C1 and C2 through the shared evaluator.
 - [ ] Deploy the combined target and verify the evaluator, dashboard and existing
   RAG release evidence.
 - [ ] Complete human review and publish both versions. Run the conversation
