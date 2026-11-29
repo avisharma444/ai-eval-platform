@@ -5,6 +5,8 @@ import numpy as np
 import pytest
 from credit_demo.app import MODEL_VERSIONS, router
 from credit_demo.dataset import load_source, split_rows
+from credit_demo.inference import ArtifactParser
+from credit_demo.schemas import CreditFeatures
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from test_dataset import DRAFT, PROJECT, SOURCE
@@ -13,12 +15,22 @@ from train import fit_models, rebuild
 MODEL_IDS = ("logistic", "forest")
 ARTIFACTS = PROJECT / "artifacts"
 MODEL_DATA = PROJECT / "credit_demo" / "models"
+SCORE_TOLERANCE = 1e-11
 
 
 @pytest.fixture(scope="module")
 def fitted():
     train, validation, test = split_rows(load_source(SOURCE))
     return fit_models(train), train, validation, test
+
+
+@pytest.fixture(scope="module")
+def rebuilt(tmp_path_factory):
+    output = tmp_path_factory.mktemp("credit-rebuild")
+    rebuild(SOURCE, output)
+    saved = json.loads((ARTIFACTS / "provenance.json").read_text())
+    generated = json.loads((output / "artifacts" / "provenance.json").read_text())
+    return output, saved, generated
 
 
 @pytest.fixture(scope="module")
@@ -47,10 +59,8 @@ def test_both_models_fit_independent_preprocessors_on_training_rows(fitted):
         assert tree.tree_.weighted_n_node_samples[0] == len(train)
 
 
-def test_rebuild_reproduces_artifacts_and_provenance(tmp_path):
-    rebuild(SOURCE, tmp_path)
-    saved = json.loads((ARTIFACTS / "provenance.json").read_text())
-    generated = json.loads((tmp_path / "artifacts" / "provenance.json").read_text())
+def test_rebuild_reproduces_artifacts_and_provenance(rebuilt):
+    output, saved, generated = rebuilt
     assert generated["test_draft_sha256"] == saved["test_draft_sha256"] == (
         sha256(DRAFT.read_bytes()).hexdigest()
     )
@@ -69,51 +79,88 @@ def test_rebuild_reproduces_artifacts_and_provenance(tmp_path):
         "credit_demo/models/logistic.json",
         "credit_demo/models/forest.json",
     ):
-        assert sha256((PROJECT / relative).read_bytes()).hexdigest() == (
-            saved["artifact_sha256"][relative]
-        )
+        for root, provenance in ((PROJECT, saved), (output, generated)):
+            assert sha256((root / relative).read_bytes()).hexdigest() == (
+                provenance["artifact_sha256"][relative]
+            )
         if generated["environment"] == saved["environment"]:
-            assert (tmp_path / relative).read_bytes() == (PROJECT / relative).read_bytes()
+            assert (output / relative).read_bytes() == (PROJECT / relative).read_bytes()
     if generated["environment"] == saved["environment"]:
-        assert (tmp_path / "artifacts" / "provenance.json").read_bytes() == (
+        assert (output / "artifacts" / "provenance.json").read_bytes() == (
             ARTIFACTS / "provenance.json"
         ).read_bytes()
 
 
 @pytest.mark.parametrize("model_id", MODEL_IDS)
-def test_endpoints_and_validation_baselines_match_estimators(model_id, fitted, client):
-    models, _, validation, test = fitted
+def test_fresh_exports_and_validation_scores_match_local_estimators(model_id, fitted, rebuilt):
+    models, train, validation, test = fitted
+    output, _, _ = rebuilt
     model = models[model_id]
     assert list(model.classes_) == [0, 1]
-    rows = validation + test
-    scores = model.predict_proba([row.features.model_dump() for row in rows])[:, 1]
-    baseline = json.loads((ARTIFACTS / "validation_scores.json").read_text())[model_id]
-    assert len(baseline) == 200
-    np.testing.assert_allclose(baseline, scores[:200], atol=1e-11, rtol=0)
-    model_hash = sha256((MODEL_DATA / f"{model_id}.json").read_bytes()).hexdigest()
-    assert MODEL_VERSIONS[model_id] == f"sha256:{model_hash}"
-    inputs = [{"features": row.features.model_dump()} for row in validation] + [
-        json.loads(line)["input"] for line in DRAFT.read_text().splitlines()
-    ]
-    for payload, expected in zip(inputs, scores, strict=True):
-        response = client.post(f"/predict/{model_id}", json=payload)
-        assert response.status_code == 200, response.text
-        assert response.json() == {
-            "score": pytest.approx(expected, abs=1e-11, rel=0),
-            "model_id": model_id,
-            "model_version": MODEL_VERSIONS[model_id],
-        }
+    raw = (output / "credit_demo" / "models" / f"{model_id}.json").read_bytes()
+    export = ArtifactParser.validate_json(raw)
+    assert export.model_id == model_id
+
+    assert all(row.features.purpose != "A47" for row in train)
+    unseen = CreditFeatures.model_validate({**train[0].features.model_dump(), "purpose": "A47"})
+    features = [row.features for row in validation + test] + [unseen]
+    scores = model.predict_proba([row.model_dump() for row in features])[:, 1]
+    np.testing.assert_allclose(
+        [export.score(row) for row in features], scores, atol=SCORE_TOLERANCE, rtol=0,
+    )
+    baseline = json.loads((output / "artifacts" / "validation_scores.json").read_text())[model_id]
+    assert len(baseline) == len(validation) == 200
+    np.testing.assert_allclose(baseline, scores[:len(validation)], atol=SCORE_TOLERANCE, rtol=0)
 
 
 @pytest.mark.parametrize("model_id", MODEL_IDS)
-def test_valid_unseen_category_uses_the_estimator_unknown_category_rules(model_id, fitted, client):
+def test_bundled_endpoints_match_frozen_references(model_id, fitted, rebuilt, client):
+    models, _, validation, test = fitted
+    _, saved, generated = rebuilt
+    raw = (MODEL_DATA / f"{model_id}.json").read_bytes()
+    bundle = ArtifactParser.validate_json(raw)
+    assert bundle.model_id == model_id
+    model_hash = sha256(raw).hexdigest()
+    assert MODEL_VERSIONS[model_id] == f"sha256:{model_hash}"
+
+    baseline = json.loads((ARTIFACTS / "validation_scores.json").read_text())[model_id]
+    assert len(baseline) == len(validation) == 200
+    inputs = [{"features": row.features.model_dump()} for row in validation] + [
+        json.loads(line)["input"] for line in DRAFT.read_text().splitlines()
+    ]
+    expected_scores = baseline + [bundle.score(row.features) for row in test]
+    endpoint_scores = []
+    for payload, expected in zip(inputs, expected_scores, strict=True):
+        response = client.post(f"/predict/{model_id}", json=payload)
+        assert response.status_code == 200, response.text
+        result = response.json()
+        assert result == {
+            "score": pytest.approx(expected, abs=SCORE_TOLERANCE, rel=0),
+            "model_id": model_id,
+            "model_version": MODEL_VERSIONS[model_id],
+        }
+        endpoint_scores.append(result["score"])
+
+    if generated["environment"] == saved["environment"]:
+        estimator_scores = models[model_id].predict_proba([
+            row.features.model_dump() for row in validation + test
+        ])[:, 1]
+        np.testing.assert_allclose(endpoint_scores, estimator_scores, atol=SCORE_TOLERANCE, rtol=0)
+
+
+@pytest.mark.parametrize("model_id", MODEL_IDS)
+def test_bundled_endpoints_accept_unseen_category(model_id, fitted, rebuilt, client):
     models, train, _, _ = fitted
+    _, saved, generated = rebuilt
     features = {**train[0].features.model_dump(), "purpose": "A47"}
-    assert all(row.features.purpose != "A47" for row in train)
-    expected = models[model_id].predict_proba([features])[0, 1]
+    bundle = ArtifactParser.validate_json((MODEL_DATA / f"{model_id}.json").read_bytes())
+    expected = bundle.score(CreditFeatures.model_validate(features))
+    if generated["environment"] == saved["environment"]:
+        estimator_score = models[model_id].predict_proba([features])[0, 1]
+        assert expected == pytest.approx(estimator_score, abs=SCORE_TOLERANCE, rel=0)
     response = client.post(f"/predict/{model_id}", json={"features": features})
     assert response.status_code == 200
-    assert response.json()["score"] == pytest.approx(expected, abs=1e-11, rel=0)
+    assert response.json()["score"] == pytest.approx(expected, abs=SCORE_TOLERANCE, rel=0)
 
 
 @pytest.mark.parametrize("model_id", MODEL_IDS)

@@ -48,10 +48,21 @@ validation data, or network access to load the models or serve a prediction.
 
 ## Rebuild and test
 
-Run from the repository root with Python 3.12.15 and a fresh virtual environment. The training
-requirements pin the numerical libraries. The provenance also records the architecture and
-numerical backends used to build the committed assets. Rebuilds in that environment are checked
-byte for byte. Library and architecture differences can affect learned floating-point parameters.
+Byte-for-byte rebuilds were verified on macOS ARM64 with Python 3.12.15 and the numerical
+backends recorded in `artifacts/provenance.json`. On release candidate `d8432cf`, CI run
+`46305026708` used Ubuntu amd64 and Python 3.11.18 with the same pinned libraries. Its forest
+refit differed from the frozen reference by more than `1e-11` on 106 of 200 validation scores,
+with a maximum absolute difference of `0.0141369`. Byte parity is scoped to the recorded
+training environment.
+
+On every test environment, the suite compares fresh exports with their local sklearn refits
+on validation and test rows. It checks the bundled endpoints against the frozen validation
+probabilities and against the corresponding bundled artifacts on test rows. When the rebuild
+environment matches provenance, it also checks artifact bytes and compares the bundled
+endpoints directly with the sklearn refits on both splits. All score comparisons use an absolute
+tolerance of `1e-11` and zero relative tolerance.
+
+Run the following from the repository root in the recorded environment to reproduce the bundle.
 
 ```sh
 python3.12 -m venv /tmp/credit-rebuild-venv
