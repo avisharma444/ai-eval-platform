@@ -228,7 +228,7 @@ owner's Mac):
 - [x] **Harness and rehearsal, 2026-11-29:** 7/7 hook checks passed.
   A disposable mutation run caught 98/98, with 97 named test failures and
   one collection/import error. The [demo runbook](../.plans/demo-runbook.md)
-  records the local controls and planned deployed walkthrough.
+  records the local controls and deployed walkthrough.
 - [x] **Final local verification:** all four workstreams integrated with the
   approved scope and checksum. See the [release checklist](../.plans/FINAL_RELEASE_CHECKLIST.md)
   and [requirements status](COMPLIANCE.md).

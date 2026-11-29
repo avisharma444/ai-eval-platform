@@ -253,3 +253,8 @@ validates the key before writing. [Integration handoff](.plans/PROJECT_HANDOFF.m
   verification checkpoint, a fresh hosted v2 evaluation with build revisions
   remained a separate release step. [Recorded runs](README.md#historical-deployed-runs) ·
   [Release checklist](.plans/FINAL_RELEASE_CHECKLIST.md)
+- **Final publication.** Codex verified the documentation-only diff from the
+  deployed build and checked the existing v2 report, published case labels and
+  both stored observations with read-only requests. That run certified with
+  exit 0. `u01` correctly refused and `q23` failed document recall at 0.50.
+  [Live v2 evidence](README.md#live-v2-certification)

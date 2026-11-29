@@ -27,7 +27,7 @@ sleeps, so the first request can take up to a minute. The database is Neon Postg
   pooled refusal correctness and two refusal subgroups.
 - **The test set.** 45 questions, 11 of them unanswerable, reviewed by a person and
   published.
-- **Example runs.** Historical live results and a local same-policy pass and fail.
+- **Example runs.** Live v2 certification, historical live results, and a local same-policy pass and fail.
 
 `rag-release` v2 covers configured document-label retrieval, pooled refusal,
 response validation through the zero-error gate, and warm-call p95 latency.
@@ -172,11 +172,19 @@ fixture fails pooled refusal (34/45). These are synthetic target responses.
 (cd backend && .venv/bin/python -m pytest -q tests/integration/test_release_policy_examples.py)
 ```
 
-**Live v2 example.** The [production run](https://ai-eval-dashboard.onrender.com/#/runs/3c4f37297a1e4da2a7c72473d057ecdb)
-certified with exit 0 on the published 45-case set. Warm-call p95 was 2,621 ms,
-with zero errors and borderline pooled refusal at 45/45. q23 still failed
-document recall, with its evidence linked from the report. The evaluator and
-target both recorded build `be92682`. See the [release record](.plans/FINAL_RELEASE_CHECKLIST.md#stage-5--production-release).
+### Live v2 certification
+
+The production run certified with exit 0 on the published 45-case set. Warm-call
+p95 was 2,621 ms, with zero errors and borderline pooled refusal at 45/45. The
+evaluator and target both recorded build `be92682`.
+[Dashboard report](https://ai-eval-dashboard.onrender.com/#/runs/3c4f37297a1e4da2a7c72473d057ecdb) ·
+[Stored API report](https://ai-eval-api-y9jf.onrender.com/runs/3c4f37297a1e4da2a7c72473d057ecdb/report) ·
+[Release record](.plans/FINAL_RELEASE_CHECKLIST.md#stage-5--production-release)
+
+- The bot correctly refused the daily meal per-diem question. The retrieval
+  checks were not applicable. [u01 case evidence](https://ai-eval-dashboard.onrender.com/#/runs/3c4f37297a1e4da2a7c72473d057ecdb/cases/u01)
+- Document recall@5 failed at 0.50. All five chunks came from *Working Remotely*,
+  leaving out *Vacation and Sick Leave*. [q23 case evidence](https://ai-eval-dashboard.onrender.com/#/runs/3c4f37297a1e4da2a7c72473d057ecdb/cases/q23)
 
 ## Run it locally
 
@@ -202,7 +210,7 @@ backend/.venv/bin/python scripts/import_testset.py --file data/testsets/rag-poli
     --name rag-policy-v1 --plugin rag --generator-model claude-opus-5-5
 
 # Certify against the deployed service (or --api http://127.0.0.1:8000)
-EVAL_API_KEY=... backend/.venv/bin/ai-eval run --app clef-rag-bot --dataset rag-policy-v1 --policy rag-release
+EVAL_API_KEY=... backend/.venv/bin/ai-eval run --app clef-rag-bot-v2 --dataset rag-policy-v1 --version 1 --policy rag-release --seed 7
 backend/.venv/bin/ai-eval result <run-id>   # the verdict of an existing run; no key needed
 ```
 

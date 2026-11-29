@@ -50,14 +50,13 @@ Local evidence keys used below:
 | R-C4 | Partial | Backend verifies selection-rate ratio with a declared group and N/A without one. Equal-opportunity gap is outside scope. |
 | R-C5 | Outside chosen scope | PSI is unimplemented. |
 | D-1 | Verified in production | The evaluator, target and dashboard deploy `be92682`. The single v2 demonstration certified. |
-| D-2 | Complete locally | [Technical documentation](TECHNICAL.md) records scope, data, flow and trade-offs. |
-| D-3 | Complete locally | [Architecture diagrams](ARCHITECTURE_DIAGRAM.md) parsed in Workspace D. Final integration retained the diagram source. |
-| D-4 | Complete locally | [AI log](../AI_LOG.md) records tools, ten consequential prompts, human decisions and the evidence behind AI corrections. |
-| D-5 | Complete locally | [Reflection](REFLECTION.md) chooses evaluation uncertainty and records a scope trade-off and a proposed improvement. |
+| D-2 | Complete | [Technical documentation](TECHNICAL.md) records scope, data, flow and trade-offs. |
+| D-3 | Complete | [Architecture diagrams](ARCHITECTURE_DIAGRAM.md) parsed in Workspace D. Final integration retained the diagram source. |
+| D-4 | Complete | [AI log](../AI_LOG.md) records tools, ten consequential prompts, human decisions and the evidence behind AI corrections. |
+| D-5 | Complete | [Reflection](REFLECTION.md) chooses evaluation uncertainty and records a scope trade-off and a proposed improvement. |
 | D-6 | Walkthrough verified | [Demo runbook](../.plans/demo-runbook.md) and a verified production walkthrough. The live reviewer session remains to be delivered. |
-| S-1 | Reviewer access pending | README includes the live v2 certification, historical rejection, local control runs and setup instructions. The final written materials and release records are integrated locally. |
+| S-1 | Reviewer access pending | README includes the live v2 certification, two live case links, historical rejection, local control runs and setup instructions. |
 
-The remaining submission steps are publishing the final documentation,
-confirming reviewer access, and delivering the reviewer session. If the recruiter
-requires the full Options B and C or the supplied corpus, the corresponding
-rows above describe the remaining scope gap.
+The remaining submission steps are confirming reviewer access and delivering
+the reviewer session. If the recruiter requires the full Options B and C or the
+supplied corpus, the corresponding rows above describe the remaining scope gap.

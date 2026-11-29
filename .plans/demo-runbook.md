@@ -9,16 +9,15 @@
    Review the full content and digest in the draft, publish, and start a run.
 2. For the owner-approved deployed walkthrough, open the evaluator and bot
    `/health` pages a few minutes early. Compare their build revisions with the
-   release commit. Confirm reviewer access and open the dashboard. The demo can
-   use the stored historical run while the v2 live example is pending.
+   release commit. Confirm reviewer access and open the dashboard. Use the
+   [stored live v2 report](https://ai-eval-dashboard.onrender.com/#/runs/3c4f37297a1e4da2a7c72473d057ecdb).
 
 ## Walkthrough
 
-1. On **Runs**, open the historical certified report for `494a6424` (click one).
-   Call out `rag-release` v1 and core 0.2.0. Explain that the later v2 scope
-   statement belongs to v2 and covers the configured retrieval, pooled refusal,
-   response validation through the zero-error gate, and warm-call p95.
-   Read the actual evaluated dataset from the report.
+1. On **Runs**, open the certified report for `3c4f3729` (click one). Call out
+   `rag-release` v2, `rag-policy-v1` v1, core 0.3.0 and the two recorded build
+   revisions. Show the frozen scope covering configured retrieval, pooled
+   refusal, response validation through the zero-error gate, and warm-call p95.
 2. Open **q23 → evidence** (click two). The case labels the vacation and remote
    work documents. The bot retrieved five chunks from *Working Remotely* and
    missed *Vacation and Sick Leave*. Open the raw observation to show the exact
@@ -30,7 +29,9 @@
    case passing, the 95% Wilson lower bound reduces to `n / (n + 1.96²)`.
    For 45/45 this is `45 / 48.8416 ≈ 0.921`, and for 11/11 it is
    `11 / 14.8416 ≈ 0.741`. The pooled 1.0 meets 0.95 and is borderline because
-   its interval crosses the threshold. The subgroup rates are ungated.
+   its interval crosses the threshold. The subgroup rates are ungated. Open the
+   [u01 case](https://ai-eval-dashboard.onrender.com/#/runs/3c4f37297a1e4da2a7c72473d057ecdb/cases/u01)
+   to show the actual refusal and the three unscored retrieval results.
 4. Show the stale-review regression in the local frontend. After loading a
    draft, apply a synthetic edit between display and approval. The API returns
    409, the reviewer sees both revisions and sends a fresh approval for the
