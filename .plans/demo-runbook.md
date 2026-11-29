@@ -62,3 +62,29 @@
    errors. A hosted model can produce different answers on fresh calls.
    Review identity is self-declared by an authorized operator. For further
    scope and operational limits, see [the technical documentation](../docs/TECHNICAL.md).
+
+## Options B and C in the 45-minute reviewer session
+
+After the existing Option A walkthrough, show the live plugin and policy
+catalogues, then the shared report routes. The B and C targets share a
+[health endpoint](https://ai-eval-pattern-targets.onrender.com/health) with
+the prompt and both artifact revisions.
+
+- **Option B.** Open the conversation test set and show the in-scope and
+  out-of-scope expectations. For a published version, open a completed run and
+  follow a failing check to the corresponding transcript. Explain how the
+  seeded wording and real assistant history feed each request. Compare the two
+  runs' content verdicts and inspect TTFT separately. If the draft is still
+  pending review, show the blocking state and the fixed-stream control test.
+- **Option C.** Show the two independently fitted models and the fixed split.
+  For a published version, compare the two reports under the same policy and
+  show a probability, true label and model revision on a case page. Open
+  reliability bins and fairness group denominators in run-level evidence.
+  Compare PSI against each model's validation scores. If review is pending,
+  show both live prediction endpoints and the local metric tests.
+- **Live code change.** Use a disposable test fixture to change a scoped
+  conversation expectation or classifier gate, then show the changed verdict.
+  A versioned production policy and the existing Option A evidence remain
+  available for the reviewer to inspect.
+
+[Requirement verification and review links](../docs/COMPLIANCE.md)

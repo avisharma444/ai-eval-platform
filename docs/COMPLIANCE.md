@@ -39,17 +39,17 @@ Original Option A evidence keys:
 | R-A3 | Verified locally | Backend refusal checks cover answerability strata and the Focused same-policy fail control. |
 | R-A4 | Verified locally | Focused dataset tests verify 45 reviewed questions, including 11 unanswerable, and the published checksum. |
 | R-A5 | Verified locally | Backend recall failure test names retrieved and missed documents. Dashboard shows the stored explanation and evidence. |
-| R-B1 | Verified locally | [Scoped synthetic FAQ and native chat-completions endpoint](../applications/assistant_demo/README.md). |
+| R-B1 | Endpoint deployed; authorized wire smoke verified locally | [Scoped synthetic FAQ and native chat-completions endpoint](../applications/assistant_demo/README.md). |
 | R-B2 | Verified locally | [Generic OpenAI-compatible streaming connector](../backend/app/plugins/conversation/README.md) with exact endpoint-bound bearer references and SSE validation. |
 | R-B3 | Verified locally | Seeded input variants and history of actual assistant replies are exercised in connector tests. |
 | R-B4 | Verified locally | Deterministic goal and refusal checks, TTFT p50/p95, and compatible policy and transcript evidence in the dashboard. |
 | R-B5 | Local replay verified; production review pending | A fixed stream replay yields identical content verdicts. The [24-case dataset](https://ai-eval-dashboard.onrender.com/#/versions/c7a3fa0825f74ceead4693868378613b) needs human review and publication before two live runs. |
-| R-C1 | Predictions and reproducibility verified locally; production review pending | [Independent training and split provenance](../applications/credit_demo/README.md). The [200-case test draft](https://ai-eval-dashboard.onrender.com/#/versions/94d636fc0e5b4d26bb2d6aca761d7c42) needs human review. |
+| R-C1 | Prediction endpoints verified live; human review pending | [Independent training and split provenance](../applications/credit_demo/README.md). The [200-case test draft](https://ai-eval-dashboard.onrender.com/#/versions/94d636fc0e5b4d26bb2d6aca761d7c42) needs human review. |
 | R-C2 | Verified locally | AUC, F1 and accuracy with seeded 95% bootstrap intervals. The original case-level accuracy provides per-case evidence. |
 | R-C3 | Verified locally | Brier score with a seeded bootstrap interval and reliability bins. |
 | R-C4 | Verified locally | Selection-rate ratio and equal-opportunity gap on the configured age group. Both checks report N/A when the attribute is undeclared. |
 | R-C5 | Verified locally | PSI on the score distribution against each model's separate validation reference. |
-| D-1 | Option A certified in production; B and C rollout underway | One evaluator serves all patterns. The preserved live evidence applies to the original Option A release. |
+| D-1 | Three patterns deployed; B and C certification pending | [Live evaluator](https://ai-eval-api-y9jf.onrender.com/health) lists three plugins and policies. [Combined B/C target](https://ai-eval-pattern-targets.onrender.com/health) reports both model artifacts, the pinned chat model and prompt, and configured auth. |
 | D-2 | Complete | [Technical documentation](TECHNICAL.md) records scope, data, flow and trade-offs. |
 | D-3 | Complete | [Architecture diagrams](ARCHITECTURE_DIAGRAM.md) parsed in Workspace D. Final integration retained the diagram source. |
 | D-4 | Complete | [AI log](../AI_LOG.md) records tools, ten consequential prompts, human decisions and the evidence behind AI corrections. |
@@ -60,3 +60,26 @@ Original Option A evidence keys:
 The B and C implementations use the same evaluator and review workflow.
 Live certification requires human review of both new test sets and publication
 before the evaluator will execute them. The reviewer session remains pending.
+
+## Rollout verification
+
+- Render deployed `d8432cf` for the evaluator, dashboard and demo targets. The
+  evaluator registered all three new applications and restricts the conversation
+  credential to the exact chat endpoint. That endpoint returned HTTP 401
+  anonymously. An authorized local two-turn stream through the actual provider
+  and connector returned the pinned model and measured TTFT for each turn.
+- Each live prediction endpoint returned HTTP 200 for a smoke input from the
+  training partition and reported the expected distinct artifact hash. These
+  requests verify serving and provenance.
+- The [historical Option A decision](https://ai-eval-dashboard.onrender.com/#/runs/3c4f37297a1e4da2a7c72473d057ecdb)
+  remains certified with its original dataset and policy checksums. The current
+  RAG target reports the same corpus, pinned model and bearer authentication.
+  Source comparison found no change to the core or the Option A target, plugin,
+  dataset or policy.
+- Both draft payloads and their per-case review digests match the committed
+  JSONL. The live API returned HTTP 409 when asked to run either draft. No
+  certification was claimed for these datasets.
+- The live catalogue serves `conversation-release` v1
+  (`sha256:697f05bfec1f954a2713914679b750657f385221b8105401915f9ebf6031101d`)
+  and `classifier-release` v1
+  (`sha256:ebd8f263d685860a8ec3ffb0d79a06232f10e8479fd9c7bfea1659c01de401a9`).

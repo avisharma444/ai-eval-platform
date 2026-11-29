@@ -95,11 +95,16 @@ fails the pooled refusal gate.
 |---|---|
 | Frontend | [Dashboard](https://ai-eval-dashboard.onrender.com) |
 | Backend | [Evaluation API](https://ai-eval-api-y9jf.onrender.com) · [OpenAPI docs](https://ai-eval-api-y9jf.onrender.com/docs) |
-| Application under test | [Clef RAG bot](https://clef-rag-bot.onrender.com) · [Health](https://clef-rag-bot.onrender.com/health) |
+| Option A target | [Clef RAG bot](https://clef-rag-bot.onrender.com/health) |
+| Options B and C targets | [FAQ assistant and German Credit models](https://ai-eval-pattern-targets.onrender.com/health) |
 
-Dashboard and report reads are public. API writes require an operator key and
-the bot's `/query` endpoint requires a bearer token. The API and bot may take a
-minute to wake after inactivity on Render's free plan.
+Dashboard and report reads are public. API writes and the two LLM targets require
+separate bearer credentials. Both prediction endpoints are public for benchmark
+use. Render's free web services may take a minute to wake after inactivity.
+
+Release runs for B and C require human review and publication of their test
+sets. [Option B conversations](https://ai-eval-dashboard.onrender.com/#/versions/c7a3fa0825f74ceead4693868378613b) ·
+[Option C held-out cases](https://ai-eval-dashboard.onrender.com/#/versions/94d636fc0e5b4d26bb2d6aca761d7c42).
 [Deployment guide](docs/DEPLOYMENT.md)
 
 ## Run it locally

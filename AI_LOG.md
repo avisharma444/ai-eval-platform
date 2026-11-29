@@ -279,3 +279,11 @@ deltas. A direct probe captured two empty terminal stop frames, the second with
 usage, before `[DONE]`. The original parser rejected the second frame. B1
 reproduced the wire format in a test and normalized the pair to one terminal
 frame. Conflicting terminal reasons, new content and stream errors still fail.
+
+The first Linux CI run found that refitting the forest on amd64 under the pinned
+libraries produced a different model from the original ARM64 fit. CI had
+compared the original validation probabilities with that new fit. C1 retained
+the exact packaged artifact and separated three assertions. A fresh export
+matches the local estimator, the served artifact matches the frozen validation
+reference, and rebuilding in the recorded training environment reproduces the
+original bytes. The artifact hashes on the live service were checked directly.
