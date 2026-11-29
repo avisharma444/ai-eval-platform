@@ -339,6 +339,14 @@ exactly 1.0, but at 600 of the sizes from 1 to 2,000 it gives 0.9999999999999999
 review read the code against the invariants, and the mutation check probed what the
 tests could see; the suite alone caught neither.
 
+## Final release owner decisions (29 November 2026)
+
+Codex checked the owner’s same-content review decision against the approved
+specification and PostgreSQL lock. The existing digest and lock satisfy it.
+Codex updated the v2 policy scope and checksum pins, inspected the preserved
+stash, and prepared the local verification and deployment checklist.
+Stored run snapshots were preserved.
+
 ## Consequential prompts
 
 **The nine that mattered most (D-4)**, each with what it changed:

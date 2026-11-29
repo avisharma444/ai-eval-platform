@@ -2,10 +2,12 @@
 name: rag-release
 version: "2"
 scope: >-
-  Certifies document-label retrieval (precision@5, recall, MRR, with relevance judged by
-  whether a returned chunk comes from a labelled document), pooled refusal correctness,
-  warm-call p95 latency and zero errors, on the 45-case `rag-policy-v1` set. It does not
-  score whether the answer text is correct or supported by the retrieved passages.
+  Certification covers the configured document-label retrieval checks (precision@k,
+  recall and MRR), pooled refusal correctness, response validation through the
+  zero-error gate, and the operational warm-call p95 latency check. The verdict
+  applies to the run's dataset and settings. Semantic answer correctness,
+  hallucination-free generation and complete passage-level grounding are outside
+  the measured and gated scope.
 max_error_rate: 0.0
 gates:
   - metric: context_precision_at_k

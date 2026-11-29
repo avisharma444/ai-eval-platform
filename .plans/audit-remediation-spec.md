@@ -286,7 +286,9 @@ The audit script asserts the old baseline, so compare by hand, or add a
   - name `rag-release`, version "2";
   - the same gates and `max_error_rate: 0`;
   - a scope text.
-- **Proposed scope text,** for the owner to approve or edit:
+- **Original proposed scope text.** The owner’s final wording is in
+  `configs/policies/rag-release-v2.yaml`. See the
+  [final release checklist](FINAL_RELEASE_CHECKLIST.md) for OD-2:
   > Certifies document-label retrieval (precision@5, recall, MRR, with relevance judged by
   > whether a returned chunk comes from a labelled document), pooled refusal correctness,
   > warm-call p95 latency and zero errors, on the 45-case `rag-policy-v1` set. It does not

@@ -300,8 +300,8 @@ Stage 5  OWNER-GATED release (not a workstream) ──────────�
 
 | ID | Decision | Blocks | Recommendation |
 |---|---|---|---|
-| OD-1 | Today, a stale approval of **unchanged** content silently overwrites a concurrent rejection, and its note is lost (an independent-review finding). Either bind the review state the reviewer saw (a second precondition field, `review_status`), or record it under AUD-011's "latest decision wins" model. | Finishing A (Stage 0) | Bind the state: a small change inside A's files |
-| OD-2 | The `rag-release` v2 scope wording (spec §3.5 has a proposal) | B's commit B5 | Approve the proposal or edit it |
+| OD-1 | Resolved. Accept an exact digest match on a draft. The last valid review serialized by the version lock supplies the current decision and note. | Final release | ADR 0011 |
+| OD-2 | Resolved. V2 covers configured retrieval, refusal, response validation and operational checks. | Final release | ADR 0010 and the v2 policy file |
 | OD-3 | The new dataset description text, and the one production `UPDATE` (spec §3.9) | Stage 5 only | — |
 | OD-4 | Approval to create `remediation/a-review-integrity` and commit A1–A4 (+A5), and to merge each workstream locally into `submission/hardening` | Stage 0.4–0.5 and Stages 2–3 | — |
 | OD-5 | Stage 5 as a whole: merge into `main`, push, deploy, register `clef-rag-bot-v2`, and one paid live run | Stage 5 | — |
@@ -492,13 +492,8 @@ Then the audit probes, from the repo root, with `backend/.venv/bin/python -W ign
 
 ### Remaining release verification
 
-- A's changes and ADR 0011 are merged. OD-1 remains open for same-content
-  review races. A later decision can supersede an earlier one on unchanged
-  content. PostgreSQL serializes these writes, and the content digest protects
-  against reviews of edited content.
-- OD-2 remains open for the frozen v2 scope wording. It describes the 45-case
-  reference dataset at k=5. The API also accepts other published RAG datasets
-  and check settings. D should display the actual run dataset with the scope.
+- OD-1 and OD-2 are resolved. See [final release verification](FINAL_RELEASE_CHECKLIST.md)
+  for the decisions, stash disposition, verification gates and deployment sequence.
 - D and Stage 4 remain open. Reconcile the shared docs and W-19 after D.
   Run the final suites, assignment verification and whole-remediation review
   on the combined A+B+C+D tree. Update the mutation runner to report

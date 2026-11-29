@@ -18,7 +18,7 @@ AUDIT_BASELINE = DEFAULT_POLICY_DIR.parents[1] / ".plans/audit/evidence/baseline
 RELEASE_V1_CHECKSUM = (
     "sha256:ebd7156cffa1dccc05f6fb62e5d4e1339de3f4c7c2cc48c7ae35d9fd73785d1f")
 RELEASE_V2_CHECKSUM = (  # pinned: threshold and scope changes change the policy identity
-    "sha256:75600b5302f35b392b8d50b3e0e6ef87f482da74f84547d753156c295808dbda")
+    "sha256:401d24b185f79e47c84214d5b89ae02006df4e1c81b7bbff3194ee5e535f9333")
 
 
 def test_the_shipped_rag_policy_loads_and_gates_only_metrics_the_rag_checks_produce():

@@ -152,10 +152,10 @@ needs the per-case digest, move it into the core then.
 - **Two concurrent `create_draft` calls:** the database's one-draft index refuses the
   second, but the client gets 500, not 409. This predates this change.
 
-**Open owner decision OD-1.** A stale decision on **unchanged** content still
-overwrites a concurrent decision. For example, an approval sent from an older view
-replaces a rejection recorded in the meantime, and the rejection's note is lost. The
-digest cannot see this, because the content did not change. Today this is "latest
-decision wins", as under AUD-011. The alternative is to bind the review state too: the
-request names the status it saw, and a mismatch gives 409. The owner has not chosen. Until
-they do, this stays a disclosed limitation.
+**Owner decision OD-1 (final release).** Reviews bind to the exact stored case
+content. On an unchanged draft, the last valid review serialized by the
+version lock supplies the current decision and note, even if a different
+decision was recorded after the reviewer opened the case. Content edits clear
+the review, a digest mismatch is refused, and publication uses the approvals
+it reads under the same lock. This satisfies D1–D4 and R-04 with the existing
+digest and lock.

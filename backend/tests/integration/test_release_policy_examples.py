@@ -19,7 +19,7 @@ from app.services.policies import DEFAULT_POLICY_DIR, load_policies
 
 REPO = Path(__file__).resolve().parents[3]
 DATASET_CHECKSUM = "sha256:21cd360ef3b076d45c5124fc945fcd975d7f6a01b22da5582abbb9b9c78e0a61"
-POLICY_CHECKSUM = "sha256:75600b5302f35b392b8d50b3e0e6ef87f482da74f84547d753156c295808dbda"
+POLICY_CHECKSUM = "sha256:401d24b185f79e47c84214d5b89ae02006df4e1c81b7bbff3194ee5e535f9333"
 PRECISION = "context_precision_at_k"
 RECALL = "context_recall"
 POOLED = "refusal_correctness"

@@ -98,15 +98,15 @@ Claude proposed values from the measured runs, and the owner chose each one.
 ## Release policy v2
 
 The service loads `configs/policies/rag-release-v2.yaml` with the same thresholds
-and zero-error tolerance as v1. Its checksum includes the scope text. The text
-describes the 45-case `rag-policy-v1` benchmark with k = 5. The run identifies
-the actual dataset and evaluator configuration. The API report and CLI show the
+and zero-error tolerance as v1. Its checksum includes the scope text. The scope applies
+to the dataset and evaluator settings recorded with each run. The API report and CLI show the
 scope saved with the run. Stored v0 and v1 policies retain their original checksums,
 and the stored metrics can be used to replay their decisions.
 
-The gates cover document-label retrieval, pooled refusal correctness, warm-call
-p95 latency and errors. Passage support and semantic answer correctness are
-outside the release decision (ADR 0006). RAG connector and precision v1.1.0
+The decision covers configured document-label retrieval, pooled refusal
+correctness, response validation through the zero-error gate, and warm-call
+p95 latency. Semantic answer correctness, hallucination-free generation and
+complete passage-level grounding are outside the measured scope (ADR 0006). RAG connector and precision v1.1.0
 respectively reject invalid responses and give repeated IDs only one slot of
 precision credit. The run manifest records the scoring version.
 

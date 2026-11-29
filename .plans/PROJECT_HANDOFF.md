@@ -28,9 +28,9 @@ The focused integration review checked scope and checksum compatibility, JSON
 evidence isolation and RAG scoring, the publication lock and run snapshots,
 API health and review errors, mutation coverage, and changes to assertions.
 No issue blocks D. D's contract details and open items are in §9 of
-`.plans/TASKS.md`. OD-1 (same-content review overwrites) and OD-2 (policy
-scope wording) remain with the owner. The 45-case benchmark wording in the
-policy is frozen, so pair it with the actual run dataset in the dashboard.
+`.plans/TASKS.md`. OD-1 and OD-2 are resolved in the final release
+follow-up. The [release checklist](FINAL_RELEASE_CHECKLIST.md) records the
+approved behavior, v2 scope and outstanding gates.
 The Stage 4 verification must account for the collection error and rerun
 mutation verification after D changes the runner. Stage 5 is owner-gated.
 

@@ -32,7 +32,8 @@ def test_policy_catalogue_exposes_only_the_scoped_release_policy(policy_client):
     assert response.status_code == 200
     [policy] = response.json()
     assert (policy["name"], policy["version"]) == ("rag-release", "2")
-    assert policy["scope"].startswith("Certifies document-label retrieval")
+    assert policy["scope"].startswith(
+        "Certification covers the configured document-label retrieval")
 
 
 def test_run_and_report_read_scope_from_the_frozen_policy_snapshot(policy_client, session):
