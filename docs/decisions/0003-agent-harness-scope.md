@@ -24,3 +24,9 @@ instead, and nothing is installed that has not been read).
 **Consequences.** Rules that matter most are enforced by tests and hooks, not only
 by instructions: the core import boundary, dataset immutability and verdict
 semantics all fail the build when broken.
+
+**29 November 2026.** The owner committed the project-wide
+`jmo-workflow@jmo-skills` plugin entry in `6c4d71c`. This changed the original
+stance on installed third-party packs. The audit remediation plan was prepared
+by following that plugin's interview instructions manually. The skill command
+was unavailable in the session.

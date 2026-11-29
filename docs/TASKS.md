@@ -79,7 +79,7 @@ Phase 3 verification (2026-11-28):
 - [x] RAG demo application: BM25 retrieval, coverage-based refusal, `/query` returns answer + ranked chunks
 - [x] LLM answer generation: OpenRouter, pinned `openai/gpt-4o-mini-2024-07-18`; extractive generator kept as the no-LLM baseline (ADR 0007)
 - [x] RAG plugin: HTTP connector + precision@k, context recall, MRR, refusal correctness (zero `app/core` changes)
-- [x] Question set drafted: 45 questions, 11 unanswerable (3 near-miss), 3 multi-doc (`data/testsets/rag-policy-v1.jsonl`)
+- [x] Question set drafted: 45 questions, 11 unanswerable (3 near-miss), one multi-document case (q23) (`data/testsets/rag-policy-v1.jsonl`)
 - [x] Human review of all 45 questions, then publish: reviewed by Avi Sharma in chat and
   recorded through the deployed API (39 approved, 6 corrected then approved; AI_LOG W-14).
   Published v1, checksum `sha256:21cd360ef3b076d4…`, identical to the repo file (2026-11-28)

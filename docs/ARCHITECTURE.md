@@ -417,8 +417,8 @@ prefix in `<name>_URL` (same scheme, host and port); without it, never.
 
 **Warm-up.** An application may name a `warmup_url`.
 - **The run service.** Before the timed calls, it GETs the URL and retries on server
-  errors for up to 120 s. It stores every attempt on the run, so a sleeping target's
-  start-up is neither measured as latency nor turned into timeouts.
+  errors for up to 120 s. It stores final status, error, duration and attempt count
+  on the run. Startup time is excluded from the latency metrics.
 - **The clients.** On Render, a request from inside Render did not wake a sleeping
   free service (AI_LOG W-16). So `ai-eval run` and the dashboard's "Start run" also
   request the URL from the user's side first.
