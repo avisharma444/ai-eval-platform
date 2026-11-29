@@ -100,6 +100,21 @@ MUTATIONS = [
      'if choice.get("finish_reason") == "length":', "if False:"),
     ("corpus checksum not verified", "applications/rag_demo/rag_demo/corpus.py",
      'if hashlib.sha256(raw).hexdigest() != entry["sha256"]:', "if False:"),
+    # -- remediation B: RAG semantics and policy
+    ("blank non-refusals accepted", "plugins/rag/schemas.py",
+     'if isinstance(answer, str) and not answer.strip() and raw.get("refused") is not True:',
+     "if False:"),
+    ("conflicting chunk text accepted", "plugins/rag/schemas.py",
+     "if text_by_id.setdefault(chunk.chunk_id, chunk.text) != chunk.text:", "if False:"),
+    ("repeated chunk IDs get precision credit", "plugins/rag/checks.py",
+     '            slot["relevant"] = slot["relevant"] and not duplicate\n', ""),
+    ("refusal subgroup includes both groups", "plugins/rag/checks.py",
+     "if self.answerable_group is not None and expected.answerable != self.answerable_group:",
+     "if False:"),
+    ("gate accepts non-finite bounds", "core/certification.py",
+     "if value is not None and not math.isfinite(value):", "if False:"),
+    ("policy checksum hashes a null scope", "core/certification.py",
+     'excluded = {"scope"} if self.scope is None else None', "excluded = None"),
     # -- deployment auth: the public bot's LLM key, the evaluator's secrets --------
     ("bot accepts any token", "applications/rag_demo/rag_demo/app.py",
      '        if scheme.lower() != "bearer" or not hmac.compare_digest(\n'
