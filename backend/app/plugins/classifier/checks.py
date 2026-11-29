@@ -17,7 +17,7 @@ from typing import Annotated, Any
 
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, field_validator
 
-from app.core.aggregation import percentile
+from app.core.aggregation import bootstrap_mean_interval, percentile
 from app.core.contracts import (
     CaseCheck,
     CaseContext,
@@ -285,8 +285,8 @@ class AccuracyBootstrap(RunCheck):
 
 class BrierScore(RunCheck):
     id = "brier_score"
-    version = "1.0.0"
-    description = "Mean squared probability error, with reliability bins in the evidence."
+    version = "1.1.0"
+    description = "Mean squared probability error with a seeded bootstrap and reliability bins."
 
     async def evaluate(self, context: RunContext) -> CheckResult:
         maximum = BrierConfig.model_validate(context.check_config).max
@@ -311,9 +311,11 @@ class BrierScore(RunCheck):
             for i, bucket in enumerate(buckets)
         ]
         value = math.fsum(losses) / len(losses)
+        interval = bootstrap_mean_interval(losses, seed=derive_seed(context.seed, "check", self.id))
         ok = value <= maximum
         return CheckResult(
             check_id=self.id, verdict=Verdict.PASS if ok else Verdict.FAIL, score=value,
+            interval=interval,
             reason=f"Brier score {value:.3f} over {len(losses)} cases "
                    f"{'meets' if ok else 'exceeds'} the maximum {maximum:g}",
             evidence={"cases": len(losses), "maximum": maximum, "bins": bins})

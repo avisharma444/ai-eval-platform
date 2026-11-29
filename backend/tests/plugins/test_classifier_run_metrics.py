@@ -4,8 +4,9 @@ import math
 
 import pytest
 
-from app.core.aggregation import aggregate
+from app.core.aggregation import aggregate, bootstrap_mean_interval
 from app.core.enums import Verdict
+from app.core.hashing import derive_seed
 from app.plugins.classifier.checks import (
     F1,
     AccuracyBootstrap,
@@ -77,11 +78,39 @@ async def test_brier_uses_probabilities_and_includes_fixed_reliability_bins():
     assert bins[-1]["mean_score"] == pytest.approx(0.95)
 
 
+async def test_brier_bootstraps_squared_losses_with_a_derived_check_seed():
+    rows = [(i % 2, i / 40, None) for i in range(40)]
+    losses = [(score - label) ** 2 for label, score, _ in rows]
+    check = BrierScore()
+    result = await check.evaluate(run(rows, seed=19))
+    other = await check.evaluate(run(rows, seed=20))
+
+    assert result.interval is not None
+    assert result.interval == bootstrap_mean_interval(
+        losses, seed=derive_seed(19, "check", check.id))
+    assert result.interval.confidence == 0.95
+    assert result.interval.low < result.score < result.interval.high
+    assert result.interval != other.interval
+    assert result.score == other.score and result.evidence == other.evidence
+
+
+async def test_constant_brier_losses_are_reported_with_low_confidence():
+    check = BrierScore()
+    result = await check.evaluate(run([(0, 0.5, None), (1, 0.5, None)]))
+    metric = aggregate([check], [result], [], seed=7)[check.id]
+
+    assert metric.value == 0.25
+    assert metric.interval is None
+    assert metric.low_confidence is True
+    assert any("zero width" in note for note in metric.notes)
+
+
 async def test_opportunity_gap_compares_true_positive_rates_over_actual_positives():
     result = await EqualOpportunityGap().evaluate(run(ROWS, FAIRNESS))
 
     assert result.verdict is Verdict.FAIL
     assert result.score == 1
+    assert result.interval is None
     assert "group=a" in result.reason and "group=b" in result.reason
     assert result.evidence["groups"] == {
         "a": {"positives": 2, "true_positives": 2, "tpr": 1.0},
@@ -132,6 +161,7 @@ async def test_selection_ratio_exactly_on_the_policy_bound_passes():
 
     assert result.verdict is Verdict.PASS
     assert result.score == 0.70
+    assert result.interval is None
 
 
 @pytest.mark.parametrize("check", [SelectionRateRatio(), EqualOpportunityGap()])
@@ -159,6 +189,7 @@ async def test_psi_is_zero_for_matching_proportions_and_finite_for_disjoint_dist
     assert matching.verdict is Verdict.PASS and matching.score == pytest.approx(0)
     assert shifted.verdict is Verdict.FAIL
     assert shifted.score == pytest.approx(2 * math.log(10001) / 1.001)
+    assert matching.interval is None and shifted.interval is None
     assert shifted.evidence["reference_count"] == 3
     assert shifted.evidence["bins"][1]["observed_count"] == 2
     assert shifted.evidence["bins"][-1]["reference_count"] == 3
