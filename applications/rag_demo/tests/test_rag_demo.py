@@ -111,3 +111,18 @@ def test_health_reports_the_indexed_corpus(client):
 
     assert body["status"] == "ok" and body["documents"] == 38 and body["chunks"] > 38
     assert body["corpus_sha256"]
+
+
+@pytest.mark.parametrize(("setting", "expected"), [
+    (None, "unknown"), ("  ", "unknown"), ("  target-12abc34  ", "target-12abc34"),
+])
+def test_health_reports_build_revision(client, monkeypatch, setting, expected):
+    if setting is None:
+        monkeypatch.delenv("RENDER_GIT_COMMIT", raising=False)
+    else:
+        monkeypatch.setenv("RENDER_GIT_COMMIT", setting)
+
+    response = client.get("/health")
+
+    assert response.status_code == 200
+    assert response.json()["build"] == {"revision": expected}

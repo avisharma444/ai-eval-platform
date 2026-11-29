@@ -233,6 +233,20 @@ async def test_manifest_records_versions_and_checksums():
     assert m.connector_config_checksum.startswith("sha256:")
 
 
+async def test_manifest_build_revisions_come_only_from_the_run_spec(monkeypatch):
+    monkeypatch.setenv("RENDER_GIT_COMMIT", "ambient-revision")
+
+    unset = await run_evaluation(make_spec(), make_registry())
+    explicit = await run_evaluation(
+        make_spec(evaluator_revision="evaluator-123", target_revision="target-456"),
+        make_registry(),
+    )
+
+    assert unset.manifest.evaluator_revision is unset.manifest.target_revision is None
+    assert explicit.manifest.evaluator_revision == "evaluator-123"
+    assert explicit.manifest.target_revision == "target-456"
+
+
 async def test_latency_is_measured_by_the_core():
     cases = make_cases()
     spec = make_spec(connector_config=_config(delay_ms={c.input["text"]: 20 for c in cases}))

@@ -6,9 +6,11 @@ import httpx
 import pytest
 from sqlalchemy import func, select, text
 
+from app.api.runs import run_json
 from app.core.aggregation import MetricResult
 from app.core.certification import CertificationPolicy, Gate, certify
 from app.core.enums import CertificationStatus, Verdict
+from app.core.orchestrator import RunManifest
 from app.core.registry import PluginRegistry
 from app.persistence import models  # noqa: F401
 from app.persistence.database import Base, make_engine, make_session_factory
@@ -553,6 +555,89 @@ async def test_without_a_warm_up_url_there_is_no_warm_up(db, registry):
 
     with db() as s:
         assert runs.get_run(s, run_id).warmup is None
+
+
+async def test_run_persists_build_revisions_from_claim_and_target_health(db, registry, monkeypatch):
+    monkeypatch.setenv("RENDER_GIT_COMMIT", "  evaluator-abc123  ")
+
+    def health(request):
+        monkeypatch.setenv("RENDER_GIT_COMMIT", "a-later-build")
+        return httpx.Response(200, json={"build": {"revision": "abc123", "other": "ignore"},
+                                         "extra": "ignore"})
+
+    run_id = queued_run(db, registry, warmup_url="https://bot.test/health")
+    await runs.execute_run(db, registry, run_id, http_transport=httpx.MockTransport(health))
+
+    with db() as s:
+        run = runs.get_run(s, run_id)
+        assert run.manifest["evaluator_revision"] == "evaluator-abc123"
+        assert run.manifest["target_revision"] == run.warmup["target_revision"] == "abc123"
+        assert "ignore" not in str(run.warmup)
+
+
+@pytest.mark.parametrize(("status", "content_type", "body"), [
+    (200, "application/json", b'{"build":{"revision":"unknown"}}'),
+    (200, "application/json", b'{"build":{"revision":"bad value/secret"}}'),
+    (200, "application/json", b'{"build":{"revision":123}}'),
+    (200, "application/json", b'{"build":{"revision":"' + b"a" * 65 + b'"}}'),
+    (200, "application/json", b'{"build":{"revision":"abc123"}}' + b" " * 65536),
+    (200, "application/json", b'{"build":'),
+    (200, "application/json", b'{"build":[]}'),
+    (200, "text/plain", b'{"build":{"revision":"abc123"}}'),
+    (404, "application/json", b'{"build":{"revision":"abc123"}}'),
+])
+async def test_warm_up_ignores_unsafe_or_unavailable_build_metadata(
+        db, registry, monkeypatch, status, content_type, body):
+    monkeypatch.delenv("RENDER_GIT_COMMIT", raising=False)
+    run_id = queued_run(db, registry, warmup_url="https://bot.test/health")
+    transport = httpx.MockTransport(lambda _: httpx.Response(
+        status, headers={"content-type": content_type}, content=body))
+
+    await runs.execute_run(db, registry, run_id, http_transport=transport)
+
+    with db() as s:
+        run = runs.get_run(s, run_id)
+        assert run.status is RunStatus.COMPLETED
+        assert run.warmup["status_code"] == status
+        assert run.manifest["evaluator_revision"] is None
+        assert run.manifest["target_revision"] is run.warmup["target_revision"] is None
+        assert "secret" not in str(run.warmup)
+
+
+async def test_warm_up_does_not_consume_a_body_beyond_the_provenance_limit(db, registry):
+    class OversizedBody(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            yield b" " * 65537
+            pytest.fail("warm-up kept reading after the provenance limit")
+
+    run_id = queued_run(db, registry, warmup_url="https://bot.test/health")
+    transport = httpx.MockTransport(lambda _: httpx.Response(
+        200, headers={"content-type": "application/json"}, stream=OversizedBody()))
+
+    await runs.execute_run(db, registry, run_id, http_transport=transport)
+
+    with db() as s:
+        run = runs.get_run(s, run_id)
+        assert run.status is RunStatus.COMPLETED
+        assert run.manifest["target_revision"] is None
+
+
+async def test_historical_manifest_remains_readable_without_build_revision_fields(db, registry):
+    run_id = queued_run(db, registry)
+    await runs.execute_run(db, registry, run_id)
+    with db() as s:
+        run = runs.get_run(s, run_id)
+        legacy = {key: value for key, value in run.manifest.items()
+                  if key not in {"evaluator_revision", "target_revision"}}
+        run.manifest = {**legacy, "core_version": "0.2.0"}
+        s.commit()
+
+    with db() as s:
+        run = runs.get_run(s, run_id)
+        manifest = RunManifest.model_validate(run.manifest)
+        assert manifest.core_version == "0.2.0"
+        assert manifest.evaluator_revision is manifest.target_revision is None
+        assert run_json(run)["manifest"] == {**legacy, "core_version": "0.2.0"}
 
 
 @pytest.mark.parametrize("url", ["ftp://bot.test/health", "bot.test/health",

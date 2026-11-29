@@ -56,6 +56,8 @@ class RunSpec(BaseModel):
     seed: int = 0
     concurrency: int = Field(default=4, ge=1)
     timeout_s: float = Field(default=30.0, gt=0)
+    evaluator_revision: str | None = None
+    target_revision: str | None = None
 
 
 class RunManifest(BaseModel):
@@ -73,6 +75,8 @@ class RunManifest(BaseModel):
     connector_config_checksum: str
     check_config_checksum: str
     seed: int
+    evaluator_revision: str | None = None
+    target_revision: str | None = None
 
 
 class RunResult(BaseModel):
@@ -210,6 +214,8 @@ def _freeze(spec: RunSpec, registry: PluginRegistry) -> tuple[Connector, list[Ch
         connector_config_checksum=sha256_of(spec.connector_config),
         check_config_checksum=sha256_of(spec.check_config),
         seed=spec.seed,
+        evaluator_revision=spec.evaluator_revision,
+        target_revision=spec.target_revision,
     )
     return connector, checks, manifest
 
