@@ -163,7 +163,122 @@ describe("dataset review (R-04)", () => {
     await user.type(screen.getByLabelText(/Reviewer name/), "Avi Sharma");
     await user.click(within(row).getByRole("button", { name: "Approve" }));
     await waitFor(() => expect(requests.some((r) => r.method === "POST")).toBe(true));
-    expect(requests.find((r) => r.method === "POST")!.body).toEqual({ reviewer: "Avi Sharma", decision: "APPROVED", note: null });
+    // the decision names the content the reviewer was shown (ADR 0011)
+    expect(requests.find((r) => r.method === "POST")!.body).toEqual({
+      reviewer: "Avi Sharma", decision: "APPROVED", note: null, content_sha256: "sha256:digest-of-q01",
+    });
+  });
+
+  it("a stale review is refused, reloads, and shows what was reviewed beside the current content", async () => {
+    storeKey("operator-key-0000");
+    const edited = { ...caseRecord("q01"), input: { question: "Edited question?" }, content_sha256: "sha256:edited" };
+    let version = draft();
+    const { requests } = fakeApi({
+      "GET /versions/V2": () => version,
+      "POST /cases/C-q01/review": (req: Recorded) => {
+        if ((req.body as { content_sha256: string }).content_sha256 === "sha256:edited") {
+          const approved = { ...edited, review: { status: "APPROVED" as const, by: "Avi Sharma", at: null, note: null } };
+          version = draft([approved, caseRecord("q02", "APPROVED")]);
+          return approved;
+        }
+        version = draft([edited, caseRecord("q02", "APPROVED")]); // someone edited it meanwhile
+        return { status: 409, body: { detail: "case 'q01' changed after it was loaded for review; nothing was recorded.", content_sha256: "sha256:edited" } };
+      },
+    });
+    const user = userEvent.setup();
+    renderApp("#/versions/V2");
+
+    await user.type(await screen.findByLabelText(/Reviewer name/), "Avi Sharma");
+    const card = () => screen.getByText("q01").closest("article")!;
+    await user.click(within(card()).getByRole("button", { name: "Approve" }));
+
+    expect(await screen.findByText(/q01 changed after you loaded it/)).toBeInTheDocument();
+    const reviewed = within(card()).getByRole("region", { name: "What you reviewed" });
+    const current = within(card()).getByRole("region", { name: "Current content" });
+    expect(reviewed).toHaveTextContent("Question q01?");
+    expect(current).toHaveTextContent("Edited question?");
+    expect(within(card()).getByText("UNREVIEWED")).toBeInTheDocument();
+    expect(requests.filter((r) => r.method === "POST")).toHaveLength(1); // nothing retried for the reviewer
+
+    await user.click(within(card()).getByRole("button", { name: "Approve" }));
+    await waitFor(() => expect(within(card()).getByText("APPROVED")).toBeInTheDocument());
+    const posts = requests.filter((r) => r.method === "POST").map((r) => (r.body as { content_sha256: string }).content_sha256);
+    expect(posts).toEqual(["sha256:digest-of-q01", "sha256:edited"]);
+    expect(within(card()).queryByRole("region", { name: "What you reviewed" })).toBeNull();
+  });
+
+  it("a stale rejection is refused the same way and keeps the reviewer's note", async () => {
+    storeKey("operator-key-0000");
+    const edited = { ...caseRecord("q01"), expected: { answerable: false }, content_sha256: "sha256:edited" };
+    let version = draft();
+    fakeApi({
+      "GET /versions/V2": () => version,
+      "POST /cases/C-q01/review": () => {
+        version = draft([edited, caseRecord("q02", "APPROVED")]);
+        return { status: 409, body: { detail: "changed", content_sha256: "sha256:edited" } };
+      },
+    });
+    const user = userEvent.setup();
+    renderApp("#/versions/V2");
+
+    await user.type(await screen.findByLabelText(/Reviewer name/), "Avi Sharma");
+    await user.type(screen.getByLabelText("Note for q01"), "wrong document");
+    await user.click(within(screen.getByText("q01").closest("article")!).getByRole("button", { name: "Reject" }));
+
+    expect(await screen.findByText(/q01 changed after you loaded it/)).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Current content" })).toHaveTextContent('"answerable": false');
+    expect(screen.getByLabelText("Note for q01")).toHaveValue("wrong document");
+  });
+
+  it("a review of a version published meanwhile reloads into the frozen view", async () => {
+    storeKey("operator-key-0000");
+    let version = draft([caseRecord("q01")]);
+    fakeApi({
+      "GET /versions/V2": () => version,
+      "POST /cases/C-q01/review": () => {
+        version = { ...draft([caseRecord("q01", "APPROVED")]), status: "PUBLISHED", checksum: "sha256:frozen", published_by: "Someone Else", published_at: "2026-11-29T10:00:00Z" };
+        return { status: 409, body: { detail: "cannot review a case: version 2 is published and immutable" } };
+      },
+    });
+    const user = userEvent.setup();
+    renderApp("#/versions/V2");
+
+    await user.type(await screen.findByLabelText(/Reviewer name/), "Avi Sharma");
+    await user.click(screen.getByRole("button", { name: "Approve" }));
+
+    expect(await screen.findByText(/Version 2 was published meanwhile/)).toBeInTheDocument();
+    expect(await screen.findByText(/published by Someone Else/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
+  });
+
+  it("a review of a case deleted meanwhile reloads without it", async () => {
+    storeKey("operator-key-0000");
+    let version = draft();
+    fakeApi({
+      "GET /versions/V2": () => version,
+      "POST /cases/C-q01/review": () => {
+        version = draft([caseRecord("q02", "APPROVED")]);
+        return { status: 404, body: { detail: "test case 'C-q01' not found" } };
+      },
+    });
+    const user = userEvent.setup();
+    renderApp("#/versions/V2");
+
+    await user.type(await screen.findByLabelText(/Reviewer name/), "Avi Sharma");
+    await user.click(within(screen.getByText("q01").closest("article")!).getByRole("button", { name: "Approve" }));
+
+    expect(await screen.findByText(/q01 was deleted meanwhile/)).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText("q01")).toBeNull());
+  });
+
+  it("each case shows the full content an approval covers", async () => {
+    fakeApi({ "GET /versions/V2": draft() });
+    renderApp("#/versions/V2");
+
+    const card = (await screen.findByText("q01")).closest("article")!;
+    const full = within(card).getByText("Full content").closest("details")!;
+    expect(full).toHaveTextContent('"kind": "single-doc"'); // metadata is not shown elsewhere
+    expect(full).toHaveTextContent("sha256:digest-of-q01");
   });
 
   it("publishing is offered only when every case is approved, and shows a refusal's reason", async () => {

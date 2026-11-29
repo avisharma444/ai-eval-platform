@@ -171,6 +171,12 @@ summary { cursor: pointer; color: var(--accent); }
 .case .right { margin-left: auto; }
 .review-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .review-actions input { flex: 1; min-width: 200px; }
+/* a refused, stale decision: what was reviewed beside what is stored now (ADR 0011) */
+.changed { margin: 8px 0; padding: 8px 10px; border: 1px solid var(--bad); border-radius: 6px; background: var(--bad-bg); }
+.changed-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.changed-columns h3 { margin: 4px 0; font-size: 13px; }
+.full-content { margin: 8px 0 0; }
+.full-content .hash { word-break: break-all; }
 
 footer { margin-top: 40px; font-size: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
 

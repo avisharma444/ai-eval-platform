@@ -114,6 +114,8 @@ export interface Case {
   input: Json;
   expected: Json | null;
   metadata: Json;
+  // SHA-256 of {id, input, expected, metadata} as stored; a review sends it back (ADR 0011)
+  content_sha256: string;
   origin: "MANUAL" | "GENERATED" | "IMPORTED";
   generator: Json | null;
   review: Review;
