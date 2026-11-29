@@ -67,8 +67,13 @@ diagnostic, and fresh LLM responses and timing can vary.
   `12fc9bd86d2a8d9387bc4f2227e76b5c57191462` locally. This production record,
   README and TASKS carry live v2 evidence separately from the AI log checkpoint.
 
-The final documentation is local. Reviewer access, the reviewer session, and
-recruiter scope/corpus confirmations remain outstanding.
+## Stage 6 · Documentation publication
+
+The documentation above follows the deployed revision on `main`. The final
+publication diff includes only Markdown documentation and release records.
+The existing v2 report, both case observations and the published case labels
+were verified with read-only requests. Reviewer repository access, the live
+reviewer session and recruiter scope and corpus confirmations remain open.
 
 ## Preserved stash
 
