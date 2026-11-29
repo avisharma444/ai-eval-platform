@@ -199,8 +199,9 @@ evaluator and target both recorded build `be92682`.
 make setup          # creates backend/.venv; installs the backend and the demo bot with dev tools
 cp .env.example .env   # optional: fill in only what you use (see the file)
 
-make api            # evaluation API on http://127.0.0.1:8000 (SQLite in backend/dev.db; OpenAPI at /docs)
-make dashboard      # dashboard on http://127.0.0.1:5173 against the local API
+# Start each service in a separate terminal.
+EVAL_CORS_ORIGINS=http://127.0.0.1:5173 make api  # API on :8000, SQLite in backend/dev.db, OpenAPI at /docs
+make dashboard      # open http://127.0.0.1:5173 for the local dashboard
 make rag-demo       # demo bot, no LLM (extractive baseline), on http://127.0.0.1:8001
 make rag-demo-llm   # demo bot with the pinned LLM on http://127.0.0.1:8002 (needs OPENROUTER_API_KEY)
 make rag-eval       # run the 45 questions against :8002 and print metrics (illustrative policy, not a certification)
@@ -209,7 +210,7 @@ make rag-eval       # run the 45 questions against :8002 and print metrics (illu
 backend/.venv/bin/python scripts/import_testset.py --file data/testsets/rag-policy-v1.jsonl \
     --name rag-policy-v1 --plugin rag --generator-model claude-opus-5-5
 
-# Certify against the deployed service (or --api http://127.0.0.1:8000)
+# Certify against the deployed service
 EVAL_API_KEY=... backend/.venv/bin/ai-eval run --app clef-rag-bot-v2 --dataset rag-policy-v1 --version 1 --policy rag-release --seed 7
 backend/.venv/bin/ai-eval result <run-id>   # the verdict of an existing run; no key needed
 ```
@@ -221,6 +222,10 @@ A local run needs three things in its API:
   A review applies to the displayed case revision. A stale review prompts a
   comparison and a fresh decision;
 - **a policy** from `configs/policies/`.
+
+To start a local run with the CLI, point `ai-eval --api http://127.0.0.1:8000`
+at the local API and use the registered local application name. Set the same
+`EVAL_API_KEY` for `make api` and for CLI commands that write to the API.
 
 `docs/DEPLOYMENT.md` covers the deployed set-up step by step.
 
@@ -236,7 +241,10 @@ A local run needs three things in its API:
 
 **Environment variables** (`.env.example`):
 - **`OPENROUTER_API_KEY`:** for the LLM bot.
-- **`EVAL_API_KEY`:** the operator key, required for writes.
+- **`EVAL_API_KEY`:** the operator key for writes. Required in production and
+  whenever a target bearer token is configured.
+- **`EVAL_CORS_ORIGINS`:** browser origins the API accepts, such as
+  `http://127.0.0.1:5173` for the local dashboard.
 - **`EVAL_TARGET_<NAME>`** and **`EVAL_TARGET_<NAME>_URL`:** a target's bearer token,
   and the only URL prefix it may be sent to.
 - **`DATABASE_URL`:** the database.
@@ -264,8 +272,8 @@ make frontend-test  # dashboard tests, typecheck and production build
   PostgreSQL database. The hardening integration suite included all 25 PostgreSQL tests.
 - **Mutation check.** Run `backend/.venv/bin/python scripts/mutation_check.py`
   in a disposable checkout because it temporarily modifies source files.
-- **CI.** `.github/workflows/ci.yml` runs the backend and dashboard jobs on every
-  push.
+- **CI.** `.github/workflows/ci.yml` runs the backend and dashboard jobs on
+  pushes and pull requests. Documentation-only commits can skip these jobs.
 - **Requirement coverage.** `docs/ACCEPTANCE_CRITERIA.md` maps every required
   behaviour to the test that proves it.
 
@@ -289,7 +297,7 @@ make frontend-test  # dashboard tests, typecheck and production build
 | Path | What |
 |------|------|
 | `backend/app/core/` | The generic core: contracts, registry, orchestrator, aggregation, certification, hashing |
-| `backend/app/plugins/rag/` | Option A: the HTTP connector and the four RAG checks |
+| `backend/app/plugins/rag/` | Option A: the HTTP connector and six RAG checks |
 | `backend/app/plugins/classifier/` | The minimal second plugin: a prediction connector, accuracy, AUC and the selection-rate ratio |
 | `backend/app/services/`, `persistence/`, `api/` | Dataset lifecycle, runs, storage and the HTTP API |
 | `backend/app/cli.py` | The `ai-eval` command |
@@ -302,10 +310,12 @@ make frontend-test  # dashboard tests, typecheck and production build
 ## Future features and optimisations
 
 - **Correctness of what is reported:**
-  - **Split refusal into two metrics,** over-refusal and answered-unanswerable, so
-    hallucination is gated on its own.
-  - **Score the answer itself,** with a grounding check: does the answer's content
-    come from the chunk it cites? q23 is right only by coincidence today.
+  - **Gate refusal separately for answerable and unanswerable questions.** The
+    report already shows each subgroup. Separate thresholds would catch failure
+    rates that the pooled gate can hide.
+  - **Check passage support for each claim in the answer.** The document-label
+    checks can identify a missing source, as q23 shows. A passage-level check
+    could also identify which claims lack support in the retrieved text.
 - **Extensibility:** Options B and C in depth. That includes a deployed classifier
   with F1, calibration, PSI and the equal-opportunity gap.
 - **Robustness of the test set:** paraphrased and metamorphic questions, because the
