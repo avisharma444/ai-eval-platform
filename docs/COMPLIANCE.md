@@ -86,3 +86,9 @@ before the evaluator will execute them. The reviewer session remains pending.
 - Disposable local fixtures completed the entire evaluator API flow with the
   real conversation stream and both exported model endpoints. All three reports
   stored the expected metrics and checksums with zero execution errors.
+- The final code run passed [GitHub CI](https://github.com/avisharma444/ai-eval-platform/actions/runs/46307508313).
+  Linux passed the backend, target and frontend suites. Mutation testing caught
+  all 98 mutations, with 97 failing tests and one collection/import failure.
+  The local run with disposable PostgreSQL reported
+  `609 passed, 1 warning in 10.29s` in the backend and 122 passing target tests.
+  The frontend reported `Tests  28 passed (28)` and built successfully.
