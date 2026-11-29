@@ -207,7 +207,8 @@ owner's Mac):
   - both audit probes pass in fixed mode;
   - the mutation check, run in a disposable copy: 87/87 caught, 8 of them new.
 
-  Open: owner decision OD-1 (ADR 0011).
+  OD-1 resolved for final release. A matching digest on an unchanged draft
+  allows a later valid review to replace the current decision (ADR 0011).
 
 - [x] **Step 2, RAG semantics and policy scope, 2026-11-29:** reject blank
   non-refusals and conflicting chunk IDs, credit each ID once, keep the raw
@@ -228,5 +229,8 @@ owner's Mac):
   A disposable mutation run caught 98/98, with 97 named test failures and
   one collection/import error. The [demo runbook](../.plans/demo-runbook.md)
   records the local controls and planned deployed walkthrough.
+- [x] **Final local verification:** all four workstreams integrated with the
+  approved scope and checksum. See the [release checklist](../.plans/FINAL_RELEASE_CHECKLIST.md)
+  and [requirements status](COMPLIANCE.md).
 - [ ] **Stage 5, owner approval:** release the remediation, verify the revisions
   in deployment, run the fresh live v2 example and record the walkthrough.

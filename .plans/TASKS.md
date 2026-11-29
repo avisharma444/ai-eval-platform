@@ -490,15 +490,14 @@ Then the audit probes, from the repo root, with `backend/.venv/bin/python -W ign
 | Workspace D API probe | `31/31 contract checks passed` using a local API and a synthetic target. |
 | Mutation run | `98/98 caught; survivors: none`, `exit=0` in `/tmp/integ_mutation.log`. 97 named failing tests and one known collection error (`core imports a plugin`). |
 
-### Remaining release verification
+### Final local release verification
 
-- OD-1 and OD-2 are resolved. See [final release verification](FINAL_RELEASE_CHECKLIST.md)
-  for the decisions, stash disposition, verification gates and deployment sequence.
-- D and Stage 4 remain open. Reconcile the shared docs and W-19 after D.
-  Run the final suites, assignment verification and whole-remediation review
-  on the combined A+B+C+D tree. Update the mutation runner to report
-  collection errors separately and rerun it there. Review coverage for the
-  merged scope and health surfaces and for PostgreSQL JSONB reply digests,
-  which have direct tests outside the current mutation catalog.
-- Stage 5 remains owner-gated (OD-3 and OD-5). This checkpoint uses local
-  fixtures and a disposable database.
+- OD-1 and OD-2 are resolved in `ca40f5c`. Workspace D is integrated in
+  `c032abe`. The final local candidate contains the verification record,
+  documentation reconciliation and draft form validation fix.
+- Stage 4 verification is recorded in the [final release checklist](FINAL_RELEASE_CHECKLIST.md)
+  and [requirements status](../docs/COMPLIANCE.md). The retained D mutation
+  result identifies its single collection/import error separately.
+- Stage 5 remains owner-gated (OD-3 and OD-5). Local verification used
+  synthetic targets and a disposable PostgreSQL database. Reviewer access,
+  owner-authored submission text and the live v2 evidence are outstanding.

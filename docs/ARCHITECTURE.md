@@ -257,7 +257,10 @@ The per-call timeout bounds the connector only.
 
 Policies are YAML files in `configs/policies/`, loaded and validated at startup. The
 RAG bot's release policy is `rag-release` v2. It retains v1's thresholds and
-adds a frozen scope statement (ADR 0010).
+adds a frozen scope statement covering the run's configured retrieval, refusal,
+response validation and warm-call latency checks (ADR 0010). The dashboard
+renders scope and checksum from the run snapshot, including when a historical
+run carries a different policy checksum or has no scope.
 Superseded policies stay in `configs/policies/superseded/`, which the service does not
 load.
 

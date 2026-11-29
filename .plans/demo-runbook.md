@@ -16,8 +16,9 @@
 
 1. On **Runs**, open the historical certified report for `494a6424` (click one).
    Call out `rag-release` v1 and core 0.2.0. Explain that the later v2 scope
-   statement belongs to v2 and binds document-label retrieval, pooled refusal,
-   warm-call p95 and errors. Read the actual evaluated dataset from the report.
+   statement belongs to v2 and covers the configured retrieval, pooled refusal,
+   response validation through the zero-error gate, and warm-call p95.
+   Read the actual evaluated dataset from the report.
 2. Open **q23 → evidence** (click two). The case labels the vacation and remote
    work documents. The bot retrieved five chunks from *Working Remotely* and
    missed *Vacation and Sick Leave*. Open the raw observation to show the exact

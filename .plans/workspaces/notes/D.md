@@ -44,5 +44,8 @@ run, results, observation and policy endpoints.
 
 ## Pending release evidence
 
-Stage 5 needs the owner's approved deployment and live v2 run. OD-1, OD-2,
-reviewer access and the owner's D-4 and D-5 text remain open.
+Stage 5 needs the owner's approved deployment and live v2 run. Reviewer
+access and the owner's D-4 and D-5 text remain open. The paragraph above about
+the benchmark-specific scope describes D's original rehearsal. Final
+integration resolved OD-1 and replaced that scope under OD-2. See the
+[final release checklist](../../FINAL_RELEASE_CHECKLIST.md).

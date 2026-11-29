@@ -225,7 +225,13 @@ describe("runs list and starting a run", () => {
     await user.selectOptions(application, "A1");
     await user.click(screen.getByText("Create test set"));
     await user.type(screen.getByLabelText("Test-set name"), "Reviewer set");
-    await user.click(screen.getByLabelText("Cases (JSON)"));
+    const cases = screen.getByLabelText("Cases (JSON)");
+    await user.click(cases);
+    await user.paste('[{"case_key":"-custom","input":{}}]');
+    await user.click(screen.getByRole("button", { name: "Create draft for review" }));
+    expect(requests.some((request) => request.method === "POST")).toBe(false);
+    await user.clear(cases);
+    await user.click(cases);
     await user.paste('[{"case_key":"custom","input":{}}]');
     await user.click(screen.getByRole("button", { name: "Create draft for review" }));
     expect(await screen.findByText("Could not save cases")).toBeVisible();

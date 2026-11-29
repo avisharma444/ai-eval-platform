@@ -364,6 +364,13 @@ Codex updated the v2 policy scope and checksum pins, inspected the preserved
 stash, and prepared the local verification and deployment checklist.
 Stored run snapshots were preserved.
 
+Final integration at `c032abe` kept this decision and W-19 when resolving
+the AI log conflict. The independent reviewer found that the draft form
+accepted leading punctuation in a case key even though the API rejects it.
+A regression test reproduced the unwanted draft write. The form now checks
+the same case-key pattern as the API before making any write. Combined
+verification and reused evidence are recorded in the release checklist.
+
 ## Consequential prompts
 
 **The nine that mattered most (D-4)**, each with what it changed:

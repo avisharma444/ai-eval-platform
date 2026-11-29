@@ -1,7 +1,14 @@
 # Project handoff: ai-eval-platform
 
 
-## Current handoff (29 November 2026)
+## Final release candidate (29 November 2026)
+
+All four workstreams and the owner decisions are integrated locally. The
+[final release checklist](FINAL_RELEASE_CHECKLIST.md) records the combined
+verification and owner-gated deployment sequence. Use
+[requirements status](../docs/COMPLIANCE.md) for outstanding submission items.
+
+## A+B+C handoff checkpoint (29 November 2026)
 
 **Workspace D is unblocked.** Base D on the coordinator handoff commit at the
 tip of local `submission/hardening`. The verified runtime tree is

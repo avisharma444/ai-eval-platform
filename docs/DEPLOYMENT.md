@@ -2,27 +2,66 @@
 
 ## Releasing the remediation
 
-This section describes the owner-approved release sequence. The local
-verification uses synthetic targets and a disposable database.
+Use the verified `submission/hardening` commit from the
+[release checklist](../.plans/FINAL_RELEASE_CHECKLIST.md). OD-5 authorizes the
+release. OD-3 separately authorizes the description-only database correction.
 
-1. Deploy the API and dashboard from the same commit. API 0.2.0 requires
-   `content_sha256` for reviews and returns 428 to a dashboard that omits it.
-   Deploy the target from the same push.
-2. Check `build.revision` on both API and target `/health` responses against the
-   deployed commit. Check that the API advertises `rag-release` v2.
-3. Register `clef-rag-bot-v2` through `POST /applications` using the existing
-   target URL, warm-up URL and token reference. Select `context_precision_at_k`,
-   `context_recall`, `mrr`, `refusal_correctness`, `refusal_on_answerable` and
-   `refusal_on_unanswerable`. Preserve the historical registration.
-4. Run the published `rag-policy-v1` v1 dataset once under `rag-release` v2 after
-   the owner approves the live call. Record the report URL, decision, dataset and
-   policy checksums, both revisions and the subgroup counts. Record observations
-   from the actual run, including any failed gate.
-5. Apply the single dataset-description correction from the approved
-   specification only after approval of its wording and the database operation.
-   The published cases and version checksum are immutable.
-6. Rehearse the live two-click path and update the Stage 5 entry in the README.
-   Use the [demo runbook](../.plans/demo-runbook.md).
+1. Before pushing, confirm the three Render services, the operator and target
+   token bindings, the OpenRouter model and provider, the current good build
+   revisions, and a Neon restore point. Confirm Alembic is at `0003`. This
+   release adds no migration or backfill. The API start command still runs
+   `alembic upgrade head`. Let in-flight evaluations finish before rollout
+   because a restart can mark them interrupted.
+2. After explicit approval, merge the candidate into `main`, push once, and
+   record the resulting `main` SHA. Verify GitHub CI and all three Render
+   deployments for that SHA. If a build filter skips a service, deploy that
+   same commit explicitly. Consider the rollout incomplete until all three
+   builds match. An old dashboard sends reviews without `content_sha256`
+   and receives HTTP 428 from API 0.2.0.
+3. Smoke-test both `/health` responses for HTTP 200 and the exact
+   `build.revision`. Query `/policies` for the single active `rag-release`
+   v2 with the approved scope and checksum
+   `sha256:401d24b185f79e47c84214d5b89ae02006df4e1c81b7bbff3194ee5e535f9333`.
+   Check dashboard/API connectivity from the real dashboard origin. Open
+   the stored v1 certified and v0 rejected reports and confirm their
+   decisions, policy identities and evidence. Check that an unauthenticated
+   target query returns 401 before generation and that the published
+   dataset still has its pinned checksum. Review/publish smoke tests use a
+   disposable database and public fixtures.
+4. With approval, inspect the existing registration and register
+   `clef-rag-bot-v2` once through `POST /applications`. Use its existing RAG
+   plugin, HTTP connector, target URL, warm-up URL and token environment
+   reference. Select `context_precision_at_k`, `context_recall`, `mrr`,
+   `refusal_correctness`, `refusal_on_answerable` and
+   `refusal_on_unanswerable`. Confirm k = 5 for the release benchmark.
+   Preserve the historical registration.
+5. With approval for the live call, set `EVAL_API_KEY` from the owner's secret
+   store and run this command once:
+
+   ```bash
+   backend/.venv/bin/ai-eval --api https://ai-eval-api-y9jf.onrender.com run \
+     --app clef-rag-bot-v2 --dataset rag-policy-v1 --version 1 \
+     --policy rag-release --seed 7
+   ```
+
+   Expect a completed run with 45 cases, both build revisions, both refusal
+   subgroup counts and intervals, and the pinned checksums. The target is
+   expected to certify (exit 0), with 34/34 and 11/11 refusal strata,
+   borderline pooled refusal, and warm-call p95 no greater than 5,000 ms.
+   Record the actual verdict, exit code, gate details and report URL.
+   Investigate unexpected results before using the run in the submission.
+   The always-answering rejection example stays local.
+6. If separately approved, apply the one-off description correction in
+   spec §3.9 to the dataset row. Record before and after. Published cases,
+   version checksums and historical runs remain immutable.
+7. Verify the deployed two-click path from Runs to q23 evidence in the
+   historical report, then record the walkthrough and the new v2 report in
+   README and TASKS. Confirm reviewer access and rehearse using the
+   [demo runbook](../.plans/demo-runbook.md).
+
+If startup, migrations, compatibility or smoke tests fail, stop before the live
+run. Redeploy the known-good compatible service revisions as a set. Investigate
+database drift before any schema or data operation.
 
 Hosting decision and reasons: `docs/decisions/0008-hosting.md`. Everything is on
 free plans. The only cost is the bot's OpenRouter calls: about $0.008 per run of

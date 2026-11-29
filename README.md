@@ -29,11 +29,12 @@ sleeps, so the first request can take up to a minute. The database is Neon Postg
   published.
 - **Example runs.** Historical live results and a local same-policy pass and fail.
 
-`rag-release` v2 gates document-label retrieval, pooled refusal, p95 latency of
-successful calls after warm-up, and zero errors on the 45-case reference benchmark.
-Semantic answer correctness and passage support are outside this scope. The report
-shows the frozen scope statement, the dataset version actually evaluated and the
-recorded build revisions.
+`rag-release` v2 covers configured document-label retrieval, pooled refusal,
+response validation through the zero-error gate, and warm-call p95 latency.
+Semantic answer correctness, hallucination-free generation and complete
+passage-level grounding are outside the measured scope. The report shows the
+frozen policy scope and checksum, the dataset version evaluated and the recorded
+build revisions.
 
 **The core does not know it is evaluating a RAG bot.** Option A lives entirely in
 `backend/app/plugins/rag`, and a test fails the build if the core imports it.
@@ -172,7 +173,8 @@ fixture fails pooled refusal (34/45). These are synthetic target responses.
 ```
 
 **Stage 5 live example under v2** is pending an approved deployment and a fresh
-run with recorded revisions.
+run with recorded revisions. See the [requirements status](docs/COMPLIANCE.md)
+and [release checklist](.plans/FINAL_RELEASE_CHECKLIST.md).
 
 ## Run it locally
 
@@ -283,7 +285,7 @@ make frontend-test  # dashboard tests, typecheck and production build
 | `backend/app/cli.py` | The `ai-eval` command |
 | `applications/rag_demo/` | The application under test, a separate deployable |
 | `frontend/` | The dashboard |
-| `configs/policies/` | Release policies (`rag-release.yaml`); superseded ones in `superseded/` |
+| `configs/policies/` | Release policies (`rag-release-v2.yaml`); superseded ones in `superseded/` |
 | `data/` | The corpus and the question set |
 | `backend/tests/architecture/` | Tests that keep the core free of application knowledge |
 

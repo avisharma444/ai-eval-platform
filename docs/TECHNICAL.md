@@ -213,9 +213,11 @@ Test set → connector → checks → verdict → report. The diagram is in
 - **Gate:** recall ≥ 0.9 passes, so the run is certified with q23 still failing. A
   release gate is about the aggregate; the report keeps the failing case visible.
 
-**Scope of v2.** The frozen scope covers document-label retrieval, pooled refusal,
-warm successful-call p95 and zero errors on the 45-case reference set. Precision
-uses returned slots up to k. Zero returns score zero, one matching return scores
+**Scope of v2.** The frozen policy covers the run's configured document-label
+retrieval, pooled refusal, response validation through the zero-error gate,
+and warm-call p95 latency. Semantic answer correctness, hallucination-free
+generation and complete passage-level grounding are outside the measured scope.
+Precision uses returned slots up to k. Zero returns score zero, one matching return scores
 1.0, and at least k returns use the first k slots. Each ID can earn credit once.
 Additional occurrences still occupy slots and remain in the raw response. A
 chunk can belong to a labelled document even when its passage lacks the answer.
